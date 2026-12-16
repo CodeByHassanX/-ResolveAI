@@ -27,6 +27,9 @@
 | Problem-validation notes document review | Complete | Checked source attribution, access limitations, evidence versus assumptions and disconfirmation criteria; this is a documentation review, not validation of the business problem |
 | Supervisor interview scenario draft | Complete (hypothetical preparation only) | docs/supervisor-interview-scenario.md contains a neutral opening and possible supporting/disconfirming evidence; no interview conducted or hypothesis validated |
 | Supervisor interview scenario document review | Complete | Aligned H-02 with the interview plan and added role confirmation before the opening question; hypothetical examples remain separate from findings |
+| Stakeholder access assessment | Complete | Project owner reports no access to NYC311 stakeholders; no interviews conducted |
+| Official oversight and workflow desk research | Complete (selected sources only) | docs/official-oversight-and-workflow-findings.md records bounded audit findings, agency responses, existing tools and open assumptions; current remediation and business requirements remain unvalidated |
+| Oversight findings document review | Complete | Clarified agency-specific versus citywide hypotheses and recorded requests versus failed intake attempts; source scope and uncertainty retained; business problem not validated |
 
 ## Learning evidence
 
@@ -61,4 +64,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-The user selected the NYC 311 municipal domain. docs/problem-validation-notes.md records the existing-service evidence and revised hypothesis; docs/stakeholder-interview-plan.md provides the validation questions. No interviews have been conducted and no data sample has been profiled. Next: choose the supervisor question that best tests H-01 and explain what answer would reject the need for a new visibility tool, using the notes' disconfirmation criteria. Agency scope, requirements and data feasibility remain open. Phase 1 learning review is retained as pending rather than silently marked complete.
+The project owner has no access to NYC311 stakeholders, so work proceeds as disclosed secondary research. Review docs/official-oversight-and-workflow-findings.md and map one audit-backed concern to the public data documentation: required fields, documented fields, missing evidence and limits of a simple check. No interviews or data profiling have occurred. Historical audit findings do not establish current citywide conditions or approve a new product scope. Phase 1 learning review remains open.

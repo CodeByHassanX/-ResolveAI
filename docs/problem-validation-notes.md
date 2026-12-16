@@ -2,6 +2,8 @@
 
 Review date: 2026-12-16. Method: secondary research of official NYC documentation. Domain selection is approved by the project owner; unmet needs and implementation requirements are not validated. No interviews, workflow observations, live request tests or dataset profiling have been conducted.
 
+Follow-up: the project owner confirmed no stakeholder access. See [official oversight and workflow findings](official-oversight-and-workflow-findings.md) for audit evidence, agency responses and an official account of existing staff tools. These findings narrow the research direction without validating a current agency-specific problem.
+
 ## Sources and review limitations
 
 - **S1 — [Service Request Status](https://portal.311.nyc.gov/article/?kanumber=KA-01066):** the official search-indexed article extract was reviewed earlier in this session. A fresh full-page retrieval failed during this review. A direct-read fallback did not execute because automatic permission approval timed out. Claims attributed to S1 below rely on that earlier extract, not a fresh retrieval.
