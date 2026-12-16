@@ -32,6 +32,8 @@
 | Oversight findings document review | Complete | Clarified agency-specific versus citywide hypotheses and recorded requests versus failed intake attempts; source scope and uncertainty retained; business problem not validated |
 | Data-evidence mapping | Complete (metadata review only) | docs/data-evidence-mapping.md verifies relevant display labels and API identifiers against official metadata; no records downloaded, timestamp checks run or outcome labels validated |
 | Data-evidence mapping document review | Complete | Clarified creation versus work start and distinguished future due dates from suspicious event timestamps; metadata evidence remains separate from untested data quality |
+| First genuine sample inspection | Complete (small exploratory sample only) | Retrieved 20 DOT / Street Condition / Pothole records created in January 2025; saved response and provenance under ignored data/; docs/first-data-inspection.md distinguishes observations from conclusions |
+| First sample script and guide review | Complete | Added explicit refresh protection and identifier/date-window checks; reviewed saved sample, timestamp preservation and raw-data exclusion; no model or business validation claimed |
 
 ## Learning evidence
 
@@ -66,4 +68,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-The project owner has no access to NYC311 stakeholders, so work proceeds as disclosed secondary research. docs/data-evidence-mapping.md maps official fields to the recorded-closure question and separates documented meanings from assumptions. Next: choose a descriptive question and define what its result cannot prove before proposing a small sample extraction. No interviews or data profiling have occurred. Agency selection and business requirements remain unvalidated. Phase 1 learning review remains open.
+The project owner has no access to NYC311 stakeholders. A first learning sample now contains 20 genuine DOT pothole records; limited checks and three illustrative recorded intervals are documented in docs/first-data-inspection.md. Next: read three rows and explain creation versus closure, reported repair versus independent verification, and why this ordered sample cannot establish typical performance. No interviews or model development have occurred. Product scope and business need remain unvalidated. Phase 1 learning review remains open.

@@ -6,9 +6,9 @@ ResolveAI is an educational, portfolio-focused project investigating how softwar
 
 ## Current status
 
-Local initialization and the initial GitHub publication are complete. At the project owner's direction, domain research and stakeholder-validation planning are underway; the Phase 1 learning review remains open. This repository contains documentation only, with no runnable application, trained model or validated business requirement.
+Local initialization and the initial GitHub publication are complete. At the project owner's direction, domain research and stakeholder-validation planning are underway; the Phase 1 learning review remains open. This repository contains research documentation and a small sample-download script, with no application, trained model or validated business requirement.
 
-The selected domain is municipal non-emergency service-request management, using NYC 311 as the initial public data source to assess. No agency partnership is claimed, no dataset has been downloaded or profiled, and no specific agency or implementation scope has been approved.
+The selected domain is municipal non-emergency service-request management using NYC 311. A first learning sample of 20 DOT pothole requests has been retrieved and inspected locally; see [the inspection guide](docs/first-data-inspection.md). No agency partnership or final implementation scope is approved, and this small sample does not validate the business problem.
 
 ## Problem hypothesis — unvalidated
 
@@ -59,11 +59,13 @@ docs/decision-log.md      Decisions, assumptions, and risks
 docs/domain-research-brief.md     Historical scoping record
 docs/domain-recommendation.md    Domain choice, evidence, and limitations
 docs/stakeholder-interview-plan.md  Proposed roles and validation questions
+docs/first-data-inspection.md       First sample observations and learning exercise
+scripts/inspect-nyc311-sample.ps1   Small public-sample download (PowerShell 7.5+)
 ```
 
 ## Data and privacy
 
-NYC 311 is the selected source to assess; a specific extract has not been selected or collected. Raw complaint data, interview notes, credentials, and generated artifacts must remain outside version control. Dataset licensing, personal information handling, access controls, and retention requirements must be reviewed before data collection. Ignore rules are a convenience, not a substitute for reviewing staged changes.
+NYC 311 is the selected source to assess; a small public sample is stored locally under the Git-ignored data directory, with source-query and retrieval metadata. No contact information or precise locations were requested for this exercise. Raw complaint data, interview notes, credentials, and generated artifacts must remain outside version control. Broader collection or reuse still requires review of dataset terms, privacy, access and retention. Ignore rules are a convenience, not a substitute for reviewing staged changes.
 
 ## Next milestone
 

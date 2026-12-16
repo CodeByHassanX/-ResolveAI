@@ -4,6 +4,8 @@ Review date: 2026-12-16. Dataset ID: `erm2-nwe9` (311 Service Requests from 2020
 
 **Status:** documentation review only. No request records have been downloaded or profiled. Field availability in metadata does not establish completeness, accuracy or fitness for a selected agency. No stakeholders have been interviewed and no model or operational workflow is approved.
 
+Follow-up: a later [first sample inspection](first-data-inspection.md) retrieved 20 genuine DOT pothole records. The status above describes this mapping's original metadata-only review; sample observations are recorded separately.
+
 ## Sources and method
 
 - **S1 — [Official dataset metadata JSON](https://data.cityofnewyork.us/api/views/erm2-nwe9.json):** retrieved and inspected, including the column list. Exact display labels below come from `name`; API identifiers come from `fieldName`. These serve different purposes; use API identifiers in future queries.
