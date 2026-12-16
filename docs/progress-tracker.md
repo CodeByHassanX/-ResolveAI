@@ -23,6 +23,8 @@
 | Push to GitHub | Complete | Explicit user approval; remote main verified as d0b12355792c01a0a20da79dd98791aa76d86a1c; zero commits ahead or behind after push |
 | Phase 1 final review | Pending | Technical setup passed; learner explanation still required |
 | Domain research and interview-plan document review | Complete | Checked source descriptions, historical versus current status, neutral wording and interview-data handling; no business validation claimed |
+| Existing-service evidence review | Complete (secondary research only) | docs/problem-validation-notes.md records facts, unknowns, revised hypothesis, counterevidence and source-access limitations; no primary validation conducted |
+| Problem-validation notes document review | Complete | Checked source attribution, access limitations, evidence versus assumptions and disconfirmation criteria; this is a documentation review, not validation of the business problem |
 
 ## Learning evidence
 
@@ -57,4 +59,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-The user selected the NYC 311 municipal domain. docs/stakeholder-interview-plan.md separates published evidence, proposed roles, interview questions and hypotheses. No interviews have been conducted and no data sample has been profiled. Next: choose the supervisor question that best tests H-01 and explain what answer would reject the need for a new visibility tool. Agency scope, requirements and data feasibility remain open. Phase 1 learning review is retained as pending rather than silently marked complete.
+The user selected the NYC 311 municipal domain. docs/problem-validation-notes.md records the existing-service evidence and revised hypothesis; docs/stakeholder-interview-plan.md provides the validation questions. No interviews have been conducted and no data sample has been profiled. Next: choose the supervisor question that best tests H-01 and explain what answer would reject the need for a new visibility tool, using the notes' disconfirmation criteria. Agency scope, requirements and data feasibility remain open. Phase 1 learning review is retained as pending rather than silently marked complete.
