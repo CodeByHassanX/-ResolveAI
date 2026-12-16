@@ -1,0 +1,48 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local datasets, model outputs, and logs
+/data/
+/artifacts/
+/models/
+/logs/
+*.log
+
+# Frontend dependencies and build outputs, if introduced later
+node_modules/
+/dist/
+/build/
+coverage/
+
+# Local workflow state; exported workflows require credential review
+.n8n/
+
+# Operating system and editor state
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
