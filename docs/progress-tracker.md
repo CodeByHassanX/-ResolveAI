@@ -25,6 +25,8 @@
 | Domain research and interview-plan document review | Complete | Checked source descriptions, historical versus current status, neutral wording and interview-data handling; no business validation claimed |
 | Existing-service evidence review | Complete (secondary research only) | docs/problem-validation-notes.md records facts, unknowns, revised hypothesis, counterevidence and source-access limitations; no primary validation conducted |
 | Problem-validation notes document review | Complete | Checked source attribution, access limitations, evidence versus assumptions and disconfirmation criteria; this is a documentation review, not validation of the business problem |
+| Supervisor interview scenario draft | Complete (hypothetical preparation only) | docs/supervisor-interview-scenario.md contains a neutral opening and possible supporting/disconfirming evidence; no interview conducted or hypothesis validated |
+| Supervisor interview scenario document review | Complete | Aligned H-02 with the interview plan and added role confirmation before the opening question; hypothetical examples remain separate from findings |
 
 ## Learning evidence
 
