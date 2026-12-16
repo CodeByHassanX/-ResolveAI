@@ -2,8 +2,8 @@
 
 ## Current position
 
-- Active phase: 1 — Professional project initialization.
-- Phase 2 and all subsequent phases: pending review of the preceding phase.
+- Active work: domain research and stakeholder-validation planning; Phase 1 technical setup passed and learner review remains open.
+- The user selected NYC 311 municipal service-request management and directed domain/stakeholder investigation. Phase 1 learner review remains open; subsequent phases are not marked complete.
 - Initial files are prepared; no application or model work has begun.
 - Local documentation review: passed. Initial commit d0b1235 published to the official GitHub main branch with explicit user approval on 2026-12-16.
 
@@ -22,6 +22,7 @@
 | Create initial commit | Complete | d0b1235: docs: initialize ResolveAI documentation and project tracking |
 | Push to GitHub | Complete | Explicit user approval; remote main verified as d0b12355792c01a0a20da79dd98791aa76d86a1c; zero commits ahead or behind after push |
 | Phase 1 final review | Pending | Technical setup passed; learner explanation still required |
+| Domain research and interview-plan document review | Complete | Checked source descriptions, historical versus current status, neutral wording and interview-data handling; no business validation claimed |
 
 ## Learning evidence
 
@@ -43,7 +44,7 @@ No weak concepts have been identified yet. Local Git versus GitHub has been asse
 
 Cumulative score: not available. Once reviewed, report the arithmetic mean of the latest reviewed score for each completed phase. Unreviewed phases do not count as zero.
 
-Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30; structure and ignore rules 15; tracking records 20; learner explanation 15. Target: 80/100 with required files, reviewed publication, and any credential exposure resolved. With publication intentionally deferred, Phase 1 remains pending rather than failed.
+Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30; structure and ignore rules 15; tracking records 20; learner explanation 15. Target: 80/100 with required files, reviewed publication, and any credential exposure resolved. Initial publication is complete; Phase 1 remains pending the learner review.
 
 ## Revision notes
 
@@ -56,4 +57,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-Answer the Phase 1 review questions: distinguish Git from GitHub; explain staging, committing and pushing; explain whether adding origin uploads files; explain what to do if a credential is committed; identify one unvalidated project hypothesis and evidence needed to validate it. Domain research remains pending mentor review of the answers.
+The user selected the NYC 311 municipal domain. docs/stakeholder-interview-plan.md separates published evidence, proposed roles, interview questions and hypotheses. No interviews have been conducted and no data sample has been profiled. Next: choose the supervisor question that best tests H-01 and explain what answer would reject the need for a new visibility tool. Agency scope, requirements and data feasibility remain open. Phase 1 learning review is retained as pending rather than silently marked complete.

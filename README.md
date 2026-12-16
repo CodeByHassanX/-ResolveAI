@@ -6,7 +6,9 @@ ResolveAI is an educational, portfolio-focused project investigating how softwar
 
 ## Current status
 
-Phase 1: professional project initialization. This repository contains planning documentation only; there is no runnable application, trained model, selected dataset, or validated business requirement yet.
+Local initialization and the initial GitHub publication are complete. At the project owner's direction, domain research and stakeholder-validation planning are underway; the Phase 1 learning review remains open. This repository contains documentation only, with no runnable application, trained model or validated business requirement.
+
+The selected domain is municipal non-emergency service-request management, using NYC 311 as the initial public data source to assess. No agency partnership is claimed, no dataset has been downloaded or profiled, and no specific agency or implementation scope has been approved.
 
 ## Problem hypothesis — unvalidated
 
@@ -19,7 +21,7 @@ Organizations handling complaints may struggle with inconsistent routing, limite
 - Supervisors overseeing service quality and workload.
 - Analysts investigating recurring problems.
 
-The target domain, organization type, workflows, and stakeholder priorities remain undecided.
+The domain is municipal service-request management. Agency-specific workflows, stakeholder priorities and the need for an additional tool remain unvalidated. See the [domain research](docs/domain-recommendation.md) and [stakeholder interview plan](docs/stakeholder-interview-plan.md).
 
 ## Candidate capabilities — not committed scope
 
@@ -54,15 +56,18 @@ README.md                 Project overview and current scope
 docs/roadmap.md           Development phases and review gates
 docs/progress-tracker.md  Tasks, learning evidence, and evaluations
 docs/decision-log.md      Decisions, assumptions, and risks
+docs/domain-research-brief.md     Historical scoping record
+docs/domain-recommendation.md    Domain choice, evidence, and limitations
+docs/stakeholder-interview-plan.md  Proposed roles and validation questions
 ```
 
 ## Data and privacy
 
-No dataset has been selected or collected. Raw complaint data, credentials, and generated artifacts must remain outside version control. Dataset licensing, personal information handling, access controls, and retention requirements must be reviewed before data collection. Ignore rules are a convenience, not a substitute for reviewing staged changes.
+NYC 311 is the selected source to assess; a specific extract has not been selected or collected. Raw complaint data, interview notes, credentials, and generated artifacts must remain outside version control. Dataset licensing, personal information handling, access controls, and retention requirements must be reviewed before data collection. Ignore rules are a convenience, not a substitute for reviewing staged changes.
 
 ## Next milestone
 
-Complete and review Phase 1, then begin domain research to select a defensible problem context. No model development starts before problem, requirements, and data availability are validated.
+Validate or revise the problem hypothesis using stakeholder evidence and data feasibility, while completing the remaining Phase 1 learning review. No model development starts before problem, requirements, and data availability are validated.
 
 ## License
 

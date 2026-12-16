@@ -2,13 +2,15 @@
 
 This is a learning and delivery sequence, not a promise to implement every candidate technology. Scope will follow validated needs and data feasibility. Each phase requires documented evidence and mentor review before the next major phase begins. No delivery dates are assumed yet.
 
+Current exception: the project owner explicitly directed NYC 311 domain research and stakeholder interview preparation while the Phase 1 learning review remains open. This authorizes exploratory planning, not completion of the problem, requirements or data-feasibility gates.
+
 | Phase | Focus | Expected evidence or deliverable | Status |
 | --- | --- | --- | --- |
 | 1 | Git and professional initialization | Connected local repository, documentation, ignore rules, setup review | In progress |
-| 2 | Domain research | Credible sources, domain comparison, selected context with rationale | Pending |
-| 3 | Real-world problem identification | Evidence-backed problem statement and measurable impact hypothesis | Pending |
-| 4 | Stakeholder analysis | Stakeholder map, responsibilities, access constraints | Pending |
-| 5 | Requirements elicitation | Interview questions, findings, evidence and assumptions | Pending |
+| 2 | Domain research | Credible sources, domain comparison, selected context with rationale | In progress; NYC 311 selected |
+| 3 | Real-world problem identification | Evidence-backed problem statement and measurable impact hypothesis | Hypothesis drafted; validation pending |
+| 4 | Stakeholder analysis | Stakeholder map, responsibilities, access constraints | Proposed map drafted; roles unconfirmed |
+| 5 | Requirements elicitation | Interview questions, findings, evidence and assumptions | Interview guide drafted; no interviews conducted |
 | 6 | Business process analysis | Current workflow, bottlenecks, proposed workflow | Pending |
 | 7 | Technical and data feasibility | Feasibility assessment, constraints, risks | Pending |
 | 8 | Dataset research and selection | Provenance, license, suitability and access assessment | Pending |
