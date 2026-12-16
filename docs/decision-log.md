@@ -13,6 +13,7 @@
 | D-007 | 2026-12-16 | Require approval before major modifications or pushes | Explicit user instruction | Automatic publication | Active |
 | D-008 | 2026-12-16 | Prepare initialization without committing or pushing | User requested local setup and files; first commit remains a learning task | Commit immediately | Implemented |
 | D-009 | 2026-12-16 | Review initialization and create the first local commit | User explicitly authorized a local commit after review; publication remains deferred | Keep files uncommitted | Approved; supersedes D-008 for committing only |
+| D-010 | 2026-12-16 | Publish the initial commit to official main | User explicitly requested the push; remote commit hash verified against local HEAD | Keep the initial commit local | Implemented; supersedes publication deferral for this commit only |
 
 ## Open assumptions
 
