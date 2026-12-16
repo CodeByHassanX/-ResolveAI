@@ -30,6 +30,8 @@
 | Stakeholder access assessment | Complete | Project owner reports no access to NYC311 stakeholders; no interviews conducted |
 | Official oversight and workflow desk research | Complete (selected sources only) | docs/official-oversight-and-workflow-findings.md records bounded audit findings, agency responses, existing tools and open assumptions; current remediation and business requirements remain unvalidated |
 | Oversight findings document review | Complete | Clarified agency-specific versus citywide hypotheses and recorded requests versus failed intake attempts; source scope and uncertainty retained; business problem not validated |
+| Data-evidence mapping | Complete (metadata review only) | docs/data-evidence-mapping.md verifies relevant display labels and API identifiers against official metadata; no records downloaded, timestamp checks run or outcome labels validated |
+| Data-evidence mapping document review | Complete | Clarified creation versus work start and distinguished future due dates from suspicious event timestamps; metadata evidence remains separate from untested data quality |
 
 ## Learning evidence
 
@@ -64,4 +66,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-The project owner has no access to NYC311 stakeholders, so work proceeds as disclosed secondary research. Review docs/official-oversight-and-workflow-findings.md and map one audit-backed concern to the public data documentation: required fields, documented fields, missing evidence and limits of a simple check. No interviews or data profiling have occurred. Historical audit findings do not establish current citywide conditions or approve a new product scope. Phase 1 learning review remains open.
+The project owner has no access to NYC311 stakeholders, so work proceeds as disclosed secondary research. docs/data-evidence-mapping.md maps official fields to the recorded-closure question and separates documented meanings from assumptions. Next: choose a descriptive question and define what its result cannot prove before proposing a small sample extraction. No interviews or data profiling have occurred. Agency selection and business requirements remain unvalidated. Phase 1 learning review remains open.
