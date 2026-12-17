@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from resolveai.core import Snapshot, flags, interval_hours
+from resolveai.demo import install_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +24,7 @@ class Review(BaseModel):
     note: str = Field(min_length=3, max_length=500)
 
 
-def create_app(data_dir=None, state_path=None):
+def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=None):
     app = FastAPI(title='ResolveAI research prototype', version='0.1.0', docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'testserver', 'resolveai'])
     token = secrets.token_urlsafe(32)
@@ -33,6 +34,7 @@ def create_app(data_dir=None, state_path=None):
     except FileNotFoundError:
         snapshot = None
     database = Path(state_path or ROOT / 'data/state/reviews.sqlite3')
+    install_demo(app, demo_state_path or database.parent / 'demo-complaints.sqlite3', token, staff_key)
 
     def data():
         if snapshot is None:
@@ -71,6 +73,14 @@ def create_app(data_dir=None, state_path=None):
     @app.get('/style.css')
     def stylesheet():
         return FileResponse(ROOT / 'web/style.css', media_type='text/css')
+
+    @app.get('/demo')
+    def demo_page():
+        return FileResponse(ROOT / 'web/demo.html')
+
+    @app.get('/demo.js')
+    def demo_javascript():
+        return FileResponse(ROOT / 'web/demo.js', media_type='application/javascript')
 
     @app.get('/health')
     def health():

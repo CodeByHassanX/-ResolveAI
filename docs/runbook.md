@@ -28,7 +28,7 @@ Never silently modify a snapshot to fix a flag. Investigate and document changes
 
 ## API
 
-GET /api/summary; GET /api/records?status=Pending&limit=50&offset=0; GET /api/workflow/review-queue; GET /api/reviews; GET /openapi.json. Only POST /api/reviews changes local state, requiring the local session token and an explicit decision/note. No source-edit or external-message endpoint exists. This is not a multi-user authorization system.
+Research endpoints: GET /api/summary; GET /api/records?status=Pending&limit=50&offset=0; GET /api/workflow/review-queue; GET /api/reviews; GET /openapi.json. POST /api/reviews saves research notes using the local session token. The separate [demo complaint workflow](demo-complaint-workflow.md) adds submission/tracking and staff status endpoints under /api/demo, with a separate database and staff key. No endpoint edits genuine source records or sends external messages. This is not production multi-user authorization.
 
 ## Optional containers and n8n
 
