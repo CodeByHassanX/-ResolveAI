@@ -210,6 +210,40 @@ class DemoTests(unittest.TestCase):
         self.assertFalse((self.root/'absent').exists())
         self.assertEqual(self.client.get('/api/summary').status_code, 503)
 
+    def test_lahore_unclear_location_stays_in_review_and_unassigned(self):
+        response = self.client.post('/api/demo/complaints', headers=self.headers, json=dict(
+            self.body, title='Fictional Lahore unclear location', category='Non Collection of Waste', location='',
+            description='Demo only: garbage was not collected somewhere near the fictional market.'))
+        self.assertEqual(response.status_code, 201)
+        record = response.json()
+        number = record['tracking_number']
+        note = 'The fictional location needs clarification before assignment.'
+        response = self.client.post('/api/demo/staff/status', headers=self.staff, json=dict(
+            tracking_number=number, status='In review', note=note, expected_version=1))
+        self.assertEqual(response.status_code, 200)
+        response = self.client.get('/api/demo/staff/complaints?unassigned_only=true', headers=self.staff)
+        self.assertEqual(response.status_code, 200)
+        queue = response.json()
+        self.assertEqual(queue['total'], 1)
+        self.assertEqual(queue['records'][0]['tracking_number'], number)
+        self.assertEqual(queue['records'][0]['status'], 'In review')
+        self.assertIsNone(queue['records'][0]['assigned_team'])
+        with TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key)) as restarted:
+            headers = {'X-Review-Token': restarted.get('/api/session').json()['review_token']}
+            response = restarted.post('/api/demo/track', headers=headers, json=dict(tracking_number=number))
+            self.assertEqual(response.status_code, 200)
+            detail = response.json()
+        self.assertEqual(detail['status'], 'In review')
+        self.assertEqual(detail['location'], '')
+        self.assertEqual(detail['city'], 'Lahore')
+        self.assertEqual(detail['demo_area'], 'Fictional Lahore Demo Area')
+        self.assertIsNone(detail['assigned_team'])
+        self.assertEqual(detail['assignment_history'], record['assignment_history'])
+        self.assertEqual(detail['history'][0], record['history'][0])
+        self.assertEqual([event['status'] for event in detail['history']], ['Submitted', 'In review'])
+        self.assertEqual(detail['history'][-1]['note'], note)
+        self.assertEqual(detail['version'], 2)
+
     def test_migration_of_assigned_generic_record_does_not_invent_lahore(self):
         from resolveai.demo import DemoStore
         record = self.submit()

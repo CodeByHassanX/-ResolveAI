@@ -29,6 +29,8 @@ For native Python, use that instance's ignored `data/state/demo-staff-key.txt`. 
 
 ## Verification
 
+Subsequent scenario testing is tracked separately in [Lahore pilot acceptance results](lahore-pilot-acceptance-results.md), including the unclear-location test and its remaining limitations.
+
 Twenty Python tests and eight Node regression tests passed, including a Lahore submission-to-resolution workflow, tracking after an app restart, fixed server metadata, filtered queue behavior and migration of an assigned generic complaint. JavaScript syntax and Git whitespace checks passed.
 
 An isolated browser instance on localhost port 8001 used temporary storage and a synthetic staff key. The assistant submitted a fictional Lahore complaint, verified city/area in tracking and the staff queue, assigned the collection team, checked removal from Unassigned, saved all three status transitions, locked staff, reloaded and tracked using lowercase with surrounding spaces. Resolved status, location and both histories remained visible. Selecting Pothole hid Lahore fields. No browser console errors were returned. The temporary server was stopped afterward; user demo records and real staff keys were not used for this walkthrough.
