@@ -172,8 +172,61 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(detail['version'], 2)
         self.assertEqual(len(detail['history']), 1)
         self.assertIsNone(detail['assigned_team'])
+        self.assertIsNone(detail['city'])
+        self.assertIsNone(detail['demo_area'])
         self.assertEqual(detail['assignment_history'], [])
         DemoStore(path, self.key)  # A second startup must not repeat or fail the migration.
+
+    def test_lahore_complete_workflow_and_generic_compatibility(self):
+        generic = self.submit()
+        self.assertIsNone(generic['city'])
+        self.assertIsNone(generic['demo_area'])
+        response = self.client.post('/api/demo/complaints', headers=self.headers, json=dict(
+            self.body, category='Non Collection of Waste', city='Another city', demo_area='An invented real area'))
+        self.assertEqual(response.status_code, 201)
+        record = response.json()
+        self.assertEqual((record['city'], record['demo_area']), ('Lahore', 'Fictional Lahore Demo Area'))
+        number = record['tracking_number']
+        self.assertIsNone(record['assigned_team'])
+        assigned = self.client.post('/api/demo/staff/assignment', headers=self.staff, json=dict(
+            tracking_number=number, assigned_team='Waste Collection Demo Team',
+            expected_version=1, note='Fictional Lahore collection assignment.'))
+        self.assertEqual(assigned.status_code, 200)
+        queue = self.client.get('/api/demo/staff/complaints?unassigned_only=true', headers=self.staff).json()
+        self.assertEqual([r['tracking_number'] for r in queue['records']], [generic['tracking_number']])
+        for version, status in enumerate(('In review', 'In progress', 'Resolved'), start=2):
+            updated = self.client.post('/api/demo/staff/status', headers=self.staff, json=dict(
+                tracking_number=number, status=status, expected_version=version, note='Fictional Lahore progress update.'))
+            self.assertEqual(updated.status_code, 200)
+        with TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key)) as restarted:
+            headers = {'X-Review-Token': restarted.get('/api/session').json()['review_token']}
+            detail = restarted.post('/api/demo/track', headers=headers, json=dict(tracking_number=number)).json()
+        self.assertEqual(detail['status'], 'Resolved')
+        self.assertEqual(detail['city'], 'Lahore')
+        self.assertEqual(detail['demo_area'], 'Fictional Lahore Demo Area')
+        self.assertEqual(detail['assigned_team'], 'Waste Collection Demo Team')
+        self.assertEqual(len(detail['history']), 4)
+        self.assertEqual(len(detail['assignment_history']), 2)
+        self.assertFalse((self.root/'absent').exists())
+        self.assertEqual(self.client.get('/api/summary').status_code, 503)
+
+    def test_migration_of_assigned_generic_record_does_not_invent_lahore(self):
+        from resolveai.demo import DemoStore
+        record = self.submit()
+        number = record['tracking_number']
+        self.client.post('/api/demo/staff/assignment', headers=self.staff, json=dict(
+            tracking_number=number, assigned_team='Road Maintenance', expected_version=1,
+            note='Fictional existing assignment.'))
+        path = self.root/'demo-complaints.sqlite3'
+        store = DemoStore(path, self.key)
+        with store.connect() as db:
+            before = store.detail(db, number)
+            db.execute('ALTER TABLE complaints DROP COLUMN city')
+            db.execute('ALTER TABLE complaints DROP COLUMN demo_area')
+        migrated = DemoStore(path, self.key)
+        with migrated.connect() as db:
+            after = migrated.detail(db, number)
+        self.assertEqual(after, before)
 
 
 if __name__ == '__main__':

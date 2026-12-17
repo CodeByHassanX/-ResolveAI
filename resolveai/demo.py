@@ -11,14 +11,16 @@ from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 Status = Literal['Submitted', 'In review', 'In progress', 'Resolved']
-Team = Literal['Road Maintenance', 'Street Lighting', 'General Services']
+Team = Literal['Road Maintenance', 'Street Lighting', 'General Services', 'Waste Collection Demo Team']
+LAHORE_CATEGORY = 'Non Collection of Waste'
+LAHORE_AREA = 'Fictional Lahore Demo Area'
 TRANSITIONS = {'Submitted': {'In review'}, 'In review': {'In progress', 'Resolved'},
                'In progress': {'In review', 'Resolved'}, 'Resolved': {'In review'}}
 
 
 class Complaint(BaseModel):
     title: str = Field(min_length=5, max_length=120)
-    category: Literal['Pothole', 'Street lighting', 'Other']
+    category: Literal['Pothole', 'Street lighting', 'Other', 'Non Collection of Waste']
     description: str = Field(min_length=20, max_length=3000)
     location: str = Field(default='', max_length=160)
 
@@ -87,8 +89,10 @@ class DemoStore:
                     previous_team TEXT, assigned_team TEXT, note TEXT NOT NULL, created_utc TEXT NOT NULL);
             ''')
             db.execute('BEGIN IMMEDIATE')
-            if 'assigned_team' not in {row['name'] for row in db.execute('PRAGMA table_info(complaints)')}:
-                db.execute('ALTER TABLE complaints ADD COLUMN assigned_team TEXT')
+            columns = {row['name'] for row in db.execute('PRAGMA table_info(complaints)')}
+            for column in ('assigned_team', 'city', 'demo_area'):
+                if column not in columns:
+                    db.execute(f'ALTER TABLE complaints ADD COLUMN {column} TEXT')
 
     @contextmanager
     def connect(self):
@@ -130,11 +134,12 @@ def install_demo(app, path, session_token, staff_key=None):
         check_write(request)
         number = 'DEMO-' + secrets.token_hex(12).upper()
         now = datetime.now(timezone.utc).isoformat()
+        city, area = ('Lahore', LAHORE_AREA) if body.category == LAHORE_CATEGORY else (None, None)
         with store.connect() as db:
-            db.execute('INSERT INTO complaints (tracking_number,title,category,description,location,status,version,created_utc) VALUES (?,?,?,?,?,?,?,?)',
-                       (number, body.title, body.category, body.description, body.location, 'Submitted', 1, now))
+            db.execute('INSERT INTO complaints (tracking_number,title,category,description,location,status,version,created_utc,city,demo_area) VALUES (?,?,?,?,?,?,?,?,?,?)',
+                       (number, body.title, body.category, body.description, body.location, 'Submitted', 1, now, city, area))
             db.execute('INSERT INTO updates (tracking_number,status,note,created_utc) VALUES (?,?,?,?)',
-                       (number, 'Submitted', 'Received by the local ResolveAI demo. Not sent to NYC.', now))
+                       (number, 'Submitted', 'Received by the local ResolveAI demo. Not sent to any authority.', now))
             db.execute('INSERT INTO assignments (tracking_number,previous_team,assigned_team,note,created_utc) VALUES (?,NULL,NULL,?,?)',
                        (number, 'Submitted unassigned in the local demo.', now))
             return store.detail(db, number)

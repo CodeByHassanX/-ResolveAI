@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 function harness(fetchResult){
  const elements=new Map();
- const make=()=>({value:'',textContent:'',children:[],addEventListener(){},replaceChildren(...nodes){this.children=nodes;},append(){},querySelector(){return make();}});
+ const make=()=>({value:'',textContent:'',children:[],addEventListener(name,handler){(this.listeners??={})[name]=handler;},replaceChildren(...nodes){this.children=nodes;},append(){},querySelector(){return make();}});
  const get=id=>{if(!elements.has(id))elements.set(id,make());return elements.get(id);};
  const context=vm.createContext({document:{getElementById:get,createElement:make},fetch:async (url,options)=>url==='/api/session'?{ok:true,json:async()=>({review_token:'synthetic-session'})}:fetchResult(url,options)});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/demo.js'),'utf8'),context);
@@ -23,6 +23,19 @@ test('late staff response cannot repopulate a locked workspace',async()=>{
  assert.equal(get('staff-count').textContent,'Staff workspace locked.');
  assert.equal(get('staff-records').children.length,0);
  assert.equal(get('staff-next').disabled,true);
+});
+
+test('Lahore context follows category and never relabels generic complaints',()=>{
+ const {context,get}=harness(()=>{});
+ get('category').value='Non Collection of Waste';
+ vm.runInContext('syncPilot()',context);
+ assert.equal(get('lahore-context').hidden,false);
+ get('category').value='Pothole';
+ vm.runInContext('syncPilot()',context);
+ assert.equal(get('lahore-context').hidden,true);
+ assert.equal(vm.runInContext("complaintPlace({location:'Fictional park'})",context),'Fictional park');
+ assert.equal(vm.runInContext("complaintPlace({city:'Lahore',demo_area:'Fictional Lahore Demo Area',location:''})",context),
+  'Lahore · Fictional Lahore Demo Area · No fictional landmark provided');
 });
 test('failed tracking lookup removes the previous complaint result',async()=>{
  const {context,get}=harness(async()=>({ok:false,json:async()=>({detail:'Demo complaint not found.'})}));
@@ -81,4 +94,23 @@ test('late unfiltered queue cannot replace the filtered queue',async()=>{
  resolve({ok:true,json:async()=>({total:10,records:[]})});
  await request;
  assert.equal(get('staff-count').textContent,'2 local demo complaints');
+});
+
+
+test('staff saves refresh tracking even with lowercase and copied spaces',async()=>{
+ const number='DEMO-'+'B'.repeat(24);
+ const updated={tracking_number:number,title:'Fictional Lahore update',status:'In review',
+  city:'Lahore',demo_area:'Fictional Lahore Demo Area',assigned_team:'Waste Collection Demo Team',
+  history:[],assignment_history:[]};
+ const {context,get}=harness(async url=>({ok:true,json:async()=>url.includes('/staff/complaints')
+  ? {total:0,records:[]} : updated}));
+ get('tracking').value='  '+number.toLowerCase()+'  ';
+ for(const form of ['assignment-form','status-form']){
+  vm.runInContext('selected='+JSON.stringify({...updated,version:1}),context);
+  get('tracking-result').replaceChildren();
+  const button={disabled:false};
+  await get(form).listeners.submit({preventDefault(){},target:{querySelector(){return button;}}});
+  assert.equal(get('tracking-result').children[0].textContent,'Fictional Lahore update — In review');
+  assert.equal(button.disabled,false);
+ }
 });
