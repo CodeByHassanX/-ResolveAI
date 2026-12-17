@@ -8,7 +8,7 @@ ResolveAI is an educational, portfolio-focused project investigating how softwar
 
 Local initialization and the initial GitHub publication are complete. At the project owner's direction, domain research and stakeholder-validation planning are underway; the Phase 1 learning review remains open. This repository contains research documentation and a small sample-download script, with no application, trained model or validated business requirement.
 
-The selected domain is municipal non-emergency service-request management using NYC 311. A first learning sample of 20 DOT pothole requests has been retrieved and inspected locally; see [the inspection guide](docs/first-data-inspection.md). No agency partnership or final implementation scope is approved, and this small sample does not validate the business problem.
+The selected domain is municipal non-emergency service-request management using NYC 311. The original 20-record learning sample and a bounded January 2025 extract of 3,693 DOT pothole records are saved locally; see [the inspection guide](docs/first-data-inspection.md) and [January extraction guide](docs/january-extraction-guide.md). No agency partnership or final implementation scope is approved, and these extracts do not validate the business problem.
 
 ## Problem hypothesis — unvalidated
 

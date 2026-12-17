@@ -38,6 +38,8 @@
 | Sample-inspection results document review | Complete | Rechecked saved-sample statistics and clarified local checksum limits and recorded status versus verified resolution; no additional data downloaded |
 | Broader January cohort planning and daily counts | Complete (aggregate checks only) | docs/broader-sample-plan.md defines all-status inclusion; official API returned 3,693 rows across 31 days and daily counts reconciled; no broader request-level extract downloaded |
 | Broader sample plan document review | Complete | Rechecked saved daily counts and filters; clarified dated counts, proposed extraction versus completed work, and snapshot-reconciliation limits; data remains excluded from Git |
+| Bounded January extraction | Complete (basic validation only) | Retrieved 3,693 DOT pothole records with no status filter; daily counts reconciled before/after; 3,665 Closed and 28 Pending, including one Pending with a closure date; raw outputs remain ignored; see docs/january-extraction-guide.md |
+| January extraction document and script review | Complete | Added an early returned-count guard; rechecked saved provenance, timestamps, daily reconciliation and raw-data exclusion; original learning sample preserved |
 
 ## Learning evidence
 
@@ -72,4 +74,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-The broader January plan is drafted in docs/broader-sample-plan.md. Aggregate-only official API queries found 3,693 matching rows, covering all 31 days with matching daily and monthly totals. Next: review all-status cohort rules and the proposed bounded extraction before downloading individual January records. The original 20-record sample is unchanged. Stakeholder access remains unavailable, business value unvalidated, and Phase 1 learning review open. Generated plans and checks do not demonstrate learner mastery.
+The user authorized and received the bounded January extract: 3,693 records validated against before/after daily counts. Next: inspect Pending rows and the one Pending-with-closure-date exception, then define duration eligibility before broader analysis. The original 20-record sample is unchanged; raw data remains outside Git. Stakeholder access remains unavailable, business value unvalidated, and Phase 1 learning review open. Generated scripts and checks do not demonstrate learner mastery.

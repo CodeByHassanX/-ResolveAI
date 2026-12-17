@@ -2,6 +2,8 @@
 
 Plan and count-check date: 2026-12-17. Status: plan drafted; aggregate counts checked against the official public API. **No full dataset or broader request-level extract was downloaded.** Version-control actions are reviewed and authorized separately; they do not authorize extraction or model development.
 
+Follow-up: the project owner subsequently authorized the bounded January extraction. See [the extraction guide](january-extraction-guide.md) for the actual results and checks. The status and proposed steps below describe the original planning stage.
+
 ## 1. Our question, in simple words
 
 For DOT pothole requests created in January 2025, what statuses are recorded at extraction, and what creation-to-closure intervals can be calculated for records with valid closure information?
