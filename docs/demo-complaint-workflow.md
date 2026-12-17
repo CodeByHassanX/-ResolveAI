@@ -4,10 +4,10 @@ This feature is a local demonstration. It never submits to NYC, changes genuine 
 
 ## Submit and track
 
-1. Open [the demo page](http://127.0.0.1:8000/demo). The research dashboard also links to it.
+1. Open [Submit a complaint](http://127.0.0.1:8000/demo/submit). The [home page](http://127.0.0.1:8000/) links to submission, tracking and staff screens.
 2. Enter a title, category, description and optional approximate fictional location.
 3. Submit. The initial status is Submitted. Save the random DEMO-prefixed tracking number.
-4. Enter that number under Track your demo complaint to see status and the full public status history.
+4. Open [Track a complaint](http://127.0.0.1:8000/demo/track) and enter that number to see status and the full public status history.
 
 The tracking number is an unguessable bearer access code (96 random bits), not a public sequential ID. Anyone holding it can view the complaint and its updates. Tracking uses a POST body so the number is not placed in URLs or ordinary request-path logs. There is no public list or account-based recovery; staff can locate records through their protected local queue. Do not share the number or put sensitive data in complaints. There is no file upload or email integration.
 
@@ -19,7 +19,7 @@ Staff access uses a separate random local demo key, never returned by the public
 docker compose exec -T resolveai cat /app/data/state/demo-staff-key.txt
 ```
 
-Paste it into Local demo staff key, then select Load staff queue. The key stays in page memory and is not saved in browser storage, URLs or source code. Use Lock staff workspace when finished. This is shared-key protection for a localhost demo, not production identity or role management.
+Open [Staff workspace](http://127.0.0.1:8000/demo/staff) and paste it into Local demo staff key, then select Load staff queue. The key stays in page memory and is not saved in browser storage, URLs or source code. Use Lock workspace when finished. This is shared-key protection for a localhost demo, not production identity or role management.
 
 Select a complaint, choose an allowed next status, add a short public note, and save. All status notes are visible through the tracking code. The usual progression is Submitted → In review → In progress → Resolved. In review can resolve directly; In progress can return to review; Resolved can reopen to review. Invalid transitions are rejected. Each update checks the version loaded by the staff page; stale updates return a conflict rather than overwrite someone else's work. Status and history are saved in one database transaction.
 
@@ -29,7 +29,7 @@ For a native Python run, the staff key is in data/state/demo-staff-key.txt. Nati
 
 New demo complaints start Unassigned. Staff can choose Road Maintenance, Street Lighting or General Services, reassign to another demo team, or choose Unassigned to release responsibility. These are fictional demonstration teams, not verified NYC departments or automated routing recommendations. Assignment does not send messages or dispatch anyone.
 
-In the staff workspace, enable Unassigned complaints only to filter the queue. The displayed total and pagination apply to that filter. Select a complaint, choose Assign demo team, enter a public assignment reason, then select Save demo assignment. Reselect the refreshed row before making another assignment or status update. Current team and the timestamped assignment history are also visible through the complaint's tracking number. Reasons are public to holders of that number; do not include private internal notes.
+In the staff workspace, enable Unassigned only to filter the queue. The displayed total and pagination apply to that filter. Select a complaint, choose Assign demo team, enter a public assignment reason, then select Save assignment. Reselect the refreshed row before making another assignment or status update. Current team and the timestamped assignment history are also visible through the complaint's tracking number. Reasons are public to holders of that number; do not include private internal notes.
 
 Assignments and status updates share the complaint version counter. Both require the local staff key, session token and permitted browser origin. Stale versions, unsupported team names, blank reasons and repeated identical assignments are rejected without appending misleading history. Team changes and history entries commit atomically. Changing the team does not change the status; this local demo does not require assignment before a status transition.
 

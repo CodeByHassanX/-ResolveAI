@@ -4,10 +4,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-function harness(fetchResult){
+function harness(fetchResult,allowedIds=null){
  const elements=new Map();
- const make=()=>({value:'',textContent:'',children:[],addEventListener(name,handler){(this.listeners??={})[name]=handler;},replaceChildren(...nodes){this.children=nodes;},append(){},querySelector(){return make();}});
- const get=id=>{if(!elements.has(id))elements.set(id,make());return elements.get(id);};
+ const make=()=>({value:'',textContent:'',children:[],addEventListener(name,handler){(this.listeners??={})[name]=handler;},replaceChildren(...nodes){this.children=nodes;},append(...nodes){this.children.push(...nodes);},setAttribute(name,value){this[name]=value;},focus(){},querySelector(){return make();}});
+ const get=id=>{if(allowedIds&&!allowedIds.has(id))return null;if(!elements.has(id))elements.set(id,make());return elements.get(id);};
  const context=vm.createContext({document:{getElementById:get,createElement:make},fetch:async (url,options)=>url==='/api/session'?{ok:true,json:async()=>({review_token:'synthetic-session'})}:fetchResult(url,options)});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/demo.js'),'utf8'),context);
  return {context,get};
@@ -42,11 +42,11 @@ test('failed tracking lookup removes the previous complaint result',async()=>{
  get('tracking').value='DEMO-'+'0'.repeat(24);
  get('tracking-result').children=['previous fictional complaint'];
  await assert.rejects(vm.runInContext('track()',context),/not found/);
- assert.equal(get('tracking-result').children.length,0);
+ assert.equal(get('tracking-result').children[0].textContent,'No report to show. Check your tracking number and try again.');
 });
 
 test('tracking form accepts lowercase and copied whitespace before normalized lookup',async()=>{
- const html=fs.readFileSync(path.join(__dirname,'../web/demo.html'),'utf8');
+ const html=fs.readFileSync(path.join(__dirname,'../web/track.html'),'utf8');
  const pattern=html.match(/id="tracking"[^>]*pattern="([^"]+)"/)[1];
  const tracking='DEMO-'+'A'.repeat(24);
  const pasted='  '+tracking.toLowerCase()+'  ';
@@ -93,7 +93,7 @@ test('late unfiltered queue cannot replace the filtered queue',async()=>{
  await vm.runInContext('loadStaff()',context);
  resolve({ok:true,json:async()=>({total:10,records:[]})});
  await request;
- assert.equal(get('staff-count').textContent,'2 local demo complaints');
+ assert.equal(get('staff-count').textContent,'2 local demo complaints · Unassigned');
 });
 
 
@@ -106,11 +106,73 @@ test('staff saves refresh tracking even with lowercase and copied spaces',async(
   ? {total:0,records:[]} : updated}));
  get('tracking').value='  '+number.toLowerCase()+'  ';
  for(const form of ['assignment-form','status-form']){
-  vm.runInContext('selected='+JSON.stringify({...updated,version:1}),context);
+  vm.runInContext("staffKey='synthetic-staff';selected="+JSON.stringify({...updated,version:1}),context);
   get('tracking-result').replaceChildren();
   const button={disabled:false};
   await get(form).listeners.submit({preventDefault(){},target:{querySelector(){return button;}}});
-  assert.equal(get('tracking-result').children[0].textContent,'Fictional Lahore update — In review');
+  assert.equal(get('tracking-result').children[0].children[1].textContent,'Fictional Lahore update');
   assert.equal(button.disabled,false);
  }
+});
+
+
+test('separate screens initialize with only their own DOM controls',async()=>{
+ for(const file of ['demo.html','submit.html','track.html','staff.html']){
+  const html=fs.readFileSync(path.join(__dirname,'../web',file),'utf8');
+  const ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(match=>match[1]));
+  const {context}=harness(async()=>({ok:true,json:async()=>({total:0,records:[]})}),ids);
+  await vm.runInContext('sessionReady',context);
+ }
+});
+
+
+test('pending staff save cannot restore content after locking',async()=>{
+ let resolve,started;
+ const pending=new Promise(done=>{resolve=done;});
+ const sent=new Promise(done=>{started=done;});
+ const {context,get}=harness(()=>{started();return pending;});
+ vm.runInContext("staffKey='synthetic-staff';selected={tracking_number:'DEMO-'+ 'C'.repeat(24),version:1}",context);
+ const button={disabled:false};
+ const request=get('status-form').listeners.submit({preventDefault(){},target:{querySelector(){return button;}}});
+ await sent;
+ vm.runInContext('lockStaff()',context);
+ resolve({ok:true,json:async()=>({status:'In review'})});
+ await request;
+ assert.equal(get('staff-saved').textContent,'');
+ assert.equal(get('staff-count').textContent,'Staff workspace locked.');
+ assert.equal(get('status-form').hidden,true);
+ assert.equal(button.disabled,false);
+});
+
+test('staff queue returns from an emptied last page to a valid page',async()=>{
+ const urls=[];
+ const {context,get}=harness(async url=>{
+  urls.push(url);
+  return {ok:true,json:async()=>({total:1,records:url.includes('offset=25')?[]:[{
+   tracking_number:'DEMO-'+'D'.repeat(24),title:'Fictional report',description:'Fictional data only.',
+   category:'Other',status:'Submitted',assigned_team:null
+  }]})};
+ });
+ await vm.runInContext("staffKey='synthetic-staff';staffOffset=25;loadStaff()",context);
+ assert.equal(urls.length,2);
+ assert.match(urls[1],/offset=0/);
+ assert.equal(get('staff-page-info').textContent,'1–1 of 1');
+ assert.equal(get('staff-records').children.length,1);
+});
+
+
+test('changing tracking input dismisses a pending lookup and its late error',async()=>{
+ let resolve,started;
+ const pending=new Promise(done=>{resolve=done;});
+ const sent=new Promise(done=>{started=done;});
+ const {context,get}=harness(()=>{started();return pending;});
+ get('tracking').value='DEMO-'+'E'.repeat(24);
+ const request=vm.runInContext('track()',context);
+ await sent;
+ get('tracking').value='DEMO-'+'F'.repeat(24);
+ get('tracking').listeners.input();
+ resolve({ok:false,json:async()=>({detail:'Old lookup failed.'})});
+ await request;
+ assert.equal(get('tracking-result').children[0].textContent,'Enter your tracking number and select Check status.');
+ assert.equal(get('demo-error').textContent,'');
 });

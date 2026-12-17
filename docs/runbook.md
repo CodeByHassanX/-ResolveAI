@@ -14,7 +14,7 @@ python -m venv .venv
 
 Open http://127.0.0.1:8000. Ctrl+C stops the server. If using the already configured Python environment, omit the venv creation/install steps and use python directly. Dependency installation requires network access; it was not needed to run the prototype in the existing environment.
 
-The dashboard shows the snapshot date, status counts, daily counts, record filters and a human-review section. Select Needs interpretation to inspect the status/date exception. A human review saves a note in data/state/reviews.sqlite3 and sends nothing to NYC. Do not enter personal information. The per-process review token resets when the app restarts.
+Open http://127.0.0.1:8000/research for the genuine NYC dashboard; the root URL now opens the complaint-service home page. The research dashboard shows the snapshot date, status counts, daily counts, record filters and a human-review section. Select Needs interpretation to inspect the status/date exception. A human review saves a note in data/state/reviews.sqlite3 and sends nothing to NYC. Do not enter personal information. The per-process review token resets when the app restarts.
 
 ## Data and analysis
 

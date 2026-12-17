@@ -48,6 +48,8 @@ Each capability requires evidence of stakeholder need, data feasibility, and mea
 
 ## Getting started
 
+Open the [home page](http://127.0.0.1:8000/) to choose [Submit a complaint](http://127.0.0.1:8000/demo/submit), [Track a complaint](http://127.0.0.1:8000/demo/track) or the [staff workspace](http://127.0.0.1:8000/demo/staff). Genuine NYC analysis is now at [/research](http://127.0.0.1:8000/research). See the [interface guide](docs/interface-redesign.md).
+
 The [Lahore demo guide](docs/lahore-demo-guide.md) explains the Waste not collected category, fixed fictional Lahore area and Waste Collection Demo Team. This local demo does not contact a Pakistani authority.
 
 Start with the [ten-minute prototype walkthrough](docs/prototype-walkthrough.md): submit a fictional complaint, assign a demo team, update its status and track the result. The general workflow remains available alongside the fictional Lahore pilot.

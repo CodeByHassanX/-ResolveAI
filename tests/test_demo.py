@@ -89,6 +89,25 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(first.staff_key, second.staff_key)
         self.assertGreaterEqual(len(first.staff_key), 32)
 
+    def test_separate_interface_routes_and_private_assets(self):
+        for route, own, absent in (
+            ('/', 'A clearer path', 'id="staff-login"'),
+            ('/demo', 'A clearer path', 'id="complaint-form"'),
+            ('/demo/submit', 'id="complaint-form"', 'id="staff-login"'),
+            ('/demo/track', 'id="track-form"', 'id="complaint-form"'),
+            ('/demo/staff', 'id="staff-login"', 'id="track-form"'),
+            ('/research', 'NYC311 research', 'id="staff-login"'),
+        ):
+            response = self.client.get(route)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(own, response.text)
+            self.assertNotIn(absent, response.text)
+            self.assertIn("frame-ancestors 'none'", response.headers['content-security-policy'])
+            self.assertNotIn(self.key, response.text)
+        self.assertEqual(self.client.get('/demo.css').status_code, 200)
+        self.assertEqual(self.client.get('/demo.js').status_code, 200)
+        self.assertEqual(self.client.get('/data/state/demo-staff-key.txt').status_code, 404)
+
     def test_assignment_lifecycle_filter_history_and_restart(self):
         record = self.submit()
         number = record['tracking_number']

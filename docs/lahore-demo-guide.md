@@ -4,13 +4,13 @@ Implemented locally on 2026-12-17. This is an independent fictional demonstratio
 
 ## Try it
 
-1. Refresh [the demo page](http://127.0.0.1:8000/demo).
+1. Open [Submit a complaint](http://127.0.0.1:8000/demo/submit) from the new home page.
 2. Choose **Waste not collected (Lahore demo)**. The form shows fixed city **Lahore** and **Fictional Lahore Demo Area**. These are not verified service boundaries.
 3. Enter a fictional title and description, plus an optional fictional landmark. Submit and save the private tracking number.
-4. To act as demo staff, retrieve your local staff key using the command below and load the queue. Enable **Unassigned complaints only**. Never put the key in Git or share it.
+4. Open [Staff workspace](http://127.0.0.1:8000/demo/staff). To act as demo staff, retrieve your local staff key using the command below and load the queue. Enable **Unassigned only**. Never put the key in Git or share it.
 5. Select the complaint, choose **Waste Collection Demo Team**, enter a public fictional reason and save. It leaves the Unassigned filter.
 6. Clear the filter and reselect the complaint. Move through **In review → In progress → Resolved**, adding a public note and reselecting after each save.
-7. Track the same number to see Lahore, the fictional area, team and both histories. Lock staff when finished.
+7. Open [Track a complaint](http://127.0.0.1:8000/demo/track) and paste the same number to see Lahore, the fictional area, team and both histories. Lock staff when finished.
 
 ```powershell
 docker compose exec -T resolveai cat /app/data/state/demo-staff-key.txt

@@ -14,17 +14,17 @@ Open [the complaint prototype](http://127.0.0.1:8000/demo). If it is stopped, ru
 docker compose up -d --build resolveai
 ```
 
-The separate [research dashboard](http://127.0.0.1:8000/) displays genuine NYC data. Use the complaint prototype for the exercise below; fictional complaints never enter that dataset.
+The separate [research dashboard](http://127.0.0.1:8000/research) displays genuine NYC data. Use the complaint prototype for the exercise below; fictional complaints never enter that dataset.
 
 ## Ten-minute walkthrough
 
-1. Act as a resident. Submit title **Fictional pothole near demo park**, category **Pothole**, description **This is a fictional prototype complaint about a pothole near a fictional park entrance.** and location **Fictional demo park**.
-2. Save the tracking number privately. Check it in **Track your demo complaint**. Expect **Submitted** and **Unassigned**.
-3. Act as staff. Retrieve the local Docker staff key with the command below, paste it into **Local demo staff key** and select **Load staff queue**. Do not share or save the key in project files.
-4. Enable **Unassigned complaints only**. Select your fictional complaint, choose **Road Maintenance**, enter **Fictional assignment for prototype walkthrough.** and save. Expect the complaint to leave the Unassigned queue.
+1. Open **Submit a complaint** and act as a resident. Submit title **Fictional pothole near demo park**, category **Pothole**, description **This is a fictional prototype complaint about a pothole near a fictional park entrance.** and location **Fictional demo park**.
+2. Save the tracking number privately. Open **Track a complaint**, paste the number and select **Check status**. Expect **Submitted** and **Unassigned**.
+3. Open **Staff workspace** and act as staff. Retrieve the local Docker staff key with the command below, paste it into **Local demo staff key** and select **Load staff queue**. Do not share or save the key in project files.
+4. Enable **Unassigned only**. Select your fictional complaint, choose **Road Maintenance**, enter **Fictional assignment for prototype walkthrough.** and save. Expect the complaint to leave the Unassigned queue.
 5. Clear the filter and reselect the complaint. Change its status to **In review** with a fictional public note. Save, then reselect before each subsequent update to **In progress** and **Resolved**.
-6. Act as the resident again. Check the same tracking number. Expect **Resolved**, the current team, the assignment reason and the status history.
-7. Select **Lock staff workspace** when finished. The queue and editing forms should clear.
+6. Open **Track a complaint** and act as the resident again. Check the same tracking number. Expect **Resolved**, the current team, the assignment reason and the status history.
+7. Select **Lock workspace** when finished. The queue and editing forms should clear.
 
 ```powershell
 docker compose exec -T resolveai cat /app/data/state/demo-staff-key.txt

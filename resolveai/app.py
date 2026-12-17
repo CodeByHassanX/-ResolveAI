@@ -64,6 +64,10 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
 
     @app.get('/')
     def home():
+        return FileResponse(ROOT / 'web/demo.html')
+
+    @app.get('/research')
+    def research_page():
         return FileResponse(ROOT / 'web/index.html')
 
     @app.get('/app.js')
@@ -81,6 +85,22 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
     @app.get('/demo.js')
     def demo_javascript():
         return FileResponse(ROOT / 'web/demo.js', media_type='application/javascript')
+
+    @app.get('/demo.css')
+    def demo_stylesheet():
+        return FileResponse(ROOT / 'web/demo.css', media_type='text/css')
+
+    @app.get('/demo/submit')
+    def submit_page():
+        return FileResponse(ROOT / 'web/submit.html')
+
+    @app.get('/demo/track')
+    def track_page():
+        return FileResponse(ROOT / 'web/track.html')
+
+    @app.get('/demo/staff')
+    def staff_page():
+        return FileResponse(ROOT / 'web/staff.html')
 
     @app.get('/health')
     def health():
