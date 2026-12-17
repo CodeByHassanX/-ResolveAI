@@ -6,7 +6,9 @@ ResolveAI is an educational, portfolio-focused project investigating how softwar
 
 ## Current status
 
-Local initialization and the initial GitHub publication are complete. At the project owner's direction, domain research and stakeholder-validation planning are underway; the Phase 1 learning review remains open. This repository contains research documentation and a small sample-download script, with no application, trained model or validated business requirement.
+ResolveAI now has a runnable local research prototype: a dashboard, record search, transparent interpretation flags, a human-review log, and reproducible descriptive analysis. It uses genuine public records and does not modify agency data. An exploratory statistical-baseline comparison is included; no operational prediction model is deployed.
+
+The project owner requested autonomous implementation. Primary stakeholder validation and the Phase 1 learner assessment remain incomplete; this is an independent portfolio prototype with explicitly provisional business requirements. See the [phase delivery status](docs/phase-delivery-status.md) for completed, deferred and blocked work.
 
 The selected domain is municipal non-emergency service-request management using NYC 311. The original 20-record learning sample and a bounded January 2025 extract of 3,693 DOT pothole records are saved locally; see [the inspection guide](docs/first-data-inspection.md) and [January extraction guide](docs/january-extraction-guide.md). No agency partnership or final implementation scope is approved, and these extracts do not validate the business problem.
 
@@ -46,7 +48,16 @@ Each capability requires evidence of stakeholder need, data feasibility, and mea
 
 ## Getting started
 
-Read the [roadmap](docs/roadmap.md), [progress tracker](docs/progress-tracker.md), and [decision log](docs/decision-log.md). No application installation or execution steps are available yet.
+With Python 3.11+ and the authorized local snapshot available:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python -m resolveai.report
+python -m uvicorn resolveai.app:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000. Use the [runbook](docs/runbook.md) for a virtual environment, extraction on a new checkout, Docker, n8n and recovery. No raw data is included in this repository. Core analysis uses Python's standard library; the local API uses FastAPI and Uvicorn. The browser interface needs no frontend build tools or external AI service.
 
 ## Repository layout
 
@@ -61,6 +72,12 @@ docs/domain-recommendation.md    Domain choice, evidence, and limitations
 docs/stakeholder-interview-plan.md  Proposed roles and validation questions
 docs/first-data-inspection.md       First sample observations and learning exercise
 scripts/inspect-nyc311-sample.ps1   Small public-sample download (PowerShell 7.5+)
+scripts/extract-nyc311-january.ps1  Validated bounded extraction (PowerShell 7.5+)
+resolveai/                         Snapshot analysis, API, review log and report CLI
+web/                               Local dashboard HTML, CSS and JavaScript
+tests/                             Clearly labeled synthetic-fixture checks
+workflows/                         Inactive n8n review-queue workflow
+compose.yaml                       Local-only container configuration
 ```
 
 ## Data and privacy
@@ -69,7 +86,7 @@ NYC 311 is the selected source to assess; a small public sample is stored locall
 
 ## Next milestone
 
-Validate or revise the problem hypothesis using stakeholder evidence and data feasibility, while completing the remaining Phase 1 learning review. No model development starts before problem, requirements, and data availability are validated.
+Review the local prototype and the [specification](docs/prototype-specification.md). Docker build, local container health and a one-off n8n workflow execution passed. Advanced AI, external stakeholder acceptance and production deployment remain gated by validated needs, appropriate data and security/acceptance evidence; see the [phase status](docs/phase-delivery-status.md). The [learning guide](docs/learning-guide.md) explains the implementation in simple English.
 
 ## License
 

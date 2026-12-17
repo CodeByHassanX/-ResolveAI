@@ -18,6 +18,8 @@
 
 ## Open assumptions
 
+Implementation decisions on 2026-12-17: the owner requested autonomous local completion without routine questions, retaining no-push and data-exclusion constraints. Deliver a local research prototype with transparent rules, descriptive analysis and statistical baselines. Keep SQLite human-review events separate from the source snapshot. Advanced AI remains deferred because no validated language task, retrieval corpus or independent repair labels are available. These decisions authorize no agency actions, outbound messages or fabricated stakeholder findings.
+
 | ID | Assumption or question | Validation needed |
 | --- | --- | --- |
 | A-001 | Complaint handling has a material problem in a suitable domain | Credible domain research and stakeholder evidence |

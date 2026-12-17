@@ -34,6 +34,8 @@ Current exception: the project owner explicitly directed NYC 311 domain research
 
 ## Review gates
 
+Current implementation update (2026-12-17): the owner requested autonomous remaining work. A tested local research prototype, descriptive dashboard, human-review log and exploratory statistical baselines are delivered. Docker build, local container checks and one-off n8n execution passed. See [phase delivery status](phase-delivery-status.md) for the current evidence-backed disposition of all phases; the sequence above remains the original learning roadmap, not a claim of production or stakeholder completion. Advanced AI remains deferred on evidence.
+
 - Phase 1: verify local configuration, remote URL, documentation and ignore rules. Publication requires explicit approval.
 - Before model development: validate the problem, requirements, usable data, evaluation strategy and baseline approach.
 - Before external automation: approve workflow permissions, human review points and failure handling.

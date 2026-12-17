@@ -1,0 +1,12 @@
+.git
+.env*
+data
+artifacts
+models
+logs
+.n8n
+.venv
+venv
+**/__pycache__
+tests
+docs

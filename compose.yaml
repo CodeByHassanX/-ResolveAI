@@ -1,0 +1,34 @@
+services:
+  resolveai:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./data/extracts/nyc311_dot_pothole_2025_01:/app/data/extracts/nyc311_dot_pothole_2025_01:ro
+      - review_state:/app/data/state
+    restart: unless-stopped
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.6.5
+    profiles: [automation]
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Asia/Karachi
+      TZ: Asia/Karachi
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+    volumes:
+      - n8n_state:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    depends_on:
+      - resolveai
+    restart: unless-stopped
+volumes:
+  review_state:
+  n8n_state:

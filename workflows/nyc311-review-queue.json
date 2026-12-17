@@ -1,0 +1,17 @@
+{
+  "id": "ResolveAIReviewQueue",
+  "name": "ResolveAI - collect interpretation queue for human review",
+  "nodes": [
+    {"parameters": {}, "id": "manual", "name": "Run manually", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0]},
+    {"parameters": {"rule": {"interval": [{"field": "hours", "hoursInterval": 24}]}}, "id": "schedule", "name": "Daily queue refresh", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 200]},
+    {"parameters": {"url": "http://resolveai:8000/api/workflow/review-queue", "options": {"timeout": 10000}}, "id": "fetch", "name": "Read local interpretation queue", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.5, "position": [300, 80]}
+  ],
+  "connections": {
+    "Run manually": {"main": [[{"node": "Read local interpretation queue", "type": "main", "index": 0}]]},
+    "Daily queue refresh": {"main": [[{"node": "Read local interpretation queue", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1", "timezone": "Asia/Karachi"},
+  "pinData": {},
+  "tags": []
+}
