@@ -89,6 +89,92 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(first.staff_key, second.staff_key)
         self.assertGreaterEqual(len(first.staff_key), 32)
 
+    def test_assignment_lifecycle_filter_history_and_restart(self):
+        record = self.submit()
+        number = record['tracking_number']
+        self.assertIsNone(record['assigned_team'])
+        self.assertEqual(len(record['assignment_history']), 1)
+        for version, team in enumerate(('Road Maintenance', 'General Services', None), start=1):
+            response = self.client.post('/api/demo/staff/assignment', headers=self.staff, json=dict(
+                tracking_number=number, assigned_team=team, expected_version=version, note='Fictional assignment reason.'))
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()['assigned_team'], team)
+            expected = 1 if team is None else 0
+            self.assertEqual(self.client.get('/api/demo/staff/complaints?unassigned_only=true', headers=self.staff).json()['total'], expected)
+        tracked = self.client.post('/api/demo/track', headers=self.headers, json=dict(tracking_number=number)).json()
+        self.assertEqual(tracked['status'], 'Submitted')
+        self.assertEqual(len(tracked['assignment_history']), 4)
+        self.assertEqual(tracked['assignment_history'][2]['previous_team'], 'Road Maintenance')
+        self.assertEqual(tracked['assignment_history'][2]['assigned_team'], 'General Services')
+        other = TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key))
+        try:
+            headers = {'X-Review-Token': other.get('/api/session').json()['review_token']}
+            self.assertEqual(other.post('/api/demo/track', headers=headers, json=dict(tracking_number=number)).json()['assignment_history'], tracked['assignment_history'])
+        finally:
+            other.close()
+
+    def test_assignment_authorization_validation_and_shared_version(self):
+        record = self.submit()
+        body = dict(tracking_number=record['tracking_number'], assigned_team='Road Maintenance', expected_version=1, note='Fictional assignment reason.')
+        url = '/api/demo/staff/assignment'
+        self.assertEqual(self.client.post(url, headers=self.headers, json=body).status_code, 403)
+        self.assertEqual(self.client.post(url, headers=dict(self.staff, Origin='https://outside.invalid'), json=body).status_code, 403)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(body, assigned_team='Invented organization')).status_code, 422)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(body, note='    ')).status_code, 422)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=body).status_code, 200)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=body).status_code, 409)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(body, expected_version=2)).status_code, 409)
+        status = dict(tracking_number=record['tracking_number'], status='In review', note='Fictional status reason.', expected_version=1)
+        self.assertEqual(self.client.post('/api/demo/staff/status', headers=self.staff, json=status).status_code, 409)
+        self.assertEqual(self.client.post('/api/demo/staff/status', headers=self.staff, json=dict(status, expected_version=2)).status_code, 200)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(body, assigned_team='Street Lighting', expected_version=2)).status_code, 409)
+        tracked = self.client.post('/api/demo/track', headers=self.headers, json=dict(tracking_number=record['tracking_number'])).json()
+        self.assertEqual(tracked['assigned_team'], 'Road Maintenance')
+        self.assertEqual(len(tracked['assignment_history']), 2)
+
+    def test_unassigned_filter_applies_before_pagination(self):
+        records = [self.submit() for _ in range(4)]
+        for record in records[::2]:
+            response = self.client.post('/api/demo/staff/assignment', headers=self.staff, json=dict(
+                tracking_number=record['tracking_number'], assigned_team='Street Lighting',
+                expected_version=1, note='Fictional routing test.'))
+            self.assertEqual(response.status_code, 200)
+        expected = {record['tracking_number'] for record in records[1::2]}
+        found = set()
+        for offset in range(3):
+            response = self.client.get(
+                f'/api/demo/staff/complaints?unassigned_only=true&limit=1&offset={offset}', headers=self.staff)
+            self.assertEqual(response.status_code, 200)
+            page = response.json()
+            self.assertEqual(page['total'], 2)
+            self.assertEqual(len(page['records']), 1 if offset < 2 else 0)
+            for record in page['records']:
+                self.assertIsNone(record['assigned_team'])
+                found.add(record['tracking_number'])
+        self.assertEqual(found, expected)
+        self.assertEqual(self.client.get('/api/demo/staff/complaints', headers=self.staff).json()['total'], 4)
+
+    def test_legacy_database_migration_preserves_records(self):
+        import sqlite3
+        from resolveai.demo import DemoStore
+        path = self.root/'legacy.sqlite3'
+        number = 'DEMO-'+'A'*24
+        with sqlite3.connect(path) as db:
+            db.execute('CREATE TABLE complaints (tracking_number TEXT PRIMARY KEY,title TEXT,category TEXT,description TEXT,location TEXT,status TEXT,version INTEGER,created_utc TEXT)')
+            db.execute('CREATE TABLE updates (id INTEGER PRIMARY KEY,tracking_number TEXT,status TEXT,note TEXT,created_utc TEXT)')
+            db.execute('INSERT INTO complaints VALUES (?,?,?,?,?,?,?,?)', (number,'Fictional legacy','Other','Fictional legacy record','', 'In review',2,'2026-12-17T00:00:00Z'))
+            db.execute('INSERT INTO updates VALUES (1,?,?,?,?)', (number,'In review','Fictional existing history','2026-12-17T00:00:00Z'))
+        db.close()
+        store = DemoStore(path, self.key)
+        with store.connect() as db:
+            detail = store.detail(db, number)
+        self.assertEqual(detail['status'], 'In review')
+        self.assertEqual(detail['version'], 2)
+        self.assertEqual(len(detail['history']), 1)
+        self.assertIsNone(detail['assigned_team'])
+        self.assertEqual(detail['assignment_history'], [])
+        DemoStore(path, self.key)  # A second startup must not repeat or fail the migration.
+
 
 if __name__ == '__main__':
     unittest.main()

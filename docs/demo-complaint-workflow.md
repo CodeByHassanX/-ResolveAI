@@ -25,7 +25,21 @@ Select a complaint, choose an allowed next status, add a short public note, and 
 
 For a native Python run, the staff key is in data/state/demo-staff-key.txt. Native and Docker runs use separate local state unless explicitly configured otherwise; use the key for the instance you are accessing. The optional RESOLVEAI_DEMO_STAFF_KEY environment variable can supply the key before startup. Do not commit a key or insert it into compose.yaml. Restart after deliberately changing the configured key; replacing a key does not modify complaint records.
 
-## Separation and persistence
+## Demo team assignment
+
+New demo complaints start Unassigned. Staff can choose Road Maintenance, Street Lighting or General Services, reassign to another demo team, or choose Unassigned to release responsibility. These are fictional demonstration teams, not verified NYC departments or automated routing recommendations. Assignment does not send messages or dispatch anyone.
+
+In the staff workspace, enable Unassigned complaints only to filter the queue. The displayed total and pagination apply to that filter. Select a complaint, choose Assign demo team, enter a public assignment reason, then select Save demo assignment. Reselect the refreshed row before making another assignment or status update. Current team and the timestamped assignment history are also visible through the complaint's tracking number. Reasons are public to holders of that number; do not include private internal notes.
+
+Assignments and status updates share the complaint version counter. Both require the local staff key, session token and permitted browser origin. Stale versions, unsupported team names, blank reasons and repeated identical assignments are rejected without appending misleading history. Team changes and history entries commit atomically. Changing the team does not change the status; this local demo does not require assignment before a status transition.
+
+The existing demo database migrates by adding a nullable assigned_team column and an assignments table. Existing records and status history are retained. Legacy complaints are shown as Unassigned with no historical assignment changes recorded; no past assignment events are invented. New submissions receive an initial Unassigned history event. Nothing is added to genuine NYC files, research metrics or the n8n research queue.
+
+POST /api/demo/staff/assignment accepts tracking_number, assigned_team (a supported name or null), expected_version and a reason in note. GET /api/demo/staff/complaints?unassigned_only=true filters before counting and pagination. Tracking responses expose assigned_team and a separate assignment_history list alongside existing status history.
+
+Assignment verification: 18 Python tests and 5 Node regression tests passed. New tests cover assignment/reassignment/unassignment, filtering before pagination, persisted history, authorization, invalid inputs, conflicts between status and assignment, and repeatable migration from the legacy schema. A live local API check assigned an explicitly fictional complaint to Road Maintenance, removed it from the Unassigned queue and confirmed its tracking history. Review also fixed disappearing conflict messages after a queue refresh and checked delayed selection/filter responses. Browser visual acceptance of the new controls has not been claimed. Reviewed for a local commit only; publication requires a separate push instruction.
+
+## Storage separation and persistence
 
 - Genuine NYC input: data/extracts/nyc311_dot_pothole_2025_01/records.json, read-only in Docker.
 - Research review events: data/state/reviews.sqlite3.
@@ -40,6 +54,7 @@ Docker stores state in the existing review_state named volume, mounted at /app/d
 - POST /api/demo/track: look up one complaint using its bearer tracking number.
 - GET /api/demo/staff/complaints: staff-key-protected, paginated queue.
 - POST /api/demo/staff/status: staff-key-protected, version-checked transition and public history note.
+- POST /api/demo/staff/assignment: staff-key-protected, version-checked team change and public assignment history.
 
 POST requests also require the current local session token and same-origin browser requests. That token prevents some cross-origin browser writes; it is public to the local page and is not staff authorization. Staff authorization separately checks X-Demo-Staff-Key. All SQL uses bound values, browser output uses textContent, and input lengths and category/status choices are validated. Refresh pages after server restarts to obtain the new session token.
 
@@ -47,7 +62,7 @@ No multi-user login, rate limiting, public deployment, identity verification, gu
 
 ## Verification performed
 
-Fourteen automated tests passed, including the existing research checks and new demo lifecycle, tracking after restart, validation, staff authorization, malformed-header rejection, persistent staff-key creation, same-origin enforcement, transition rules and stale-version rollback tests. Synthetic fixtures use temporary databases. A browser test created one explicitly fictional demo complaint; an authenticated local API test moved it to In review, and the browser tracking history showed that update. It remains labeled fictional in demo storage. The genuine research count remains 3,693 and its saved checksum remains unchanged.
+The original workflow review passed fourteen Python tests, with two Node browser-state tests added separately; the assignment update expands the current total to 18 Python and 5 Node tests. These cover the existing research checks, demo lifecycle, tracking after restart, validation, staff authorization, malformed-header rejection, persistent staff-key creation, same-origin enforcement, transition rules and stale-version rollback. Synthetic fixtures use temporary databases. A browser test created one explicitly fictional demo complaint; an authenticated local API test moved it to In review, and the browser tracking history showed that update. It remains labeled fictional in demo storage. The genuine research count remains 3,693 and its saved checksum remains unchanged.
 
 Review fixes also prevent late staff-queue responses from repopulating a locked workspace, disable locked pagination, clear a previous tracking result before a new lookup, and create key files with restrictive POSIX permissions at creation time. Two additional Node regression tests exercise the late-response and failed-tracking behavior using minimal DOM/fetch stubs; these are not full browser or visual tests. Run them with `node --test tests/test_demo_ui.js`; CI includes them. The Python tests exercise API and persistence. Windows file access still depends on the user's filesystem ACLs.
 

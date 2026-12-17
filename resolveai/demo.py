@@ -11,6 +11,7 @@ from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 Status = Literal['Submitted', 'In review', 'In progress', 'Resolved']
+Team = Literal['Road Maintenance', 'Street Lighting', 'General Services']
 TRANSITIONS = {'Submitted': {'In review'}, 'In review': {'In progress', 'Resolved'},
                'In progress': {'In review', 'Resolved'}, 'Resolved': {'In review'}}
 
@@ -33,6 +34,17 @@ class Tracking(BaseModel):
 
 class Update(Tracking):
     status: Status
+    note: str = Field(min_length=5, max_length=500)
+    expected_version: int = Field(ge=1)
+
+    @field_validator('note', mode='before')
+    @classmethod
+    def strip_note(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
+class Assignment(Tracking):
+    assigned_team: Team | None
     note: str = Field(min_length=5, max_length=500)
     expected_version: int = Field(ge=1)
 
@@ -70,7 +82,13 @@ class DemoStore:
                 CREATE TABLE IF NOT EXISTS updates (
                     id INTEGER PRIMARY KEY, tracking_number TEXT NOT NULL REFERENCES complaints(tracking_number),
                     status TEXT NOT NULL, note TEXT NOT NULL, created_utc TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS assignments (
+                    id INTEGER PRIMARY KEY, tracking_number TEXT NOT NULL REFERENCES complaints(tracking_number),
+                    previous_team TEXT, assigned_team TEXT, note TEXT NOT NULL, created_utc TEXT NOT NULL);
             ''')
+            db.execute('BEGIN IMMEDIATE')
+            if 'assigned_team' not in {row['name'] for row in db.execute('PRAGMA table_info(complaints)')}:
+                db.execute('ALTER TABLE complaints ADD COLUMN assigned_team TEXT')
 
     @contextmanager
     def connect(self):
@@ -88,7 +106,9 @@ class DemoStore:
         if not row:
             raise HTTPException(404, 'Demo complaint not found. Check your tracking number.')
         return dict(row, source='local_demo', history=[dict(e) for e in db.execute(
-            'SELECT status,note,created_utc FROM updates WHERE tracking_number=? ORDER BY id', (number,))])
+            'SELECT status,note,created_utc FROM updates WHERE tracking_number=? ORDER BY id', (number,))],
+            assignment_history=[dict(e) for e in db.execute(
+                'SELECT previous_team,assigned_team,note,created_utc FROM assignments WHERE tracking_number=? ORDER BY id', (number,))])
 
 
 def install_demo(app, path, session_token, staff_key=None):
@@ -111,10 +131,12 @@ def install_demo(app, path, session_token, staff_key=None):
         number = 'DEMO-' + secrets.token_hex(12).upper()
         now = datetime.now(timezone.utc).isoformat()
         with store.connect() as db:
-            db.execute('INSERT INTO complaints VALUES (?,?,?,?,?,?,?,?)',
+            db.execute('INSERT INTO complaints (tracking_number,title,category,description,location,status,version,created_utc) VALUES (?,?,?,?,?,?,?,?)',
                        (number, body.title, body.category, body.description, body.location, 'Submitted', 1, now))
             db.execute('INSERT INTO updates (tracking_number,status,note,created_utc) VALUES (?,?,?,?)',
                        (number, 'Submitted', 'Received by the local ResolveAI demo. Not sent to NYC.', now))
+            db.execute('INSERT INTO assignments (tracking_number,previous_team,assigned_team,note,created_utc) VALUES (?,NULL,NULL,?,?)',
+                       (number, 'Submitted unassigned in the local demo.', now))
             return store.detail(db, number)
 
     @app.post('/api/demo/track')
@@ -124,14 +146,32 @@ def install_demo(app, path, session_token, staff_key=None):
             return store.detail(db, body.tracking_number)
 
     @app.get('/api/demo/staff/complaints')
-    def staff_list(request: Request, offset: int = 0, limit: int = 25):
+    def staff_list(request: Request, offset: int = 0, limit: int = 25, unassigned_only: bool = False):
         check_staff(request)
         if offset < 0 or not 1 <= limit <= 100:
             raise HTTPException(400, 'Invalid pagination.')
         with store.connect() as db:
-            total = db.execute('SELECT count(*) FROM complaints').fetchone()[0]
+            condition = ' WHERE assigned_team IS NULL' if unassigned_only else ''
+            total = db.execute('SELECT count(*) FROM complaints' + condition).fetchone()[0]
             return {'source': 'local_demo', 'total': total, 'records': [dict(row) for row in db.execute(
-                'SELECT * FROM complaints ORDER BY created_utc DESC,tracking_number LIMIT ? OFFSET ?', (limit, offset))]}
+                'SELECT * FROM complaints' + condition + ' ORDER BY created_utc DESC,tracking_number LIMIT ? OFFSET ?', (limit, offset))]}
+
+    @app.post('/api/demo/staff/assignment')
+    def assign(body: Assignment, request: Request):
+        check_write(request)
+        check_staff(request)
+        with store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            current = store.detail(db, body.tracking_number)
+            if current['version'] != body.expected_version:
+                raise HTTPException(409, 'This complaint changed. Reload the staff queue before assigning.')
+            if current['assigned_team'] == body.assigned_team:
+                raise HTTPException(409, 'The complaint already has that assignment.')
+            db.execute('UPDATE complaints SET assigned_team=?,version=version+1 WHERE tracking_number=?',
+                       (body.assigned_team, body.tracking_number))
+            db.execute('INSERT INTO assignments (tracking_number,previous_team,assigned_team,note,created_utc) VALUES (?,?,?,?,?)',
+                       (body.tracking_number, current['assigned_team'], body.assigned_team, body.note, datetime.now(timezone.utc).isoformat()))
+            return store.detail(db, body.tracking_number)
 
     @app.post('/api/demo/staff/status')
     def update(body: Update, request: Request):

@@ -31,3 +31,35 @@ test('failed tracking lookup removes the previous complaint result',async()=>{
  await assert.rejects(vm.runInContext('track()',context),/not found/);
  assert.equal(get('tracking-result').children.length,0);
 });
+
+test('queue refresh preserves a rejected update explanation',async()=>{
+ const {context,get}=harness(async()=>({ok:true,json:async()=>({total:0,records:[]})}));
+ await vm.runInContext("refreshAfterFailure(new Error('This complaint changed. Reload before assigning.'))",context);
+ assert.match(get('demo-error').textContent,/This complaint changed/);
+ assert.equal(get('assignment-form').hidden,true);
+});
+
+test('late selection cannot reopen assignment controls after locking',async()=>{
+ let resolve;
+ const pending=new Promise(done=>{resolve=done;});
+ const {context,get}=harness(()=>pending);
+ const request=vm.runInContext("staffKey='synthetic-staff'; selectComplaint({tracking_number:'DEMO-'+ 'A'.repeat(24)})",context);
+ vm.runInContext('lockStaff()',context);
+ resolve({ok:true,json:async()=>({status:'Submitted',history:[],assignment_history:[]})});
+ await request;
+ assert.equal(get('assignment-form').hidden,true);
+ assert.equal(get('status-form').hidden,true);
+});
+
+test('late unfiltered queue cannot replace the filtered queue',async()=>{
+ let resolve;
+ const pending=new Promise(done=>{resolve=done;});
+ const {context,get}=harness(url=>url.includes('unassigned_only=true')
+  ? Promise.resolve({ok:true,json:async()=>({total:2,records:[]})}) : pending);
+ const request=vm.runInContext("staffKey='synthetic-staff'; loadStaff()",context);
+ get('unassigned-only').checked=true;
+ await vm.runInContext('loadStaff()',context);
+ resolve({ok:true,json:async()=>({total:10,records:[]})});
+ await request;
+ assert.equal(get('staff-count').textContent,'2 local demo complaints');
+});
