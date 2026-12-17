@@ -36,6 +36,8 @@
 | First sample script and guide review | Complete | Added explicit refresh protection and identifier/date-window checks; reviewed saved sample, timestamp preservation and raw-data exclusion; no model or business validation claimed |
 | Inspection of all 20 saved records | Complete (exploratory only) | docs/sample-inspection-results.md records checksum, completeness, category/date checks and descriptive intervals; all requests were created in one morning, so results are not representative |
 | Sample-inspection results document review | Complete | Rechecked saved-sample statistics and clarified local checksum limits and recorded status versus verified resolution; no additional data downloaded |
+| Broader January cohort planning and daily counts | Complete (aggregate checks only) | docs/broader-sample-plan.md defines all-status inclusion; official API returned 3,693 rows across 31 days and daily counts reconciled; no broader request-level extract downloaded |
+| Broader sample plan document review | Complete | Rechecked saved daily counts and filters; clarified dated counts, proposed extraction versus completed work, and snapshot-reconciliation limits; data remains excluded from Git |
 
 ## Learning evidence
 
@@ -70,4 +72,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-All 20 saved records have now been inspected; docs/sample-inspection-results.md records observed quality checks, descriptive intervals and limitations. The sample supports continuing a descriptive portfolio prototype, not claims of typical DOT performance or model readiness. Next: define a broader bounded sampling plan without selecting only closed requests; no additional download yet. Stakeholder access remains unavailable, business value unvalidated, and Phase 1 learning review open. Generated results are not evidence of learner mastery.
+The broader January plan is drafted in docs/broader-sample-plan.md. Aggregate-only official API queries found 3,693 matching rows, covering all 31 days with matching daily and monthly totals. Next: review all-status cohort rules and the proposed bounded extraction before downloading individual January records. The original 20-record sample is unchanged. Stakeholder access remains unavailable, business value unvalidated, and Phase 1 learning review open. Generated plans and checks do not demonstrate learner mastery.
