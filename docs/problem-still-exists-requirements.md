@@ -1,6 +1,8 @@
 # “Problem still exists” — draft requirements
 
-Date: 2026-12-17. Status: proposed local demo behavior for review. Not implemented, approved for implementation, or validated with real residents/staff. No government integration is proposed.
+**Proposal · 2026-12-17**
+
+This feature awaits review and implementation. The current demo supports [staff reopening](lahore-pilot-acceptance-results.md). No resident or staff validation has taken place.
 
 ## Purpose and existing behavior
 
@@ -78,6 +80,14 @@ No email/SMS, file upload, automated truth assessment, AI classification, dispat
 
 These are planned tests, not passing results. Use temporary databases and explicitly fictional browser scenarios during implementation.
 
-## Next review
+## Decisions for review
 
-Review the one-request-per-resolution rule, the Keep resolved explanation and the treatment of ordinary manual reopening before implementation. Owner/local-reader feedback and measured need remain pending. Documentation review clarified retry identity, combined filters, eligible staff decisions and historical versus current labels. The owner authorized a local documentation commit after review. Implementation and pushing remain unauthorized; owner/local-reader acceptance of these proposed rules remains pending.
+- Should a resident be able to request review more than once for the same resolution?
+- What information would make a **Keep resolved** explanation useful to a resident?
+- If staff reopen the report directly, will the linked decision and history be clear to both roles?
+
+Validate these proposed rules with local readers before implementation. The acceptance checks above describe expected behavior only.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

@@ -1,8 +1,16 @@
-# ResolveAI: simple explanations and interview revision
+# ResolveAI concepts and interview preparation
 
 This guide explains the delivered prototype. Reading it is not a completed assessment, and the examples below are explanations rather than stakeholder findings.
 
-## What the system actually does
+## Complaint workflow
+
+A resident reports missed waste collection and receives a private number. Staff assign a team and record progress. The team answers **who is responsible**. The status answers **what stage the report has reached**. A change to either appears in its own history.
+
+**Why check versions?** Two staff members open version 3. One assigns a team and saves version 4. The other tries to update version 3. The server rejects the second save so that staff can review the new information first.
+
+**Why keep the first resolution?** If staff reopen a complaint, residents can still see when it was marked resolved and why it returned to review.
+
+## Research workflow
 
 1. A download script requests only one month of one category from the official source.
 2. It checks counts, saves the records and records where they came from.
@@ -32,7 +40,7 @@ This guide explains the delivered prototype. Reading it is not a completed asses
 
 FastAPI supplies typed request validation and a schema without building a custom web framework. Plain JavaScript keeps the interface small. Python's statistics module is sufficient for median baselines, so sklearn is not needed for this version. SQLite is appropriate for a local review log; a shared production system would require identity, concurrency, deployment and recovery design beyond this demonstration.
 
-Docker packages the application environment. It does not automatically make the application production-ready or securely authenticated. n8n orchestrates a scheduled API read; it does not turn an unvalidated rule into a reliable decision-maker.
+Docker packages the application environment. It does not automatically make the application production-ready or securely authenticated. The optional n8n workflow reads the queue on demand and includes an inactive schedule; it does not turn an unvalidated rule into a reliable decision-maker.
 
 ## Interview practice with answer guidance
 
@@ -50,7 +58,7 @@ Docker packages the application environment. It does not automatically make the 
 
 **What would you improve before real deployment?** Stakeholder validation, verified outcomes/time semantics, broader data evaluation, identity and roles, dependency/security review, TLS, request limits, backups, monitoring and prospective acceptance criteria. Do not claim these are done just because tests pass.
 
-## Short handwritten revision points
+## Key points for review
 
 - Closed status is not independent resolution proof.
 - A snapshot is not a full history.
@@ -61,3 +69,7 @@ Docker packages the application environment. It does not automatically make the 
 - Flags prompt review; they do not prove errors.
 - Raw data, local notes and credentials stay out of Git.
 - Report verified work and remaining limits separately.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

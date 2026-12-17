@@ -1,6 +1,8 @@
 # Pakistan adaptation: proposed Lahore waste-collection pilot
 
-Research date: 2026-12-17. Status: recommendation for planning, not an approved city selection, operational partnership or validated business requirement. No application changes, official complaints, data downloads or external messages were made for this research.
+**Desk research · 2026-12-17**
+
+Lahore and missed household waste collection were selected for a fictional demonstration. The [pilot requirements](lahore-pilot-requirements.md) and [scenario results](lahore-pilot-acceptance-results.md) document subsequent work. Local demand and service responsibilities still require validation.
 
 ## Recommendation in simple English
 
@@ -50,13 +52,13 @@ The bounded searches and pages reviewed did not establish a downloadable, licens
 
 Continue with explicitly synthetic Lahore-context examples in isolated demo storage. Keep the genuine NYC research dataset labeled NYC and unchanged; do not rename it Pakistani data or transfer its performance claims. Before using genuine local records, establish permission, usable fields, anonymization, retention and evaluation suitability. Do not scrape private complaints or add ML/RAG on assumed data.
 
-## Next practical task: one-page pilot requirements
+## Pilot design
 
-Prepare `docs/lahore-pilot-requirements.md` as a draft before editing the application:
+The following scope informed the pilot requirements.
 
 | Item | Proposed first scope |
 | --- | --- |
-| City and service | Lahore; ordinary household waste not collected; recommendation pending owner adoption |
+| City and service | Lahore; ordinary household waste not collected; selected for demonstration |
 | Users | Fictional resident, demo dispatcher and demo collection team; real role names unverified |
 | Intake | Description, fixed city, one fictional service area and optional fictional landmark; no CNIC, real phone, exact home location or photos needed for this exercise |
 | Routing | Manual assignment to a clearly fictional Waste Collection Demo Team; no official dispatch |
@@ -64,15 +66,12 @@ Prepare `docs/lahore-pilot-requirements.md` as a draft before editing the applic
 | Language | Draft Urdu/English labels for local-reader review, without changing the existing research dashboard |
 | Outcome | Users can complete submission, assignment and tracking; record task completion and confusion without claiming cleaner streets or faster official service |
 
-The current application does not yet have a waste-collection category, a Waste Collection Demo Team, structured city/area fields or a bilingual interface. These are proposed changes, not existing capabilities. Reuse the current workflow behavior while preserving existing saved demo complaints and keeping the NYC research view separate.
+## Implementation and open questions
 
-Use five clearly fictional scenarios: complete report, unclear location, repeat report, wrong service type and disputed resolution. Specify expected human handling for each; do not silently merge reports or add unapproved official workflow rules. Review this requirements draft before a small localization change. Then reuse the existing functional tests and add only checks needed for the agreed change.
+The [Lahore demo](lahore-demo-guide.md) supports the waste category, fixed fictional area and manual assignment to a demo team. The five scenarios cover a complete report, unclear location, repeated submissions, a category mismatch and disputed resolution.
 
-Keep account verification, notifications, photo uploads, maps, official integration, public deployment and advanced AI for later requirements and evidence reviews. Existing localhost shared-key access remains a demo mechanism.
+Local readers still need to review the proposed Urdu labels and workflow. Official coverage, operational responsibilities, access to genuine local data and permission for integration remain unverified. No notifications, official dispatch or government partnership are part of this demo.
 
-## Completion and open items
+---
 
-- Completed: bounded official-source desk research and this proposed scope/process map.
-- Pending: owner adoption of the city/type, local-reader review, responsibility/coverage checks and pilot requirements.
-- Unvalidated: demand for another tool, official workflow details, integration permission and genuine local data access.
-- Review: checked source attribution, search-index limitations, proposed versus existing features, data feasibility and scope. The owner authorized a local commit after review; no push is authorized.
+[Documentation index](README.md) · [Project overview](../README.md)

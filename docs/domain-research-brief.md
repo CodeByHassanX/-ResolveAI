@@ -1,10 +1,10 @@
-# Preliminary domain research brief
+# Initial domain options and research constraints
 
 Historical scoping record: the project owner subsequently selected municipal service-request management using NYC 311. See [the domain recommendation](domain-recommendation.md) and [stakeholder interview plan](stakeholder-interview-plan.md) for the current work. The candidate-selection task and failed retrieval record below describe the earlier attempt only and are superseded.
 
 ## Status and purpose
 
-Preliminary scoping only. The Phase 1 technical setup has passed review; learner assessment remains pending. This brief does not approve a domain, requirements, architecture or model development.
+This archive preserves the shortlist and early source-access limitations. Use the [research specification](prototype-specification.md) for the selected dataset and analysis scope.
 
 Goal: identify a concrete complaint-handling context where a measurable problem and usable genuine data can both be established.
 
@@ -41,3 +41,7 @@ Label assumptions explicitly. Do not invent interviews, organizational records o
 ## Selection gate
 
 Before approving a domain, document the selected problem, stakeholder evidence or access limitations, credible source findings, data provenance and permissions, relevant fields, evaluation possibilities, and a simple baseline. If stakeholder access is unavailable, disclose that limitation and keep organizational claims provisional.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

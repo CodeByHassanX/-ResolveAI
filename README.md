@@ -1,101 +1,74 @@
 # ResolveAI
 
-**Intelligent Complaint Management, Decision Support and Workflow Automation Platform**
+**Municipal complaint tracking and service-request analysis**
 
-ResolveAI is an educational, portfolio-focused project investigating how software, analytics, and AI could improve complaint handling. Development follows a staged process: validate a real problem, understand stakeholders and available data, establish simple baselines, and introduce additional technology only when justified.
+ResolveAI explores two questions. Can a resident follow a complaint from submission through reopening? Can an analyst spot a record that needs review without changing the source data?
 
-## Current status
+This independent portfolio project runs locally. The **Lahore demo** uses fictional reports. The **NYC 311 dashboard** uses a separate public dataset. No complaint reaches a government agency.
 
-ResolveAI now has a runnable local research prototype: a dashboard, record search, transparent interpretation flags, a human-review log, and reproducible descriptive analysis. It uses genuine public records and does not modify agency data. An exploratory statistical-baseline comparison is included; no operational prediction model is deployed.
+[Try the demo](docs/lahore-demo-guide.md) · [Review the architecture](docs/architecture.md) · [Explore the documentation](docs/README.md)
 
-The project owner requested autonomous implementation. Primary stakeholder validation and the Phase 1 learner assessment remain incomplete; this is an independent portfolio prototype with explicitly provisional business requirements. See the [phase delivery status](docs/phase-delivery-status.md) for completed, deferred and blocked work.
+## What you can try
 
-The selected domain is municipal non-emergency service-request management using NYC 311. The original 20-record learning sample and a bounded January 2025 extract of 3,693 DOT pothole records are saved locally; see [the inspection guide](docs/first-data-inspection.md) and [January extraction guide](docs/january-extraction-guide.md). No agency partnership or final implementation scope is approved, and these extracts do not validate the business problem.
+| Role | Task | What to look for |
+| --- | --- | --- |
+| Resident | Report missed waste collection in a fictional Lahore area | Use the private tracking number to see status notes and team changes |
+| Staff | Filter unassigned reports, assign a team and update progress | Reopen a resolved report and check that earlier decisions remain visible |
+| Analyst | Explore January 2025 NYC pothole requests | Inspect a Pending request with a closure date and save a separate review note |
 
-## Problem hypothesis — unvalidated
+## Quick start
 
-Organizations handling complaints may struggle with inconsistent routing, limited visibility into recurring issues, and delayed resolution. Domain research and stakeholder evidence must establish whether these problems occur in a selected context, how serious they are, and which interventions would help.
-
-## Intended users — hypotheses
-
-- People submitting complaints.
-- Staff reviewing and resolving complaints.
-- Supervisors overseeing service quality and workload.
-- Analysts investigating recurring problems.
-
-The domain is municipal service-request management. Agency-specific workflows, stakeholder priorities and the need for an additional tool remain unvalidated. See the [domain research](docs/domain-recommendation.md) and [stakeholder interview plan](docs/stakeholder-interview-plan.md).
-
-## Candidate capabilities — not committed scope
-
-- Complaint collection, routing, prioritization, and status tracking.
-- Classification, sentiment analysis, and duplicate detection.
-- Recurring problem analysis and resolution-delay prediction.
-- Knowledge retrieval and response suggestions with human review.
-- Decision support, meaningful n8n workflow automation, and business dashboards.
-- Feedback collection, evaluation, and monitoring.
-
-Each capability requires evidence of stakeholder need, data feasibility, and measurable value before implementation. ML, deep learning, LLMs, RAG, and agents are options to evaluate, not mandatory components.
-
-## Development principles
-
-- Prefer free, open-source, locally hosted tools when practical.
-- Establish simple operational and technical baselines first.
-- Evaluate business value as well as technical performance.
-- Preserve human oversight for consequential decisions and external responses.
-- Validate privacy, security, permissions, and data provenance before using complaint data.
-- Label synthetic examples explicitly; never represent them as genuine organizational data.
-- Review each major phase before proceeding.
-
-## Getting started
-
-Open the [home page](http://127.0.0.1:8000/) to choose [Submit a complaint](http://127.0.0.1:8000/demo/submit), [Track a complaint](http://127.0.0.1:8000/demo/track) or the [staff workspace](http://127.0.0.1:8000/demo/staff). Genuine NYC analysis is now at [/research](http://127.0.0.1:8000/research). See the [interface guide](docs/interface-redesign.md).
-
-The [Lahore demo guide](docs/lahore-demo-guide.md) explains the Waste not collected category, fixed fictional Lahore area and Waste Collection Demo Team. This local demo does not contact a Pakistani authority.
-
-Start with the [ten-minute prototype walkthrough](docs/prototype-walkthrough.md): submit a fictional complaint, assign a demo team, update its status and track the result. The general workflow remains available alongside the fictional Lahore pilot.
-
-The [local demo complaint service](http://127.0.0.1:8000/demo) provides a complaint form, random tracking number, staff status updates, demo team assignment, an Unassigned filter and assignment history. It uses a separate demo database and never sends complaints to NYC. See [submission and staff instructions](docs/demo-complaint-workflow.md). The research dashboard continues to use genuine NYC records only.
-
-With Python 3.11+ and the authorized local snapshot available:
+The complaint demo runs without a dataset or an external AI service. From the repository root, use Python 3.11 and PowerShell on Windows.
 
 ```powershell
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
-python -m resolveai.report
-python -m uvicorn resolveai.app:app --host 127.0.0.1 --port 8000
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+./.venv/Scripts/python.exe -m uvicorn resolveai.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. Use the [runbook](docs/runbook.md) for a virtual environment, extraction on a new checkout, Docker, n8n and recovery. No raw data is included in this repository. Core analysis uses Python's standard library; the local API uses FastAPI and Uvicorn. The browser interface needs no frontend build tools or external AI service.
+1. Open [Submit a complaint](http://127.0.0.1:8000/demo/submit). Select **Waste not collected (Lahore demo)** and use fictional details.
+2. Save the tracking number privately. Anyone with it can read the complaint.
+3. Open the [staff workspace](http://127.0.0.1:8000/demo/staff) in a second tab. For this Python setup, read the local key from `data/state/demo-staff-key.txt` in private. Load the queue, select your report and assign **Waste Collection Demo Team** with a reason. Reselect the report and change its status to **In review** with a public note.
+4. Return to [Track a complaint](http://127.0.0.1:8000/demo/track) and check both histories. Return to the staff tab and lock the workspace when finished.
 
-## Repository layout
+Stop the server with Ctrl+C. For Docker, troubleshooting or the optional research dataset, see the [runbook](docs/runbook.md). Docker uses its own state and staff key.
 
-```text
-README.md                 Project overview and current scope
-.gitignore                Local-only files and generated content exclusions
-docs/roadmap.md           Development phases and review gates
-docs/progress-tracker.md  Tasks, learning evidence, and evaluations
-docs/decision-log.md      Decisions, assumptions, and risks
-docs/domain-research-brief.md     Historical scoping record
-docs/domain-recommendation.md    Domain choice, evidence, and limitations
-docs/stakeholder-interview-plan.md  Proposed roles and validation questions
-docs/first-data-inspection.md       First sample observations and learning exercise
-scripts/inspect-nyc311-sample.ps1   Small public-sample download (PowerShell 7.5+)
-scripts/extract-nyc311-january.ps1  Validated bounded extraction (PowerShell 7.5+)
-resolveai/                         Snapshot analysis, API, review log and report CLI
-web/                               Local dashboard HTML, CSS and JavaScript
-tests/                             Clearly labeled synthetic-fixture checks
-workflows/                         Inactive n8n review-queue workflow
-compose.yaml                       Local-only container configuration
+## What the data shows
+
+The [NYC 311 extraction](docs/january-extraction-guide.md) covered **3,693** Department of Transportation pothole requests created in January 2025. At retrieval, **3,665** were Closed and **28** were Pending. One Pending record also had a closure date. ResolveAI keeps it in the counts, flags it for review and excludes it from closed-request duration statistics.
+
+The median recorded creation-to-closure interval was **22.85 hours**. Closure alone cannot confirm when a crew repaired a pothole. On a later test period, the overall training median produced a lower mean absolute error than weekday medians (11.03 vs. 11.45 hours). The [analysis specification](docs/prototype-specification.md) explains the split and limitations. No predictive model is deployed.
+
+## Engineering decisions
+
+- **Separate storage.** Python and FastAPI serve the browser interface. Two SQLite databases keep fictional complaints and research notes apart from the read-only NYC snapshot.
+- **Safe staff updates.** Assignment and status changes share a version number. If two staff views disagree, the older update fails before it can overwrite newer work.
+- **Human review.** Staff choose the team and status. A rule highlights the NYC date discrepancy. An optional n8n workflow reads the research queue without taking external action.
+
+## Verification
+
+With the virtual environment above and Node.js 22, run the same test suites as [CI](.github/workflows/checks.yml).
+
+```powershell
+./.venv/Scripts/python.exe -m unittest discover -s tests -v
+node --test tests/test_demo_ui.js
 ```
 
-## Data and privacy
+The tests use synthetic fixtures. The [Lahore scenario results](docs/lahore-pilot-acceptance-results.md) also cover five browser journeys, including identical submissions and disputed resolutions. Stakeholder interviews and production acceptance remain open.
 
-NYC 311 is the selected source to assess; a small public sample is stored locally under the Git-ignored data directory, with source-query and retrieval metadata. No contact information or precise locations were requested for this exercise. Raw complaint data, interview notes, credentials, and generated artifacts must remain outside version control. Broader collection or reuse still requires review of dataset terms, privacy, access and retention. Ignore rules are a convenience, not a substitute for reviewing staged changes.
+## Project map
 
-## Next milestone
+| Location | Contents |
+| --- | --- |
+| [resolveai/](resolveai/) | API, complaint rules, analysis and reporting |
+| [web/](web/) | Responsive HTML, CSS and JavaScript screens |
+| [scripts/](scripts/) | Bounded public-data queries and validation |
+| [tests/](tests/) | Python API and persistence tests, JavaScript interface checks |
+| [workflows/](workflows/) | Optional n8n workflow, inactive by default |
+| [docs/](docs/README.md) | Guides, research, decisions, requirements and test evidence |
 
-Review the local prototype and the [specification](docs/prototype-specification.md). Docker build, local container health and a one-off n8n workflow execution passed. Advanced AI, external stakeholder acceptance and production deployment remain gated by validated needs, appropriate data and security/acceptance evidence; see the [phase status](docs/phase-delivery-status.md). The [learning guide](docs/learning-guide.md) explains the implementation in simple English.
+## Scope and next steps
 
-## License
+Staff can reopen a complaint today. The [resident review request](docs/problem-still-exists-requirements.md) is a proposal. Urdu usability, local service rules and organizational demand still need validation. The [roadmap](docs/roadmap.md) explains what evidence would justify further automation or AI.
 
-A project license has not yet been selected. Record the choice and rationale before inviting reuse.
+Keep raw data, review notes, staff keys and tracking numbers outside Git. Use fictional inputs only and keep the server on localhost. The project has no selected license yet.

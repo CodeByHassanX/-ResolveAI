@@ -1,4 +1,4 @@
-# Results: inspecting our first 20 NYC311 records
+# Findings from the first 20 NYC 311 records
 
 Inspection date: 2026-12-17. These results describe only the saved learning sample, originally retrieved on 2026-12-16. No new records were downloaded. See [the first inspection guide](first-data-inspection.md) and [field meanings](data-evidence-mapping.md).
 
@@ -41,6 +41,10 @@ In simple terms, the median is the middle value after ordering the 20 intervals;
 
 We can continue the independent public-data portfolio project. Keep the first baseline focused on transparent descriptive analysis, not automated operational decisions. No model, dashboard application or agency integration was implemented during this inspection.
 
-## Next manageable task
+## Follow-up
 
-Prepare a sampling plan for DOT pothole requests across a complete bounded creation period. Define inclusion rules without filtering out requests based on closure or status, record the extraction cutoff, and decide how to report incomplete or unclassifiable records. A request snapshot is not a historical event log, and recently created requests have had less time to close. Inspect volumes before deciding whether a full bounded extract or a documented sampling method is appropriate. No larger download has been performed or authorized by this results document.
+The earliest 20 requests came from one morning. The [January cohort design](broader-sample-plan.md) extended coverage to all 31 days and included all recorded statuses.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

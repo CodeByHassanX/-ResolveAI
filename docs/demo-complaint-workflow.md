@@ -9,7 +9,7 @@ This feature is a local demonstration. It never submits to NYC, changes genuine 
 3. Submit. The initial status is Submitted. Save the random DEMO-prefixed tracking number.
 4. Open [Track a complaint](http://127.0.0.1:8000/demo/track) and enter that number to see status and the full public status history.
 
-The tracking number is an unguessable bearer access code (96 random bits), not a public sequential ID. Anyone holding it can view the complaint and its updates. Tracking uses a POST body so the number is not placed in URLs or ordinary request-path logs. There is no public list or account-based recovery; staff can locate records through their protected local queue. Do not share the number or put sensitive data in complaints. There is no file upload or email integration.
+The tracking number contains 96 random bits and acts as a private access code. Anyone holding it can view the complaint and its updates. Tracking uses a POST body so the number is not placed in URLs or ordinary request-path logs. There is no public list or account-based recovery; staff can locate records through their protected local queue. Do not share the number or put sensitive data in complaints. There is no file upload or email integration.
 
 ## Staff updates
 
@@ -27,7 +27,7 @@ For a native Python run, the staff key is in data/state/demo-staff-key.txt. Nati
 
 ## Demo team assignment
 
-New demo complaints start Unassigned. Staff can choose Road Maintenance, Street Lighting or General Services, reassign to another demo team, or choose Unassigned to release responsibility. These are fictional demonstration teams, not verified NYC departments or automated routing recommendations. Assignment does not send messages or dispatch anyone.
+New demo complaints start Unassigned. Staff can choose Road Maintenance, Street Lighting, General Services or Waste Collection Demo Team, reassign to another demo team, or choose Unassigned to release responsibility. These are fictional demonstration teams, not verified NYC departments or automated routing recommendations. Assignment does not send messages or dispatch anyone.
 
 In the staff workspace, enable Unassigned only to filter the queue. The displayed total and pagination apply to that filter. Select a complaint, choose Assign demo team, enter a public assignment reason, then select Save assignment. Reselect the refreshed row before making another assignment or status update. Current team and the timestamped assignment history are also visible through the complaint's tracking number. Reasons are public to holders of that number; do not include private internal notes.
 
@@ -37,7 +37,7 @@ The existing demo database migrates by adding a nullable assigned_team column an
 
 POST /api/demo/staff/assignment accepts tracking_number, assigned_team (a supported name or null), expected_version and a reason in note. GET /api/demo/staff/complaints?unassigned_only=true filters before counting and pagination. Tracking responses expose assigned_team and a separate assignment_history list alongside existing status history.
 
-Assignment verification: 18 Python tests and 5 Node regression tests passed. New tests cover assignment/reassignment/unassignment, filtering before pagination, persisted history, authorization, invalid inputs, conflicts between status and assignment, and repeatable migration from the legacy schema. A live local API check assigned an explicitly fictional complaint to Road Maintenance, removed it from the Unassigned queue and confirmed its tracking history. Review also fixed disappearing conflict messages after a queue refresh and checked delayed selection/filter responses. Browser visual acceptance of the new controls has not been claimed. Reviewed for a local commit only; publication requires a separate push instruction.
+At the assignment milestone, 18 Python tests and 5 Node regression tests passed. New tests cover assignment/reassignment/unassignment, filtering before pagination, persisted history, authorization, invalid inputs, conflicts between status and assignment, and repeatable migration from the legacy schema. A live local API check assigned an explicitly fictional complaint to Road Maintenance, removed it from the Unassigned queue and confirmed its tracking history. Review also fixed disappearing conflict messages after a queue refresh and checked delayed selection/filter responses. The [browser walkthrough](prototype-test-results.md) subsequently checked the assignment controls.
 
 ## Storage separation and persistence
 
@@ -62,10 +62,14 @@ No multi-user login, rate limiting, public deployment, identity verification, gu
 
 ## Verification performed
 
-The original workflow review passed fourteen Python tests, with two Node browser-state tests added separately; the assignment update expands the current total to 18 Python and 6 Node tests. These cover the existing research checks, demo lifecycle, tracking after restart, validation, staff authorization, malformed-header rejection, persistent staff-key creation, same-origin enforcement, transition rules and stale-version rollback. Synthetic fixtures use temporary databases. A browser test created one explicitly fictional demo complaint; an authenticated local API test moved it to In review, and the browser tracking history showed that update. It remains labeled fictional in demo storage. The genuine research count remains 3,693 and its saved checksum remains unchanged.
+The original workflow review passed fourteen Python tests, with two Node browser-state tests added separately; the general walkthrough later recorded 18 Python and 6 Node tests. These cover the existing research checks, demo lifecycle, tracking after restart, validation, staff authorization, malformed-header rejection, persistent staff-key creation, same-origin enforcement, transition rules and stale-version rollback. Synthetic fixtures use temporary databases. A browser test created one explicitly fictional demo complaint; an authenticated local API test moved it to In review, and the browser tracking history showed that update. It remains labeled fictional in demo storage. The genuine research count remains 3,693 and its saved checksum remains unchanged.
 
 Review fixes also prevent late staff-queue responses from repopulating a locked workspace, disable locked pagination, clear a previous tracking result before a new lookup, and create key files with restrictive POSIX permissions at creation time. Two additional Node regression tests exercise the late-response and failed-tracking behavior using minimal DOM/fetch stubs; these are not full browser or visual tests. Run them with `node --test tests/test_demo_ui.js`; CI includes them. The Python tests exercise API and persistence. Windows file access still depends on the user's filesystem ACLs.
 
-The container was rebuilt locally. Publication remains subject to a separate push instruction.
+See the [Lahore results](lahore-pilot-acceptance-results.md) for later regression coverage.
 
 The subsequent [complete prototype walkthrough](prototype-test-results.md) verified the staff assignment controls and full status journey in an isolated browser test. That review also fixed tracking input validation for lowercase codes and copied surrounding spaces, with a sixth Node regression test.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

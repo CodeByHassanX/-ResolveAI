@@ -1,6 +1,8 @@
 # ResolveAI interface redesign
 
-Date: 2026-12-17. Local implementation reviewed for the owner-authorized commit; no push authorized. This remains an independent demonstration, not a government service.
+**Design review · 2026-12-17**
+
+Separate pages keep the resident tasks short and give staff room to review the queue and complaint history. The application runs locally.
 
 ## Where to go
 
@@ -42,4 +44,8 @@ See the [Lahore guide](lahore-demo-guide.md) for key retrieval and the [workflow
 - Responsive inspection at 390 and 320 pixels verified mobile layouts; all four screen widths stayed within the narrow viewport. At 320 pixels, a second fictional report was submitted, reviewed without assignment, filtered as Unassigned, and tracked successfully with the clarification note. Desktop and phone screenshots were visually inspected. Temporary viewport settings were reset and the test server was stopped.
 - No browser console errors were returned for the test tab. This is functional and visual inspection, not a full assistive-technology audit, real-device matrix or performance benchmark.
 
-The normal local Docker app was rebuilt with the redesigned screens. Genuine NYC source checksum and Git data/key exclusions were checked. No records, keys or tracking numbers from testing are included in these documents. This redesign does not complete Urdu support or the remaining Lahore scenario acceptance work. Review also dismissed outdated tracking lookups after input edits, added a regression check for late errors, and removed a redundant hidden-label keyboard stop from the staff form. Publication requires a separate push instruction.
+The review also verified source integrity and Git exclusions. Editing a tracking number now clears stale results, and a regression test covers delayed lookup errors. The staff form skips a redundant keyboard stop. See the [Lahore scenario results](lahore-pilot-acceptance-results.md) for subsequent workflow checks. Urdu usability remains open.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

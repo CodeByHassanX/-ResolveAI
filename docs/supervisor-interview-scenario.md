@@ -1,8 +1,8 @@
-# Supervisor interview scenario — hypothetical preparation only
+# Hypothetical supervisor interview scenario
 
-Date: 2026-12-16.
+**Interview preparation · 2026-12-16**
 
-**This is a hypothetical interview exercise, not an interview transcript or research finding.** No supervisor has been interviewed, no agency workflow observed, and no cases or performance measurements collected. All possible situations below are invented illustrations of what to investigate, not claims about NYC311 or any receiving agency.
+Use this exercise to practice testing a hypothesis without leading the participant. No interview took place. All examples are fictional.
 
 Related documents: [stakeholder interview plan](stakeholder-interview-plan.md) and [problem-validation notes](problem-validation-notes.md).
 
@@ -64,3 +64,7 @@ Keep any future raw interview notes and participant contact information outside 
 ## Current outcome
 
 Preparation drafted; H-01 and H-02 remain unvalidated. No business requirement or implementation decision follows from this hypothetical scenario.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

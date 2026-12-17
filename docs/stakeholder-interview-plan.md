@@ -1,4 +1,4 @@
-# Stakeholder analysis and problem-validation interviews
+# Stakeholder map and interview protocol
 
 Date: 2026-12-16. Domain: municipal non-emergency service-request management using NYC 311, selected by the project owner. No agency partnership, interview, deployment authorization or validated product requirement is claimed.
 
@@ -116,6 +116,10 @@ Review findings before finalizing a problem: document existing tools, one concre
 
 If NYC participants are unavailable, document secondary research as such. Interviews with another municipality provide comparator evidence, not verified NYC workflow facts. Do not fabricate primary validation; keep the portfolio problem provisional and disclose access limits.
 
-## Next manageable task
+## Follow-up
 
-Review the five supervisor questions and identify the single most important one for testing H-01. Explain what answer would make you reject the need for a new visibility tool. No outreach is required yet.
+The [supervisor scenario](supervisor-interview-scenario.md) illustrates how to test H-01 with a neutral question and record evidence against the hypothesis. No interviews have been conducted.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

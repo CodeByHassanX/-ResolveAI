@@ -1,6 +1,8 @@
 # ResolveAI local research prototype: requirements and architecture
 
-Date: 2026-12-17. The project owner requested autonomous implementation of the remaining work. Scope is an independent portfolio prototype using the authorized genuine January DOT pothole extract. This does not validate an organizational requirement, supersede evidence gates for advanced AI, or authorize publication and deployment to external services.
+**Research scope · 2026-12-17**
+
+This specification covers the January 2025 DOT pothole analysis. The [system architecture](architecture.md) also describes the separate fictional complaint workflow. No agency has approved the prototype for operational use.
 
 ## Business context and hypothesis
 
@@ -94,3 +96,7 @@ Deep learning, sentiment analysis, duplicate detection, LLM responses, RAG and a
 ## Testing and review
 
 Synthetic test fixtures are clearly labeled and created only in temporary directories. They cover altered snapshots, missing/negative dates, status/date exceptions, chronology of baseline labels, filters, pagination, host rejection, local review token/origin requirements, database writes and missing-data behavior. Real data is inspected locally and is not required for CI. API/schema and live localhost checks are recorded in the delivery status; container/n8n execution and external user acceptance are separate checks.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

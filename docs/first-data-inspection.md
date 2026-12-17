@@ -1,12 +1,12 @@
-# First real-data inspection: DOT pothole requests
+# NYC 311 sample inspection for DOT pothole requests
 
-## What we are doing
+## Sample scope
 
-We are learning to read genuine records before building software or AI. The selected first exercise is NYC Department of Transportation (agency `DOT`), Problem `Street Condition`, Problem Detail `Pothole`. This is a learning-sample choice, not final approval of the product scope or evidence that this agency needs another tool.
+The source is NYC Department of Transportation (agency `DOT`), Problem `Street Condition`, Problem Detail `Pothole`. This is a learning-sample choice, not final approval of the product scope or evidence that this agency needs another tool.
 
 DOT provides a pothole reporting/status route on its [official customer-service page](https://www.nyc.gov/html/dot/html/contact/customer-service.shtml). Exact category values were confirmed in the records returned by the [official NYC311 API](https://data.cityofnewyork.us/resource/erm2-nwe9.json). See the [field mapping](data-evidence-mapping.md) for metadata meanings.
 
-## Our simple question
+## Research question
 
 **For these 20 selected records, what interval is recorded between request creation and agency closure?**
 
@@ -24,7 +24,7 @@ This asks about recorded events. It does not ask whether DOT is fast or slow, wh
 
 The source can change. The exact encoded query, retrieval time and saved JSON checksum are recorded locally in `data/samples/nyc311_dot_pothole_2025_01/provenance.json`. This bounded, deliberately ordered sample is not random or representative of a month, year, borough or agency.
 
-## Files on your computer
+## Local files
 
 - `data/samples/nyc311_dot_pothole_2025_01/sample.json`: the source response, saved as UTF-8.
 - `data/samples/nyc311_dot_pothole_2025_01/sample.csv`: the same selected fields in table form, with source timestamp strings preserved.
@@ -49,7 +49,7 @@ Three genuine examples are below. Intervals are rounded differences between the 
 
 Timezone conventions still need confirmation before formal duration analysis. No model, SLA-breach labels, general agency statistics or claims of business impact were produced.
 
-## Your practical exercise — read three rows
+## Inspection exercise — read three rows
 
 1. Open `sample.csv` in a text editor or spreadsheet viewer. Each row is a request record; each column describes one attribute.
 2. Find request `63575321`. Compare `created_date` with `closed_date`: these mark recorded creation and closure, not the beginning and end of active repair work.
@@ -70,3 +70,7 @@ This reads the existing sample; it does not contact NYC or modify files. It requ
 ## What remains unknown
 
 We have not validated user demand, independent repair outcomes, complete handling histories, agency-specific obligations, or whether these records resemble typical requests. This exercise establishes that a small genuine sample can be retrieved and inspected. It does not validate ResolveAI's business problem or justify model development.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

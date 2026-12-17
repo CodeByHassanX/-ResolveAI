@@ -1,46 +1,33 @@
 # Project roadmap
 
-This is a learning and delivery sequence, not a promise to implement every candidate technology. Scope will follow validated needs and data feasibility. Each phase requires documented evidence and mentor review before the next major phase begins. No delivery dates are assumed yet.
+ResolveAI has a working local prototype and an exploratory analysis of NYC 311 data. The next product decision concerns how residents should challenge a resolution. The [phase register](phase-delivery-status.md) retains the original 25-phase plan and records the evidence for each phase.
 
-Current exception: the project owner explicitly directed NYC 311 domain research and stakeholder interview preparation while the Phase 1 learning review remains open. This authorizes exploratory planning, not completion of the problem, requirements or data-feasibility gates.
+## Delivered locally
 
-| Phase | Focus | Expected evidence or deliverable | Status |
-| --- | --- | --- | --- |
-| 1 | Git and professional initialization | Connected local repository, documentation, ignore rules, setup review | In progress |
-| 2 | Domain research | Credible sources, domain comparison, selected context with rationale | In progress; NYC 311 selected |
-| 3 | Real-world problem identification | Evidence-backed problem statement and measurable impact hypothesis | Hypothesis drafted; validation pending |
-| 4 | Stakeholder analysis | Stakeholder map, responsibilities, access constraints | Proposed map drafted; roles unconfirmed |
-| 5 | Requirements elicitation | Interview questions, findings, evidence and assumptions | Interview guide drafted; no interviews conducted |
-| 6 | Business process analysis | Current workflow, bottlenecks, proposed workflow | Pending |
-| 7 | Technical and data feasibility | Feasibility assessment, constraints, risks | Pending |
-| 8 | Dataset research and selection | Provenance, license, suitability and access assessment | Pending |
-| 9 | Functional and non-functional requirements | Prioritized, testable requirements and acceptance criteria | Pending |
-| 10 | Software Requirements Specification | Reviewed specification and scope boundaries | Pending |
-| 11 | Architecture, database design and UML | Justified architecture, schema and relevant diagrams | Pending |
-| 12 | Data collection, preprocessing and validation | Reproducible pipeline, data dictionary and quality checks | Pending |
-| 13 | Exploratory analysis | Reproducible analysis and business insights | Pending |
-| 14 | Machine learning | Simple baselines, evaluation design, justified models | Pending |
-| 15 | Deep learning and NLP | Evidence-based comparison; skip unjustified methods | Pending |
-| 16 | Generative AI and LLMs | Use-case justification and reliability evaluation, if needed | Pending |
-| 17 | RAG | Authorized knowledge sources and retrieval/answer evaluation, if needed | Pending |
-| 18 | Agents and decision support | Bounded responsibilities, human oversight and evaluation, if needed | Pending |
-| 19 | n8n and API integration | A validated automation workflow with approval and failure handling | Pending |
-| 20 | Backend and frontend | Usable implementation of approved workflows | Pending |
-| 21 | Business intelligence | Stakeholder-relevant metrics and dashboards | Pending |
-| 22 | Testing, AI evaluation and security | Acceptance results, reliability and security checks | Pending |
-| 23 | Deployment and MLOps | Reproducible deployment, monitoring and recovery guidance | Pending |
-| 24 | Portfolio documentation | Honest results, limitations and demonstration | Pending |
-| 25 | Interview preparation | Project-based explanations and scenario practice | Pending |
+| Milestone | Evidence |
+| --- | --- |
+| Research and scope | [Domain comparison](domain-recommendation.md), [oversight findings](official-oversight-and-workflow-findings.md) and [field mapping](data-evidence-mapping.md) |
+| Reproducible analysis | [Bounded extraction](january-extraction-guide.md), [exploratory baselines](prototype-specification.md) and a dashboard with local annotations |
+| Complaint management | [Resident and staff workflow](demo-complaint-workflow.md) with tracking, team assignment, version checks and history |
+| Lahore adaptation | [Five fictional scenarios](lahore-pilot-acceptance-results.md) tested through the local interface |
 
-## Review gates
+## Next decisions
 
-Current implementation update (2026-12-17): the owner requested autonomous remaining work. A tested local research prototype, descriptive dashboard, human-review log and exploratory statistical baselines are delivered. Docker build, local container checks and one-off n8n execution passed. See [phase delivery status](phase-delivery-status.md) for the current evidence-backed disposition of all phases; the sequence above remains the original learning roadmap, not a claim of production or stakeholder completion. Advanced AI remains deferred on evidence.
+1. **Review disputed resolutions.** Walk through the [resident request proposal](problem-still-exists-requirements.md). Decide whether one request per resolution is appropriate and how to explain a decision to keep a report resolved. Record disagreements before implementation.
+2. **Check usability.** Ask local readers to try the [Lahore demo](lahore-demo-guide.md) with fictional inputs. Record confusing steps, assistance required and whether they can find a past resolution. Review draft Urdu labels and reading direction separately.
+3. **Validate the service problem.** Compare the proposed workflow with existing channels. Seek evidence of a specific unmet need, identify who experiences it and define a measurable outcome. Narrow or stop the pilot if existing services already meet that need.
 
-- Phase 1: verify local configuration, remote URL, documentation and ignore rules. Publication requires explicit approval.
-- Before model development: validate the problem, requirements, usable data, evaluation strategy and baseline approach.
-- Before external automation: approve workflow permissions, human review points and failure handling.
-- Before deployment: review acceptance evidence, privacy, security, cost and operational ownership.
+## Conditions for expansion
 
-## Mentoring cadence
+| Direction | Evidence needed before proceeding |
+| --- | --- |
+| Prediction or language models | A validated decision, usable labels, permitted data and an evaluation against a simple baseline |
+| Retrieval or agents | Approved sources, representative questions, failure tests and explicit human control over actions |
+| External automation | Authorized process, permissions, retry and failure handling, and a responsible operator |
+| Public deployment | Identity and access controls, privacy and retention review, security testing, recovery exercises and service ownership |
 
-For each phase: explain concepts and business purpose; assign one manageable task; provide implementation guidance and deliverables; review evidence and score the work; record weak concepts, revision notes, interview questions and a suitable commit message. Major phases do not advance automatically.
+The [progress tracker](progress-tracker.md) separates technical delivery from learning assessments. No delivery dates have been set.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

@@ -1,6 +1,6 @@
-# NYC 311 problem-validation notes
+# NYC 311 problem hypothesis and counterevidence
 
-Review date: 2026-12-16. Method: secondary research of official NYC documentation. Domain selection is approved by the project owner; unmet needs and implementation requirements are not validated. No interviews, workflow observations, live request tests or dataset profiling have been conducted.
+Review date: 2026-12-16. Method: secondary research of official NYC documentation. Domain selection is approved by the project owner; unmet needs and implementation requirements are not validated. This review excluded interviews, direct observation, live requests and data profiling.
 
 Follow-up: the project owner confirmed no stakeholder access. See [official oversight and workflow findings](official-oversight-and-workflow-findings.md) for audit evidence, agency responses and an official account of existing staff tools. These findings narrow the research direction without validating a current agency-specific problem.
 
@@ -43,3 +43,7 @@ Reject or narrow the visibility-gap hypothesis if observed workflows and recent 
 Use the [stakeholder interview plan](stakeholder-interview-plan.md) to investigate one agency workflow: ask a supervisor to walk through a recent queue review, explain what required action, and show what the current process handled well or poorly using sanitized examples. Record observations, recalled examples, opinions and counterevidence separately. Confirm field meanings with a suitable data steward before claiming public records can measure the identified gap.
 
 If agency access is unavailable, disclose that limitation and keep the problem as a public-data research hypothesis. Other municipalities can provide comparator evidence, not verified NYC workflow findings. No recruitment, outreach or agency integration has been performed.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

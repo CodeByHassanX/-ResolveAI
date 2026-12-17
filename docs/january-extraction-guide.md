@@ -1,6 +1,8 @@
-# January 2025 DOT pothole extraction: what happened and how to inspect it
+# January 2025 DOT pothole extraction and validation
 
 Extraction date: 2026-12-17. This is a bounded public-data extract, not the full NYC311 dataset. It does not establish independent repair outcomes or validate staff demand for ResolveAI.
+
+**Key finding.** One Pending request contained a closure date. The [analysis rules](prototype-specification.md) retain it in the cohort and exclude it from closed-request intervals.
 
 ## Step 1 — choose records by creation date
 
@@ -52,7 +54,7 @@ Directory: `data/extracts/nyc311_dot_pothole_2025_01/`.
 
 The original `data/samples/nyc311_dot_pothole_2025_01/` remains unchanged. Both directories are Git-ignored and have no tracked files.
 
-## How you can inspect the downloaded data
+## Inspect the local extract
 
 There is no need to download it again. Open `records.csv` in a text editor or spreadsheet viewer, or use PowerShell 7.5+ from the repository root:
 
@@ -80,3 +82,7 @@ With PowerShell 7.5+ and internet access, run `./scripts/extract-nyc311-january.
 ## Boundaries
 
 The cohort is one winter month, not a representative year or a controlled evaluation. Unique request IDs are not unique potholes. Closed status and agency explanations are not independent repair verification. Partial failures during local file writing can leave an incomplete directory; check all output files and checksums before using an extract. No model, dashboard or operational automation has been implemented by this step.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

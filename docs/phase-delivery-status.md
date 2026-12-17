@@ -1,10 +1,10 @@
 # Phase delivery and evidence status
 
-Date: 2026-12-17. The owner explicitly requested autonomous completion without routine questions. Routine implementation proceeded within the local public-data prototype scope. No pushes or external deployment were authorized for the new work. This record does not label unperformed interviews, user learning or production checks as complete.
+**Reviewed 2026-12-17.** This register covers the original 25 phases. A local demonstration establishes technical feasibility only. The [tracker](progress-tracker.md) summarizes delivery and the [roadmap](roadmap.md) identifies open decisions.
 
 | Phase | Deliverable / disposition | Evidence or remaining gate |
 | --- | --- | --- |
-| 1 Git/GitHub | Technical initialization complete | Published history exists; learner assessment remains pending, not silently passed |
+| 1 Git/GitHub | Technical initialization complete | Published history exists; learner assessment remains pending, with four concepts still unassessed |
 | 2 Domain research | Desk-research deliverables prepared | Official-source documents and domain comparison; not exhaustive research |
 | 3 Problem identification | Provisional data-interpretation problem | Organizational unmet need unvalidated |
 | 4 Stakeholders | Proposed map prepared | No NYC stakeholder access or interviews |
@@ -12,9 +12,9 @@ Date: 2026-12-17. The owner explicitly requested autonomous completion without r
 | 6 Process analysis | Documented synthesis and prototype process | Current agency operating procedure unverified |
 | 7 Feasibility | Local descriptive prototype feasible | Operational, legal/reuse and user acceptance review remain scoped limitations |
 | 8 Dataset selection | Genuine bounded DOT cohort obtained | Provenance, hashes and before/after aggregates; not representative of a year |
-| 9 Requirements | Prototype acceptance criteria documented | docs/prototype-specification.md; no agency-approved requirements |
+| 9 Requirements | Prototype acceptance criteria documented | [Research specification](prototype-specification.md) and [pilot requirements](lahore-pilot-requirements.md) remain independent proposals |
 | 10 SRS | Prototype specification prepared | Explicit functional/non-functional criteria, boundaries and exclusions |
-| 11 Architecture/database/UML | Architecture and logical schema prepared | File snapshot, API, dashboard, local SQLite annotations; Mermaid diagrams |
+| 11 Architecture/database/UML | Architecture and logical schema prepared | [System diagrams](architecture.md), separate SQLite stores and a read-only snapshot |
 | 12 Data pipeline | Extraction and validation implemented | 3,693 records, safe local storage, no source mutation |
 | 13 EDA | Reproducible aggregates implemented | python -m resolveai.report and dashboard; no causal findings |
 | 14 ML | Simple research baselines evaluated | Time-split global/weekday medians; no operational predictive service justified |
@@ -23,18 +23,22 @@ Date: 2026-12-17. The owner explicitly requested autonomous completion without r
 | 17 RAG | Deferred on evidence | No approved knowledge corpus or retrieval evaluation set |
 | 18 Agents/decision support | Transparent flags and human decisions implemented | Autonomous agents deferred; no agency actions |
 | 19 n8n/integrations | Read-only queue API and workflow imported and executed | n8n 3.6.5 CLI returned the genuine flagged request; schedule remains unpublished |
-| 20 Backend/frontend | Local implementation and API tests | FastAPI + plain HTML/CSS/JS; genuine-data browser layout and flagged filtering checked |
+| 20 Backend/frontend | Local implementation and API tests | FastAPI, [resident and staff screens](interface-redesign.md) and the NYC dashboard |
 | 21 BI | Descriptive dashboard implemented | Daily/status counts, filters, eligible calendar-interval report |
-| 22 Testing/security | Automated checks implemented | See tests and runbook; no production security certification |
+| 22 Testing/security | Automated checks implemented | [Five fictional scenarios](lahore-pilot-acceptance-results.md) passed. Production security review remains open |
 | 23 Deployment/MLOps | Local server and Docker deployment verified; runbook prepared | Container healthy, UID 10001 and read-only source mount verified; production deployment and scale/recovery tests pending |
-| 24 Portfolio | Runnable local prototype and honest documentation | Raw data excluded; new changes not pushed |
+| 24 Portfolio | Runnable local prototype and honest documentation | [Documentation index](README.md) and reproducible local setup. Raw data excluded |
 | 25 Interview preparation | Project-based questions and notes prepared | Learner answers/competency evaluation not completed |
 
-## Evaluation and learning
+## Verification by milestone
 
-Executed locally: 8 unittest cases passed; Python compilation and JavaScript syntax passed; Compose configuration validation passed; live /health, real-data summary, interpretation queue and OpenAPI checks passed. The browser showed 3,693 records, 28 Pending and one interpretation flag, and filtering displayed that record with duration Excluded. Human-review writes were tested against synthetic temporary fixtures, not inserted as fictional findings into the real audit log. No external messages were sent. The initially unavailable Docker engine was started; a clean Python-image build, healthy non-root container, read-only source mount and container HTTP checks passed. n8n 3.6.5 imported the workflow and executed it once successfully, returning the flagged record. The one-off execution ended; no daily schedule was published and no n8n editor service was left running. Its unused Python task-runner warning did not affect the HTTP-only workflow.
+**Lahore pilot.** The disputed-resolution milestone recorded 25 Python and 12 Node.js tests passing. The [scenario report](lahore-pilot-acceptance-results.md) separates browser checks from automated tests. Staff can reopen reports. Resident requests remain [proposed](problem-still-exists-requirements.md).
 
-Do not assign a learner score for agent-generated implementation. Phase 1 retains its existing incomplete learner review; later cumulative learning scores remain unavailable. Technical checks support the implementation, not evidence of mastery. Actual stakeholder validation, time semantics and business impact remain unresolved risks.
+**Original research milestone.** Eight Python tests, syntax checks and Compose validation passed. The dashboard displayed 3,693 records, 28 Pending and one interpretation flag. Filtering showed the flagged record with its duration excluded. Review-write tests used temporary synthetic fixtures.
+
+**Local deployment.** The container passed HTTP checks as a non-root user with a read-only source mount. A single n8n CLI execution returned the flagged record. The HTTP workflow completed despite a warning about its unused Python task runner. No schedule was published.
+
+Phase 1 retains its existing incomplete learner review; later cumulative learning scores remain unavailable. Technical checks support the implementation, not evidence of mastery. Actual stakeholder validation, time semantics and business impact remain unresolved risks.
 
 ## Revision notes and interview practice
 
@@ -47,6 +51,10 @@ Do not assign a learner score for agent-generated implementation. Phase 1 retain
 - UI/API tokens and origin checks protect this local demo from some browser-origin attacks; they are not production identity or role-based access control.
 - Technology should follow evidence. Explain why NLP, LLMs, RAG and agents are deferred instead of claimed as completed.
 
-## Remaining work that cannot be fabricated
+## Outstanding evidence
 
-Stakeholder access and acceptance; confirmation of temporal/closure semantics; independent outcomes; production security/dependency review; scale/recovery and prospective evaluation; business value; learner assessment. These require actual evidence or infrastructure. Local container and one-off n8n runtime checks passed. All feasible local prototype work is delivered without requesting routine confirmations, but all 25 phases are not honestly complete as production and learning outcomes.
+Stakeholder acceptance, closure semantics, independent repair outcomes and measured business value remain open. Production use would also require a security and dependency review, load testing and recovery exercises. See the [learning tracker](progress-tracker.md) for the separate assessment record.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

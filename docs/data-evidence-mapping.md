@@ -1,8 +1,8 @@
-# NYC 311 data-evidence mapping
+# NYC 311 field reference and evidence limits
 
 Review date: 2026-12-16. Dataset ID: `erm2-nwe9` (311 Service Requests from 2020 to Present).
 
-**Status:** documentation review only. No request records have been downloaded or profiled. Field availability in metadata does not establish completeness, accuracy or fitness for a selected agency. No stakeholders have been interviewed and no model or operational workflow is approved.
+**Status:** documentation review only. This review used metadata alone. Field availability in metadata does not establish completeness, accuracy or fitness for a selected agency. No stakeholders have been interviewed and no model or operational workflow is approved.
 
 Follow-up: a later [first sample inspection](first-data-inspection.md) retrieved 20 genuine DOT pothole records. The status above describes this mapping's original metadata-only review; sample observations are recorded separately.
 
@@ -41,7 +41,7 @@ The reviewed metadata declares the four date fields above as `calendar_date`, an
 
 **Documentation-supported feasibility:** creation and closure fields are documented, so a recorded interval is possible in principle.
 
-**Proposed calculation, not yet run:** `closed_date - created_date`, after checking timestamps and determining which records represent a valid recorded closure. Call the result **recorded time to closure**, not resolution time or staff working time.
+**Interval proposed during metadata review** — `closed_date - created_date`, after checking timestamps and determining which records represent a valid recorded closure. Call the result **recorded time to closure**, not resolution time or staff working time.
 
 **Evidence boundary:** a computed interval would describe two recorded events. It would not independently prove a fixed condition, timely service, resident satisfaction or a causal explanation for delay. See [the oversight findings](official-oversight-and-workflow-findings.md) for bounded historical reasons to investigate recording semantics.
 
@@ -66,6 +66,10 @@ Before calculating or comparing intervals:
 - Public fields can reproduce the audit findings: untested; audits may rely on internal records absent from this dataset.
 - Staff need a new tool or would benefit from one: unvalidated; schema inspection cannot establish user demand or business impact.
 
-## Next manageable task
+## Follow-up
 
-Review this mapping and choose a descriptive question whose required fields are documented, such as how recorded closure intervals vary within one agency/category. Define its limitations before proposing a small sample extraction. Agency selection, sample collection and implementation remain pending; no current operational failure is established by this document.
+The [first sample](first-data-inspection.md) checked field availability in returned records. The [research specification](prototype-specification.md) defines which records qualify for interval analysis.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

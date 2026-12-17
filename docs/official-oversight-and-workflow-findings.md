@@ -1,6 +1,6 @@
-# NYC 311: official oversight and workflow findings
+# NYC 311 oversight reports and agency workflows
 
-Research date: 2026-12-16. Method: desk research of official audit reports, agency responses and published workflow descriptions. The project owner reports no access to NYC311 stakeholders. No interviews, operational access, dataset profiling or independent reproduction of audit tests has occurred.
+Research date: 2026-12-16. Method: desk research of official audit reports, agency responses and published workflow descriptions. NYC 311 stakeholders were unavailable for interviews. This review used published sources alone. The audit tests were not independently reproduced.
 
 ## Evidence rules and limitations
 
@@ -55,10 +55,14 @@ The original hypothesis concerns a yet-to-be-selected agency and remains unvalid
 - No evidence here justifies a particular model, RAG corpus, autonomous action or external n8n notification. Any later automation needs validated users, rules and human review.
 - Without stakeholder access, present ResolveAI as an independent public-data research prototype. Desk research can justify investigating a problem class; it cannot substitute for user acceptance or demonstrate business impact.
 
-## Next manageable validation task
+## Evidence needed for validation
 
-Select one audit-backed concern and map it to the public data: list the fields that would be needed, fields actually documented, missing evidence, and what a simple check could and could not conclude. Start with documentation only; do not download data or build models yet. If the required evidence is unavailable, narrow the question rather than inventing labels.
+The [field mapping](data-evidence-mapping.md) connects the audit questions to available fields. The [January analysis](prototype-specification.md) checks recorded statuses and dates. Determining why a record looks inconsistent requires operational evidence beyond the public snapshot.
 
 ## Research status
 
-Official-source findings documented; primary stakeholder validation unavailable; agency selection, current remediation checks, data feasibility and requirements approval pending. No agency communications or system changes were performed.
+The review covered selected official sources. Current remediation, stakeholder demand and agency requirements remain unverified.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

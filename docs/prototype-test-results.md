@@ -29,11 +29,15 @@ No browser console errors were returned for the test tab. This was a desktop fun
 
 The HTML tracking pattern required an uppercase DEMO prefix. Browser validation therefore prevented an entirely lowercase tracking number from reaching the existing normalization code. Updated the pattern to accept either case and surrounding whitespace while retaining the expected code format. The lookup still trims and uppercases before calling the API. Added a regression test and verified the formerly failing input in the browser.
 
-## Automated verification
+## Automated verification at the general walkthrough milestone
 
 - `python -m unittest discover -s tests -v`: 18 passed.
 - `node --test tests/test_demo_ui.js`: 6 passed.
 - `node --check web/demo.js`: passed.
 - `git diff --check`: passed.
 
-Synthetic test fixtures stay in temporary storage. Genuine NYC data and operational demo storage remain outside Git. The owner subsequently authorized a local commit after review. No push is authorized.
+Synthetic test fixtures stay in temporary storage. Genuine NYC data and operational demo storage remain outside Git. Subsequent [Lahore tests](lahore-pilot-acceptance-results.md) expanded this coverage.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

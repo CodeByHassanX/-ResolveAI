@@ -1,6 +1,8 @@
 # Lahore pilot requirements — draft
 
-Date: 2026-12-17. Planning exercise requested by the owner; not approval to implement or deploy. Lahore and the service below are the working scope for this draft. No official partnership, real collection service or validated demand is established.
+**Pilot scope · 2026-12-17**
+
+The [technical results](lahore-pilot-acceptance-results.md) cover all five fictional scenarios. The language selector and Urdu layout remain proposed. Local residents and staff have yet to validate these requirements.
 
 ## 1. Goal — what we want to demonstrate
 
@@ -23,7 +25,7 @@ The dispatcher and team are simulated roles using the existing local staff works
 | Field | Proposed rule |
 | --- | --- |
 | Title | Required, 5–120 characters after trimming; reuse existing validation |
-| Complaint type | Fixed for this pilot: Non Collection of Waste; keep other saved demo categories compatible |
+| Complaint type | Select **Waste not collected (Lahore demo)**. The API stores `Non Collection of Waste`. Other categories remain available |
 | Description | Required, 20–3,000 characters after trimming; fictional details only |
 | City and area | Show the fixed demo values clearly; store/return them consistently with the pilot complaint |
 | Nearby landmark | Optional fictional landmark, up to 160 characters; precise home address not needed |
@@ -34,7 +36,7 @@ No real name, phone, CNIC, GPS coordinates or photos are needed. The official fo
 
 Retain the existing allowed status transitions and shared version checks. The usual path is Submitted → In review → In progress → Resolved; existing return-to-review and reopen transitions remain available. These are ResolveAI demo labels.
 
-The new Waste Collection Demo Team is a proposed selectable team. Assignment remains manual and separate from status; Unassigned filtering, reasons and assignment history must continue to work. Keep existing team options compatible. Every saved status/team change needs the existing public note validation (5–500 characters after trimming) and staff protection. Notes are saved with allowed status transitions or team changes; the current app has no standalone note-only update. A demo Resolved label records a staff statement, not independent proof of collection.
+Staff can select the Waste Collection Demo Team. Assignment remains manual and separate from status; Unassigned filtering, reasons and assignment history must continue to work. Keep existing team options compatible. Every saved status/team change needs the existing public note validation (5–500 characters after trimming) and staff protection. Notes are saved with allowed status transitions or team changes; the current app has no standalone note-only update. A demo Resolved label records a staff statement, not independent proof of collection.
 
 No new resident reply, feedback or photo endpoint is proposed for this first change. Clarification and disputes below are discussion exercises handled by the tester and demo staff.
 
@@ -50,12 +52,16 @@ No new resident reply, feedback or photo endpoint is proposed for this first cha
 
 ## 6. Language and acceptance — what counts as success
 
-Propose Urdu/English labels and an appropriate right-to-left layout when Urdu is selected. Draft examples for local-reader review: **Submit complaint / شکایت درج کریں**, **Track complaint / شکایت کی صورتحال دیکھیں**, **Waste not collected / کچرا جمع نہیں کیا گیا**. These translations have not been user-tested. Do not automatically translate or rewrite saved complaint text. Preserve existing category, team and status API values; add the proposed pilot category and team without renaming old values. Translate display labels rather than stored/API identifiers. The language selector must update labels and direction without submitting a complaint, clearing entered text or rewriting history.
+Propose Urdu/English labels and an appropriate right-to-left layout when Urdu is selected. Draft examples for local-reader review: **Submit complaint / شکایت درج کریں**, **Track complaint / شکایت کی صورتحال دیکھیں**, **Waste not collected / کچرا جمع نہیں کیا گیا**. These translations have not been user-tested. Do not automatically translate or rewrite saved complaint text. Preserve existing category, team and status API values. Translate display labels rather than stored/API identifiers. The language selector must update labels and direction without submitting a complaint, clearing entered text or rewriting history.
 
-After an agreed implementation, a tester should complete all five scenarios and record pass/fail, confusing wording and any help needed. Technical acceptance requires all five expected outcomes, successful lowercase/copied-space tracking, preserved history after page reload and a staff lock that clears the queue and editors. Record both successful steps and failures; unresolved failures keep technical acceptance open. Also verify that old demo records still open, unsupported staff updates are rejected, and NYC counts/source files are unaffected. Run the existing tests plus checks for the changed pilot fields, category/team compatibility and language controls. Record results honestly; technical checks are not stakeholder acceptance.
+When language support is available, a tester should complete all five scenarios and record pass/fail, confusing wording and any help needed. Technical acceptance requires all five expected outcomes, successful lowercase/copied-space tracking, preserved history after page reload and a staff lock that clears the queue and editors. Record both successful steps and failures; unresolved failures keep technical acceptance open. Also verify that old demo records still open, unsupported staff updates are rejected, and NYC counts/source files are unaffected. Run the existing tests plus checks for the changed pilot fields, category/team compatibility and language controls. Record results honestly; technical checks are not stakeholder acceptance.
 
 ## 7. Boundaries and next learning task
 
 Keep synthetic pilot complaints in ignored demo storage, separate from genuine NYC records. No new AI, official integration, outbound notifications, uploads, maps or public deployment is included. Real local data access, service boundaries and official routing remain unvalidated.
 
-Owner exercise: read scenario 2 and explain **what staff should do when the location is unclear, and why they should not mark it Resolved**. Record the answer and any wording changes before agreeing to implementation. Documentation review is complete for the owner-authorized local commit; implementation and the learner exercise remain pending. No push is authorized for this requirements update.
+**Usability question.** When a location is unclear, what should staff do before marking the complaint resolved? Check whether a reviewer can find the clarification note and distinguish it from a completed collection.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

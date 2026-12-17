@@ -2,11 +2,13 @@
 
 Date: 2026-12-17. Technical testing by the development assistant; no resident/staff interview or owner usability acceptance is claimed. Requirements reference: [five fictional scenarios](lahore-pilot-requirements.md).
 
+Test totals below describe each milestone as the suite grew. The final run recorded 25 Python and 12 Node.js tests passing.
+
 ## Scenario status
 
 | Scenario | Status | Evidence |
 | --- | --- | --- |
-| Complete report | Passed previously for the feature journey | [Lahore demo guide](lahore-demo-guide.md): submission, assignment, resolution, histories and reload |
+| Complete report | Passed on 2026-12-17 | [Lahore demo guide](lahore-demo-guide.md): submission, assignment, resolution, histories and reload |
 | Unclear location | Passed on 2026-12-17 | Browser walkthrough and regression test below |
 | Repeat report | Passed on 2026-12-17 | Isolated browser walkthrough and repeated-report regression below |
 | Wrong service type | Passed on 2026-12-17 | Isolated browser walkthrough and wrong-service regression below |
@@ -45,7 +47,7 @@ There is no resident reply form, contact notification, location-edit feature or 
 - Python suite: 21 tests passed, including the new unclear-location regression. Review strengthened explicit API-success checks, unassigned queue verification and preservation of the original submission history.
 - Node browser-state suite: 8 tests passed.
 - Git whitespace checks passed; genuine NYC source checksum remained unchanged.
-- Only test and documentation changes were needed. Demo storage and staff keys remain outside Git. Reviewed for the owner-authorized local commit; no push is authorized.
+- Only test and documentation changes were needed. Demo storage and staff keys remain outside Git.
 
 ## Repeated-complaint test — 2026-12-17
 
@@ -82,7 +84,7 @@ This confirms independent handling for the tested reports, not automatic duplica
 - Python suite: **23 tests passed**.
 - Node browser-state suite: **12 tests passed**.
 - Git whitespace and document-link checks passed; genuine NYC input checksum unchanged.
-- Only tests, this results document and the progress tracker changed. Demo data and staff keys stay outside Git. Review strengthened explicit initial/final status, team, version, queue-count and original-history checks. Reviewed for the owner-authorized local commit; no push authorized.
+- Only tests, this results document and the progress tracker changed. Demo data and staff keys stay outside Git. Review strengthened explicit initial/final status, team, version, queue-count and original-history checks.
 
 ## Wrong-complaint-type test — 2026-12-17
 
@@ -112,7 +114,7 @@ The app does not detect this mismatch, change the selected category or route the
 - Python suite: **24 tests passed**.
 - Node browser-state suite: **12 tests passed**.
 - Document links and Git whitespace checks passed; genuine NYC source checksum unchanged.
-- Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the test checks manual handling, preserved input and histories, queue membership and persistence, without claiming automatic classification. Reviewed for the owner-authorized local commit; no push authorized.
+- Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the test checks manual handling, preserved input and histories, queue membership and persistence, without claiming automatic classification.
 
 ## Disputed-resolution test — 2026-12-17
 
@@ -143,6 +145,12 @@ A valid reopen changes status from Resolved to In review, increments the complai
 - Python suite: **25 tests passed**.
 - Node browser-state suite: **12 tests passed**.
 - Document links and Git whitespace checks passed; genuine NYC source checksum unchanged.
-- Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the automated rejection checks, exact prior-history preservation and persistence assertions match the documented manual workflow. Reviewed for the owner-authorized local commit; no push authorized.
+- Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the automated rejection checks, exact prior-history preservation and persistence assertions match the documented manual workflow.
 
-All five fictional workflow scenarios have technical evidence. Next, review these results and decide the scope of a small resident review-request feature before implementing it. A possible draft would let the holder of a resolved complaint's private tracking code explain that the problem remains, put the request in the staff queue and require staff review before reopening. This is a proposal, not an implemented or validated requirement. Urdu support and owner/local-reader usability review also remain open.
+## Implications
+
+Staff can reopen a complaint while retaining the previous resolution. Residents can currently view that history. The [resident review request](problem-still-exists-requirements.md) would let them initiate a dispute. Its proposed acceptance checks are separate from these results.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

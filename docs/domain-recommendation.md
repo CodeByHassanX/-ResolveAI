@@ -1,6 +1,8 @@
-# Domain recommendation: municipal service-request management
+# Domain selection for municipal service-request analysis
 
-Research date: 2026-12-16. Status: the project owner selected municipal service-request management using NYC 311. Stakeholder needs, agency-specific scope and dataset suitability remain unvalidated. No data has been downloaded or profiled, and no models are authorized. See [the stakeholder interview plan](stakeholder-interview-plan.md) for the next validation step.
+**Decision · 2026-12-16**
+
+NYC 311 was selected for public-data research. This comparison preceded the [DOT extraction](january-extraction-guide.md). Agency demand and operational suitability remain open questions.
 
 ## Recommendation and reasoning
 
@@ -61,6 +63,10 @@ The NYC schema-change page [S2] and CFPB field reference [S4] were rechecked dur
 - [S5: NYC 311 historical dataset](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-2019/76ig-c548) — genuine historical option; source identified, not profiled.
 - [S6: CFPB complaint process](https://www.consumerfinance.gov/complaint/process/) — submission, routing, company response and consumer review stages; a company response is not synonymous with satisfactory resolution.
 
-## Next manageable task
+## Validation priority
 
-Review the stakeholder interview plan and test the unmet-need hypothesis. Domain selection is complete; a specific agency, justified product scope and dataset suitability still require evidence.
+Use the [interview plan](stakeholder-interview-plan.md) to test whether the proposed visibility problem exists. The DOT extract supports a technical investigation only.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)

@@ -1,4 +1,4 @@
-# Broader sample plan: January 2025 DOT pothole requests
+# January 2025 pothole cohort design and daily counts
 
 Plan and count-check date: 2026-12-17. Status: plan drafted; aggregate counts checked against the official public API. **No full dataset or broader request-level extract was downloaded.** Version-control actions are reviewed and authorized separately; they do not authorize extraction or model development.
 
@@ -106,7 +106,7 @@ $limit=32
 
 The limit applies to grouped daily rows, not the number of underlying requests being counted. The extra group slot helps detect an unexpected day rather than silently truncating to 31. Validate expected dates and reconcile the daily sum with the monthly count.
 
-## 6. Proposed next extraction — not executed
+## 6. Extraction design at the planning stage
 
 **Recommendation:** retrieve all matching January rows, counted as 3,693 at the recorded aggregate check, rather than sample the earliest rows. This would be a complete extract of a bounded public-data cohort, not the entire NYC311 dataset or all real-world potholes. The size appears manageable for a first local analysis; this has not yet been verified by a request-level download.
 
@@ -122,6 +122,10 @@ Matching aggregate counts are necessary reconciliation checks, but do not prove 
 
 One winter month does not represent the year. No conclusions about repair success, service-level breaches, causation or business impact follow from the count results. No broader extraction is authorized merely by this recommendation.
 
-## 7. Next manageable review
+## Follow-up
 
-Review the cohort rules and explain why filtering on closure would change the population. Then review the proposed bounded extraction before any request-level download. Stakeholder validation remains unavailable; this remains an independent public-data portfolio investigation.
+The [extraction guide](january-extraction-guide.md) records the subsequent retrieval and reconciliation. Selecting by creation date keeps requests with missing closure dates visible.
+
+---
+
+[Documentation index](README.md) · [Project overview](../README.md)
