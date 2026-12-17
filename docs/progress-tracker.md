@@ -4,7 +4,7 @@
 
 - Active work: local prototype delivery and verification following the owner's autonomous implementation request. Phase 1 learner review and primary stakeholder validation remain open.
 - The user selected NYC 311 municipal service-request management and directed domain/stakeholder investigation. Phase 1 learner review remains open; subsequent phases are not marked complete.
-- Initial files are prepared; no application or model work has begun.
+- A local research dashboard and separate demo complaint workflow are implemented. The owner requested reviewing a general prototype before adapting it for Pakistan; see docs/prototype-walkthrough.md. Owner acceptance of that walkthrough remains pending.
 - Local documentation review: passed. Initial commit d0b1235 published to the official GitHub main branch with explicit user approval on 2026-12-16.
 
 ## Tasks
@@ -42,6 +42,8 @@
 | January extraction document and script review | Complete | Added an early returned-count guard; rechecked saved provenance, timestamps, daily reconciliation and raw-data exclusion; original learning sample preserved |
 
 ## Learning evidence
+
+Prototype walkthrough review, 2026-12-17: the assistant exercised submission, tracking, assignment/reassignment/release, Unassigned filtering, rejected-assignment feedback, status progression through Resolved, histories, page reload and staff locking in an isolated browser test. Fixed lowercase/copied-whitespace tracking validation; 18 Python and 6 Node tests pass. See docs/prototype-test-results.md. Technical walkthrough passed; owner acceptance and Pakistan-specific requirements remain pending. Reviewed for the owner-authorized local commit; no push is authorized.
 
 Demo assignment update: team assignment/reassignment/unassignment, Unassigned filtering, public assignment history and shared-version conflict protection implemented. Legacy demo storage migrates without fabricated history. Eighteen Python and five Node tests pass; live API checks on a fictional complaint verified assignment, filter removal and tracking history. Genuine NYC input remains unchanged. Review fixed conflict messages disappearing after queue refresh and added filtered-pagination and delayed browser-response checks. Reviewed for a local commit as requested; no push is authorized.
 

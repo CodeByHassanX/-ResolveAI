@@ -18,6 +18,8 @@
 
 ## Open assumptions
 
+Sequencing decision, 2026-12-17: the owner requested a prototype first and Pakistan adaptation afterward. Use the existing isolated demo complaint workflow for a complete resident/staff walkthrough before choosing a Pakistani city, local team names or an official integration. Walkthrough instructions are in docs/prototype-walkthrough.md; owner acceptance and local requirements remain pending.
+
 Implementation decisions on 2026-12-17: the owner requested autonomous local completion without routine questions, retaining no-push and data-exclusion constraints. Deliver a local research prototype with transparent rules, descriptive analysis and statistical baselines. Keep SQLite human-review events separate from the source snapshot. Advanced AI remains deferred because no validated language task, retrieval corpus or independent repair labels are available. These decisions authorize no agency actions, outbound messages or fabricated stakeholder findings.
 
 | ID | Assumption or question | Validation needed |

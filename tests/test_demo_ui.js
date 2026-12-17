@@ -8,7 +8,7 @@ function harness(fetchResult){
  const elements=new Map();
  const make=()=>({value:'',textContent:'',children:[],addEventListener(){},replaceChildren(...nodes){this.children=nodes;},append(){},querySelector(){return make();}});
  const get=id=>{if(!elements.has(id))elements.set(id,make());return elements.get(id);};
- const context=vm.createContext({document:{getElementById:get,createElement:make},fetch:async url=>url==='/api/session'?{ok:true,json:async()=>({review_token:'synthetic-session'})}:fetchResult(url)});
+ const context=vm.createContext({document:{getElementById:get,createElement:make},fetch:async (url,options)=>url==='/api/session'?{ok:true,json:async()=>({review_token:'synthetic-session'})}:fetchResult(url,options)});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/demo.js'),'utf8'),context);
  return {context,get};
 }
@@ -30,6 +30,25 @@ test('failed tracking lookup removes the previous complaint result',async()=>{
  get('tracking-result').children=['previous fictional complaint'];
  await assert.rejects(vm.runInContext('track()',context),/not found/);
  assert.equal(get('tracking-result').children.length,0);
+});
+
+test('tracking form accepts lowercase and copied whitespace before normalized lookup',async()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../web/demo.html'),'utf8');
+ const pattern=html.match(/id="tracking"[^>]*pattern="([^"]+)"/)[1];
+ const tracking='DEMO-'+'A'.repeat(24);
+ const pasted='  '+tracking.toLowerCase()+'  ';
+ assert.match(pasted,new RegExp('^(?:'+pattern+')$','v'));
+ for(const invalid of ['DEMO-wrong','DEMO-'+'G'.repeat(24),'DEMO-'+'A'.repeat(23),tracking+'A']){
+  assert.doesNotMatch(invalid,new RegExp('^(?:'+pattern+')$','v'));
+ }
+ let sent;
+ const {context,get}=harness(async(url,options)=>{
+  sent=JSON.parse(options.body);
+  return {ok:true,json:async()=>({title:'Fictional test',status:'Submitted',history:[],assignment_history:[]})};
+ });
+ get('tracking').value=pasted;
+ await vm.runInContext('track()',context);
+ assert.equal(sent.tracking_number,tracking);
 });
 
 test('queue refresh preserves a rejected update explanation',async()=>{

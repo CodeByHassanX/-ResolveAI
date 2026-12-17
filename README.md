@@ -48,6 +48,8 @@ Each capability requires evidence of stakeholder need, data feasibility, and mea
 
 ## Getting started
 
+Start with the [ten-minute prototype walkthrough](docs/prototype-walkthrough.md): submit a fictional complaint, assign a demo team, update its status and track the result. We will review this general prototype before adapting it for a Pakistani city.
+
 The [local demo complaint service](http://127.0.0.1:8000/demo) provides a complaint form, random tracking number, staff status updates, demo team assignment, an Unassigned filter and assignment history. It uses a separate demo database and never sends complaints to NYC. See [submission and staff instructions](docs/demo-complaint-workflow.md). The research dashboard continues to use genuine NYC records only.
 
 With Python 3.11+ and the authorized local snapshot available:
