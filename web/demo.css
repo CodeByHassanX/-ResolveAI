@@ -6,3 +6,23 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 @media(max-width:760px){.header-inner nav{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;overflow:visible}.header-inner nav a{white-space:normal;font-size:11px}.record-description{font-size:13px}.timeline p{font-size:12px}.timeline strong{font-size:12px}.field-hint{font-size:11px}.demo-notice p{font-size:11px}}
+
+/* Resolution review */
+.queue-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.queue-filters .check{white-space:normal;min-height:32px}
+.review-badge{display:inline-block;background:#fff1d2;color:#784410;font-size:11px;font-weight:700;border-radius:12px;padding:5px 10px}
+td .review-badge{margin-top:6px}
+.review-card{margin:18px 0;padding:16px;background:#f3f8f5;border:1px solid #cddfd4;border-radius:10px;overflow-wrap:anywhere}
+.review-card h3{font-size:15px;margin:0 0 8px}
+.review-card p{font-size:13px;line-height:1.6;white-space:pre-wrap}
+.review-card form{gap:14px}
+.review-card textarea{min-height:96px}
+.review-card button{white-space:normal}
+.review-card time{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
+.review-card .timeline p,.review-card .timeline strong{font-size:13px}
+.review-card .timeline time{font-size:11px}
+.review-card .error-message:empty{display:none}
+.review-card summary{font-size:14px;color:var(--green);font-weight:700;cursor:pointer;padding:8px 0}
+.review-card summary:focus-visible{outline:3px solid #b18430;outline-offset:3px}
+.review-card[open] summary{margin-bottom:8px}
+#selected-detail,.detail-panel form{overflow-wrap:anywhere}

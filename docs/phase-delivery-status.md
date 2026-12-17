@@ -32,7 +32,7 @@
 
 ## Verification by milestone
 
-**Lahore pilot.** The disputed-resolution milestone recorded 25 Python and 12 Node.js tests passing. The [scenario report](lahore-pilot-acceptance-results.md) separates browser checks from automated tests. Staff can reopen reports. Resident requests remain [proposed](problem-still-exists-requirements.md).
+**Lahore pilot.** The disputed-resolution milestone recorded 25 Python and 12 Node.js tests passing. The [scenario report](lahore-pilot-acceptance-results.md) separates browser checks from automated tests. Staff can reopen reports. The subsequent [resident review workflow](problem-still-exists-requirements.md) adds two staff outcomes and a separate request history.
 
 **Original research milestone.** Eight Python tests, syntax checks and Compose validation passed. The dashboard displayed 3,693 records, 28 Pending and one interpretation flag. Filtering showed the flagged record with its duration excluded. Review-write tests used temporary synthetic fixtures.
 

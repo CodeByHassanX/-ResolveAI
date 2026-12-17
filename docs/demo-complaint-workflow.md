@@ -11,6 +11,10 @@ This feature is a local demonstration. It never submits to NYC, changes genuine 
 
 The tracking number contains 96 random bits and acts as a private access code. Anyone holding it can view the complaint and its updates. Tracking uses a POST body so the number is not placed in URLs or ordinary request-path logs. There is no public list or account-based recovery; staff can locate records through their protected local queue. Do not share the number or put sensitive data in complaints. There is no file upload or email integration.
 
+## Request a resolution review
+
+For a resolved Lahore waste complaint, expand [Problem still exists](problem-still-exists-requirements.md) on the tracking page. Staff can reopen it or keep it resolved. Both outcomes preserve the original history. If a decision is confirmed but the queue fails to refresh, reload the queue before taking further action.
+
 ## Staff updates
 
 Staff access uses a separate random local demo key, never returned by the public session endpoint. For the running Docker app, retrieve it yourself in the project terminal:

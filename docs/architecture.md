@@ -37,7 +37,7 @@ stateDiagram-v2
   Resolved --> Review
 ```
 
-Team assignment is independent of these transitions. Only staff can change status. The [resident request proposal](problem-still-exists-requirements.md) would add a separate staff decision.
+Team assignment is independent of these transitions. Only staff can change status. A [resident review request](problem-still-exists-requirements.md) stays pending until staff decide. Reopening also records the decision in the same transaction.
 
 ## Follow a research record
 

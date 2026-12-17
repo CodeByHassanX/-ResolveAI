@@ -69,6 +69,6 @@ The tests use synthetic fixtures. The [Lahore scenario results](docs/lahore-pilo
 
 ## Scope and next steps
 
-Staff can reopen a complaint today. The [resident review request](docs/problem-still-exists-requirements.md) is a proposal. Urdu usability, local service rules and organizational demand still need validation. The [roadmap](docs/roadmap.md) explains what evidence would justify further automation or AI.
+Residents can select [Problem still exists](docs/problem-still-exists-requirements.md) on a resolved Lahore waste report. Staff can reopen it or keep it resolved with an explanation. Urdu usability, local service rules and organizational demand still need validation. The [roadmap](docs/roadmap.md) explains what evidence would justify further automation or AI.
 
 Keep raw data, review notes, staff keys and tracking numbers outside Git. Use fictional inputs only and keep the server on localhost. The project has no selected license yet.

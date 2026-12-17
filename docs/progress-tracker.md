@@ -1,6 +1,6 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-17 · **Stage** Local prototype · **Next decision** Resident review requests
+**Review date** 2026-12-17 · **Stage** Local prototype · **Next step** Local usability review
 
 ## Milestones
 
@@ -13,11 +13,11 @@
 | Complaint demo | Verified submission, tracking, staff updates, team changes, filtering and persistent history | [Walkthrough results](prototype-test-results.md) |
 | Responsive interface | Tested separate resident screens and the staff dashboard on desktop and narrow screens | [Interface review](interface-redesign.md) |
 | Lahore pilot | Tested a complete report, unclear location, repeated reports, category mismatch and staff reopening | [Scenario evidence](lahore-pilot-acceptance-results.md) |
-| Resident review request | Drafted and reviewed rules for one request per resolution, retries, staff decisions and history. Implementation and acceptance tests remain pending | [Draft requirements](problem-still-exists-requirements.md) |
+| Resident review request | Verified both decisions, retries, reopening, history and concurrent writes. Review added checks for private codes, delayed saves and failed queue refreshes | [Requirements and results](problem-still-exists-requirements.md) |
 
 ## Open work
 
-- Review the disputed-resolution proposal with a resident and staff perspective. Record how each person would interpret a declined request.
+- Observe local readers using both sides of the dispute workflow. Record how each person would interpret a declined request.
 - Check the existing demo with local readers before finalizing Urdu labels and layout.
 - Validate stakeholder demand, service ownership and data permissions before considering real-world use. See the [roadmap](roadmap.md).
 

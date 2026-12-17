@@ -1,6 +1,7 @@
 """Local demonstration complaints, physically separate from genuine NYC records."""
 import hmac
 import os
+import re
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -56,6 +57,26 @@ class Assignment(Tracking):
         return value.strip() if isinstance(value, str) else value
 
 
+class ResolutionAction(Tracking):
+    resolution_id: int = Field(ge=1)
+    expected_version: int = Field(ge=1)
+
+    @field_validator('note', mode='before', check_fields=False)
+    @classmethod
+    def strip_note(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
+class ReviewRequest(ResolutionAction):
+    note: str = Field(min_length=20, max_length=1000)
+    retry_token: str = Field(pattern=r'^[a-f0-9]{32}$')
+
+
+class ReviewDecision(ResolutionAction):
+    note: str = Field(min_length=5, max_length=500)
+    outcome: Literal['Reopened', 'Not reopened']
+
+
 class DemoStore:
     def __init__(self, path, staff_key=None):
         self.path = Path(path)
@@ -87,6 +108,18 @@ class DemoStore:
                 CREATE TABLE IF NOT EXISTS assignments (
                     id INTEGER PRIMARY KEY, tracking_number TEXT NOT NULL REFERENCES complaints(tracking_number),
                     previous_team TEXT, assigned_team TEXT, note TEXT NOT NULL, created_utc TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS review_requests (
+                    resolution_id INTEGER PRIMARY KEY REFERENCES updates(id),
+                    retry_token TEXT NOT NULL UNIQUE, note TEXT NOT NULL, created_utc TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS review_decisions (
+                    resolution_id INTEGER PRIMARY KEY REFERENCES review_requests(resolution_id),
+                    outcome TEXT NOT NULL CHECK(outcome IN ('Reopened','Not reopened')),
+                    note TEXT NOT NULL, created_utc TEXT NOT NULL);
+                CREATE VIEW IF NOT EXISTS pending_requests AS
+                    SELECT u.tracking_number, r.resolution_id FROM review_requests r
+                    JOIN updates u ON u.id=r.resolution_id
+                    LEFT JOIN review_decisions d USING(resolution_id)
+                    WHERE d.resolution_id IS NULL;
             ''')
             db.execute('BEGIN IMMEDIATE')
             columns = {row['name'] for row in db.execute('PRAGMA table_info(complaints)')}
@@ -109,10 +142,29 @@ class DemoStore:
         row = db.execute('SELECT * FROM complaints WHERE tracking_number=?', (number,)).fetchone()
         if not row:
             raise HTTPException(404, 'Demo complaint not found. Check your tracking number.')
-        return dict(row, source='local_demo', history=[dict(e) for e in db.execute(
-            'SELECT status,note,created_utc FROM updates WHERE tracking_number=? ORDER BY id', (number,))],
-            assignment_history=[dict(e) for e in db.execute(
-                'SELECT previous_team,assigned_team,note,created_utc FROM assignments WHERE tracking_number=? ORDER BY id', (number,))])
+        resolution = db.execute(
+            "SELECT max(id) FROM updates WHERE tracking_number=? AND status='Resolved'", (number,)
+        ).fetchone()[0]
+        reviews = [dict(event) for event in db.execute("""
+            SELECT r.resolution_id, u.created_utc AS resolved_utc, u.note AS resolution_note,
+                   r.note, r.created_utc, coalesce(d.outcome,'Pending review') AS outcome,
+                   d.note AS decision_note, d.created_utc AS decided_utc
+            FROM updates u JOIN review_requests r ON r.resolution_id=u.id
+            LEFT JOIN review_decisions d ON d.resolution_id=u.id
+            WHERE u.tracking_number=? ORDER BY u.id""", (number,))]
+        eligible = (row['status'] == 'Resolved' and resolution is not None
+                    and row['category'] == LAHORE_CATEGORY and row['city'] == 'Lahore'
+                    and row['demo_area'] == LAHORE_AREA)
+        latest = reviews[-1] if reviews and reviews[-1]['resolution_id'] == resolution else None
+        history = db.execute('SELECT status,note,created_utc FROM updates WHERE tracking_number=? ORDER BY id',
+                             (number,))
+        assignments = db.execute('SELECT previous_team,assigned_team,note,created_utc FROM assignments '
+                                 'WHERE tracking_number=? ORDER BY id', (number,))
+        return dict(row, source='local_demo', resolution_id=resolution, review_history=reviews,
+                    can_request_review=eligible and latest is None,
+                    pending_review=bool(eligible and latest and latest['outcome'] == 'Pending review'),
+                    history=[dict(event) for event in history],
+                    assignment_history=[dict(event) for event in assignments])
 
 
 def install_demo(app, path, session_token, staff_key=None):
@@ -148,23 +200,97 @@ def install_demo(app, path, session_token, staff_key=None):
     def track(body: Tracking, request: Request):
         check_write(request)
         with store.connect() as db:
+            db.execute('BEGIN')
             return store.detail(db, body.tracking_number)
 
     @app.get('/api/demo/staff/complaints')
-    def staff_list(request: Request, offset: int = 0, limit: int = 25, unassigned_only: bool = False):
+    def staff_list(request: Request, offset: int = 0, limit: int = 25,
+                   unassigned_only: bool = False, pending_only: bool = False):
         check_staff(request)
         if offset < 0 or not 1 <= limit <= 100:
             raise HTTPException(400, 'Invalid pagination.')
         with store.connect() as db:
-            condition = ' WHERE assigned_team IS NULL' if unassigned_only else ''
-            total = db.execute('SELECT count(*) FROM complaints' + condition).fetchone()[0]
-            return {'source': 'local_demo', 'total': total, 'records': [dict(row) for row in db.execute(
-                'SELECT * FROM complaints' + condition + ' ORDER BY created_utc DESC,tracking_number LIMIT ? OFFSET ?', (limit, offset))]}
+            db.execute('BEGIN')
+            pending = db.execute('SELECT count(*) FROM pending_requests').fetchone()[0]
+            query = (' FROM complaints c LEFT JOIN pending_requests p USING(tracking_number)'
+                     ' WHERE (?=0 OR assigned_team IS NULL) AND (?=0 OR p.resolution_id IS NOT NULL)')
+            filters = (unassigned_only, pending_only)
+            total = db.execute('SELECT count(*)' + query, filters).fetchone()[0]
+            records = db.execute(
+                'SELECT c.*, p.resolution_id IS NOT NULL AS pending_review' + query +
+                ' ORDER BY c.created_utc DESC,c.tracking_number LIMIT ? OFFSET ?', (*filters, limit, offset))
+            return {'source': 'local_demo', 'total': total, 'pending_count': pending,
+                    'records': [dict(row) for row in records]}
+
+    def check_public_note(note):
+        if store.staff_key in note or re.search(r'DEMO-[a-f0-9]{24}', note, re.I):
+            raise HTTPException(422, 'Remove private codes and keys from the explanation.')
+
+    def check_resolution(current, body):
+        if current['version'] != body.expected_version or current['resolution_id'] != body.resolution_id:
+            raise HTTPException(409, 'This complaint changed. Refresh the complaint and try again.')
+
+    @app.post('/api/demo/review-requests')
+    def request_review(body: ReviewRequest, request: Request):
+        check_write(request)
+        check_public_note(body.note)
+        with store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            current = store.detail(db, body.tracking_number)
+            # A lost response can be retried even after staff have acted on the request.
+            previous = db.execute("""
+                SELECT u.tracking_number, r.resolution_id, r.note FROM review_requests r
+                JOIN updates u ON u.id=r.resolution_id WHERE r.retry_token=?""",
+                (body.retry_token,)).fetchone()
+            if previous:
+                if tuple(previous) != (body.tracking_number, body.resolution_id, body.note):
+                    raise HTTPException(409, 'Retry details changed. Check status again before submitting.')
+                return current
+            if any(r['resolution_id'] == body.resolution_id for r in current['review_history']):
+                raise HTTPException(409, 'A request already exists for this resolution. Check status again.')
+            check_resolution(current, body)
+            if not current['can_request_review']:
+                raise HTTPException(409, 'Only resolved Lahore waste reports can request review.')
+            db.execute('INSERT INTO review_requests (resolution_id,retry_token,note,created_utc) VALUES (?,?,?,?)',
+                       (body.resolution_id, body.retry_token, body.note, datetime.now(timezone.utc).isoformat()))
+            db.execute('UPDATE complaints SET version=version+1 WHERE tracking_number=?', (body.tracking_number,))
+            return store.detail(db, body.tracking_number)
+
+    def change_status(db, current, status, note):
+        number = current['tracking_number']
+        now = datetime.now(timezone.utc).isoformat()
+        if current['pending_review']:
+            # The only allowed transition from Resolved is reopening.
+            db.execute("INSERT INTO review_decisions (resolution_id,outcome,note,created_utc) VALUES (?, 'Reopened', ?, ?)",
+                       (current['resolution_id'], note, now))
+        db.execute('UPDATE complaints SET status=?,version=version+1 WHERE tracking_number=?', (status, number))
+        db.execute('INSERT INTO updates (tracking_number,status,note,created_utc) VALUES (?,?,?,?)',
+                   (number, status, note, now))
+
+    @app.post('/api/demo/staff/review-decision')
+    def decide(body: ReviewDecision, request: Request):
+        check_write(request)
+        check_staff(request)
+        check_public_note(body.note)
+        with store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            current = store.detail(db, body.tracking_number)
+            check_resolution(current, body)
+            if not current['pending_review']:
+                raise HTTPException(409, 'This request is no longer pending. Refresh the queue.')
+            if body.outcome == 'Reopened':
+                change_status(db, current, 'In review', body.note)
+            else:
+                db.execute('INSERT INTO review_decisions (resolution_id,outcome,note,created_utc) VALUES (?,?,?,?)',
+                           (body.resolution_id, body.outcome, body.note, datetime.now(timezone.utc).isoformat()))
+                db.execute('UPDATE complaints SET version=version+1 WHERE tracking_number=?', (body.tracking_number,))
+            return store.detail(db, body.tracking_number)
 
     @app.post('/api/demo/staff/assignment')
     def assign(body: Assignment, request: Request):
         check_write(request)
         check_staff(request)
+        check_public_note(body.note)
         with store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             current = store.detail(db, body.tracking_number)
@@ -182,6 +308,7 @@ def install_demo(app, path, session_token, staff_key=None):
     def update(body: Update, request: Request):
         check_write(request)
         check_staff(request)
+        check_public_note(body.note)
         with store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             current = store.detail(db, body.tracking_number)
@@ -189,7 +316,5 @@ def install_demo(app, path, session_token, staff_key=None):
                 raise HTTPException(409, 'This complaint changed. Reload the staff queue before updating.')
             if body.status not in TRANSITIONS[current['status']]:
                 raise HTTPException(409, 'Invalid status transition. Reload the queue and choose an allowed next status.')
-            db.execute('UPDATE complaints SET status=?,version=version+1 WHERE tracking_number=?', (body.status, body.tracking_number))
-            db.execute('INSERT INTO updates (tracking_number,status,note,created_utc) VALUES (?,?,?,?)',
-                       (body.tracking_number, body.status, body.note, datetime.now(timezone.utc).isoformat()))
+            change_status(db, current, body.status, body.note)
             return store.detail(db, body.tracking_number)

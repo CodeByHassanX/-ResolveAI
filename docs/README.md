@@ -25,7 +25,7 @@ The Lahore demo uses fictional reports. The NYC research uses public records. Te
 | [Pilot requirements](lahore-pilot-requirements.md) | Compare the five scenarios with the proposed language support. |
 | [Waste collection demo](lahore-demo-guide.md) | Submit, assign and track one fictional report. |
 | [Scenario results](lahore-pilot-acceptance-results.md) | Inspect expected outcomes, observed results and limitations. |
-| [Resident review request](problem-still-exists-requirements.md) | Review proposed rules for disputes. Implementation is pending. |
+| [Resident review request](problem-still-exists-requirements.md) | Try both staff outcomes and inspect the review history. |
 
 ## NYC 311 research
 

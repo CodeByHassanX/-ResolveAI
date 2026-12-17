@@ -77,7 +77,7 @@ The browser returned no console errors. The temporary test server was stopped af
 
 No application defect was found; product code was unchanged. Added a regression test using identical payloads that compares the full second record before and after changes to the first, checks independent histories/versions, staff queue/filter membership, absence of cross-referenced private codes in these results, and persistence after reopening the application against the same database.
 
-This confirms independent handling for the tested reports, not automatic duplicate detection, merging or guaranteed idempotent submission. Each successful POST creates a report, so an accidental resubmission can also create another record. Staff identification of a possible repeat is manual. The app does not redact another code if staff deliberately paste it into public notes; avoid doing that. Tracking remains bearer-code access rather than separate resident accounts: someone holding both codes can view both reports.
+This confirms independent handling for the tested reports, not automatic duplicate detection, merging or guaranteed idempotent submission. Each successful POST creates a report, so an accidental resubmission can also create another record. Staff identification of a possible repeat is manual. The later review workflow rejects complete demo tracking codes in new staff notes. Never include private identifiers in free text. Tracking remains bearer-code access rather than separate resident accounts: someone holding both codes can view both reports.
 
 ### Repeated-complaint verification
 
@@ -138,7 +138,7 @@ The browser text before/after comparison confirmed that the earlier progress his
 
 No product defect was found, so application code was unchanged. Added a regression test covering the full assigned Lahore lifecycle, rejected reopening attempts and successful reopening. Unauthorized requests return 403, blank notes 422, stale versions 409, and Resolved → In progress 409. These negative cases were checked through automated API tests, not browser manipulation. The test compares the entire record before/after rejected attempts, verifies the existing status history as an exact prefix after reopening, retains the full assignment history and original complaint fields, and verifies persistence by reopening the app against the same database.
 
-A valid reopen changes status from Resolved to In review, increments the complaint version and appends a reason; it does not delete a closure statement, create a new complaint or silently unassign the team. The browser and regression test exercise staff action, not proof that a resident's statement is correct or an automated dispute decision. Resident requests for another review would be a separate feature with its own requirements.
+A valid reopen changes status from Resolved to In review, increments the complaint version and appends a reason; it does not delete a closure statement, create a new complaint or silently unassign the team. The browser and regression test exercise staff action, not proof that a resident's statement is correct or an automated dispute decision. This earlier test predates resident requests.
 
 ### Current verification and next task
 
@@ -149,7 +149,7 @@ A valid reopen changes status from Resolved to In review, increments the complai
 
 ## Implications
 
-Staff can reopen a complaint while retaining the previous resolution. Residents can currently view that history. The [resident review request](problem-still-exists-requirements.md) would let them initiate a dispute. Its proposed acceptance checks are separate from these results.
+The original scenario verified manual reopening. A later [resident review workflow](problem-still-exists-requirements.md) added requests and staff decisions. Its verification results are recorded separately.
 
 ---
 

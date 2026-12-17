@@ -427,5 +427,199 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(after, before)
 
 
+    def resolved(self, category='Non Collection of Waste', assign=True):
+        self.body.update(category=category, title='Fictional missed collection')
+        row = self.submit()
+        if assign:
+            row = self.staff_change(row, 'assignment', assigned_team='Waste Collection Demo Team')
+        for status in ('In review', 'Resolved'):
+            row = self.staff_change(row, 'status', status=status)
+        return row
+
+    def staff_change(self, row, action, **fields):
+        payload = dict(tracking_number=row['tracking_number'], expected_version=row['version'],
+                       note='Fictional staff update.', **fields)
+        response = self.client.post('/api/demo/staff/' + action, headers=self.staff, json=payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()
+
+    def review_payload(self, row, token='a'):
+        return dict(tracking_number=row['tracking_number'], resolution_id=row['resolution_id'],
+                    expected_version=row['version'], retry_token=token * 32,
+                    note='  Fictional waste still at the park.  ')
+
+    def review(self, payload, expected=200):
+        response = self.client.post('/api/demo/review-requests', json=payload, headers=self.headers)
+        self.assertEqual(response.status_code, expected, response.text)
+        return response.json()
+
+    def tracked(self, row):
+        return self.client.post('/api/demo/track', headers=self.headers,
+                                json={'tracking_number': row['tracking_number']}).json()
+
+    def test_resident_retry_keep_resolved_and_restart(self):
+        row = self.resolved()
+        payload = self.review_payload(row)
+        self.assertTrue(row['can_request_review'])
+        pending = self.review(payload)
+        self.assertTrue(pending['pending_review'])
+        self.assertEqual(pending['version'], row['version'] + 1)
+        self.assertEqual(self.review(payload), pending)
+        self.assertNotIn('retry_token', str(pending))
+        self.review(dict(payload, note='Changed fictional explanation.'), 409)
+        self.assertIn('already exists', self.review(dict(payload, retry_token='b'*32), 409)['detail'])
+        self.assertEqual(self.tracked(row), pending)
+        kept = self.staff_change(pending, 'review-decision', resolution_id=row['resolution_id'],
+                                 outcome='Not reopened')
+        for result in (pending, kept):
+            for field in ('status', 'assigned_team', 'history', 'assignment_history', 'description'):
+                self.assertEqual(result[field], row[field])
+            self.assertFalse(result['can_request_review'])
+            self.assertEqual(len(result['review_history']), 1)
+            self.assertEqual(result['review_history'][0]['note'], payload['note'].strip())
+        self.assertEqual(kept['version'], pending['version'] + 1)
+        self.assertEqual(kept['review_history'][0]['outcome'], 'Not reopened')
+        self.assertEqual(kept['review_history'][0]['decision_note'], 'Fictional staff update.')
+        self.assertEqual(self.review(payload), kept)
+        self.review(self.review_payload(kept, 'c'), 409)
+        with TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key)) as app:
+            token = app.get('/api/session').json()['review_token']
+            self.assertEqual(app.post('/api/demo/track', headers={'X-Review-Token': token},
+                                      json={'tracking_number': row['tracking_number']}).json(), kept)
+
+    def test_review_rejections_leave_histories_untouched(self):
+        row = self.resolved()
+        payload = self.review_payload(row)
+        for note in (' '*30, 'x'*19, 'x'*1001, row['tracking_number']):
+            self.review(dict(payload, note=note), 422)
+        self.review(dict(payload, tracking_number='DEMO-'+'0'*24), 404)
+        self.review(dict(payload, expected_version=1), 409)
+        self.assertEqual(self.client.post('/api/demo/review-requests', json=payload,
+                         headers=dict(self.headers, Origin='https://outside.invalid')).status_code, 403)
+        self.assertEqual(self.tracked(row), row)
+        for other in (self.resolved('Pothole'), self.staff_change(row, 'status', status='In review')):
+            self.assertFalse(other['can_request_review'])
+            self.review(self.review_payload(other), 409)
+            self.assertEqual(self.tracked(other), other)
+
+    def test_staff_and_manual_reopening_preserve_cycles(self):
+        row = self.resolved()
+        first = self.review(self.review_payload(row))
+        reopened = self.staff_change(first, 'review-decision', resolution_id=row['resolution_id'],
+                                     outcome='Reopened')
+        self.assertEqual(reopened['history'][:-1], row['history'])
+        self.assertEqual(reopened['assignment_history'], row['assignment_history'])
+        self.assertEqual(reopened['assigned_team'], row['assigned_team'])
+        self.assertEqual(reopened['status'], 'In review')
+        self.assertEqual(reopened['version'], first['version'] + 1)
+        self.assertEqual(self.review(self.review_payload(row)), reopened)
+        later = self.staff_change(reopened, 'status', status='Resolved')
+        self.assertTrue(later['can_request_review'])
+        self.assertNotEqual(row['resolution_id'], later['resolution_id'])
+        self.review(self.review_payload(later), 409)
+        second = self.review(self.review_payload(later, 'b'))
+        manual = self.staff_change(second, 'status', status='In review')
+        self.assertFalse(manual['pending_review'])
+        self.assertEqual(manual['version'], second['version'] + 1)
+        self.assertEqual(manual['history'][:-1], second['history'])
+        self.assertEqual(manual['review_history'][:-1], reopened['review_history'])
+        for result in (manual, reopened):
+            decision = result['review_history'][-1]
+            self.assertEqual(decision['outcome'], 'Reopened')
+            self.assertEqual(decision['decided_utc'], result['history'][-1]['created_utc'])
+            self.assertEqual(decision['decision_note'], result['history'][-1]['note'])
+
+    def test_queue_filters_and_assignment_conflicts(self):
+        first = self.review(self.review_payload(self.resolved()))
+        second = self.review(self.review_payload(self.resolved(assign=False), 'b'))
+        self.submit()
+
+        def queue(**params):
+            return self.client.get('/api/demo/staff/complaints', headers=self.staff, params=params).json()
+
+        self.assertEqual(queue()['total'], 3)
+        self.assertEqual(queue(pending_only=True)['total'], 2)
+        one = queue(pending_only=True, unassigned_only=True)
+        self.assertEqual((one['pending_count'], one['total']), (2, 1))
+        self.assertEqual(one['records'][0]['tracking_number'], second['tracking_number'])
+        pages = [queue(pending_only=True, limit=1, offset=i)['records'][0] for i in range(2)]
+        self.assertEqual({p['tracking_number'] for p in pages}, {r['tracking_number'] for r in (first, second)})
+        changed = self.staff_change(first, 'assignment', assigned_team='General Services')
+        self.assertTrue(changed['pending_review'])
+        self.review(self.review_payload(changed, 'c'), 409)
+        decision = dict(tracking_number=first['tracking_number'], resolution_id=first['resolution_id'],
+                        expected_version=first['version'], outcome='Reopened', note='Fictional review reason.')
+        url = '/api/demo/staff/review-decision'
+        self.assertEqual(self.client.post(url, json=decision, headers=self.staff).status_code, 409)
+        decision['expected_version'] = changed['version']
+        for headers in (self.headers, dict(self.staff, **{'X-Demo-Staff-Key': 'wrong'})):
+            self.assertEqual(self.client.post(url, json=decision, headers=headers).status_code, 403)
+        for note in ('     ', 'a'*501, self.key):
+            self.assertEqual(self.client.post(url, json=dict(decision, note=note), headers=self.staff).status_code, 422)
+        self.assertEqual(self.tracked(first), changed)
+
+    def test_failed_reopen_rolls_back_decision_and_version(self):
+        import sqlite3
+        pending = self.review(self.review_payload(self.resolved()))
+        with sqlite3.connect(self.root/'demo-complaints.sqlite3') as db:
+            db.execute("""CREATE TRIGGER simulated_failure BEFORE INSERT ON updates
+                          BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END""")
+        db.close()
+        # Exercise the transaction directly so the intentionally raised database
+        # error never interrupts an HTTP response stream in the test transport.
+        from fastapi import Request
+        from resolveai.demo import ReviewDecision
+        route = next(r for r in self.client.app.routes if r.path == '/api/demo/staff/review-decision')
+        request = Request({'type': 'http', 'headers': [(k.lower().encode(), v.encode())
+                                                       for k, v in self.staff.items()]})
+        decision = ReviewDecision(tracking_number=pending['tracking_number'],
+                                  resolution_id=pending['resolution_id'], outcome='Reopened',
+                                  expected_version=pending['version'], note='Fictional review reason.')
+        with self.assertRaisesRegex(sqlite3.IntegrityError, 'synthetic failure'):
+            route.endpoint(decision, request)
+        self.assertEqual(self.tracked(pending), pending)
+
+    def test_public_notes_reject_private_values_without_changing_pending_review(self):
+        pending = self.review(self.review_payload(self.resolved()))
+        for action, fields in [('status', {'status': 'In review'}),
+                               ('assignment', {'assigned_team': None}),
+                               ('review-decision', {'resolution_id': pending['resolution_id'],
+                                                    'outcome': 'Not reopened'})]:
+            for secret in (self.key, pending['tracking_number'].lower()):
+                payload = dict(tracking_number=pending['tracking_number'], expected_version=pending['version'],
+                               note='Fictional note ' + secret, **fields)
+                response = self.client.post('/api/demo/staff/' + action, json=payload, headers=self.staff)
+                self.assertEqual(response.status_code, 422)
+                self.assertNotIn(secret, response.text)
+        self.assertEqual(self.tracked(pending), pending)
+
+    def test_retry_token_is_bound_to_one_complaint(self):
+        first, second = self.resolved(), self.resolved()
+        saved = self.review(self.review_payload(first))
+        self.review(self.review_payload(second), 409)
+        self.assertEqual(self.tracked(second), second)
+        self.assertEqual(self.tracked(first), saved)
+
+    def test_concurrent_decisions_have_one_winner(self):
+        from concurrent.futures import ThreadPoolExecutor
+        row = self.review(self.review_payload(self.resolved()))
+        url = '/api/demo/staff/review-decision'
+        body = dict(tracking_number=row['tracking_number'], resolution_id=row['resolution_id'],
+                    expected_version=row['version'], note='Fictional public explanation.')
+
+        def decide(outcome):
+            return self.client.post(url, headers=self.staff, json=dict(body, outcome=outcome))
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(decide, ['Reopened', 'Not reopened']))
+        self.assertEqual(sorted(r.status_code for r in results), [200, 409])
+        saved = next(r.json() for r in results if r.status_code == 200)
+        body['expected_version'] = saved['version']
+        self.assertEqual(decide('Reopened').status_code, 409)
+        self.assertEqual(saved['version'], row['version'] + 1)
+        self.assertEqual(self.tracked(row), saved)
+        self.assertFalse(saved['pending_review'])
+
+
 if __name__ == '__main__':
     unittest.main()

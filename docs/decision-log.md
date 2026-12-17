@@ -23,7 +23,7 @@
 
 ## Open assumptions
 
-The [resident dispute rules](problem-still-exists-requirements.md) remain a proposal. Staff can already reopen resolved reports.
+The [resident dispute rules](problem-still-exists-requirements.md) are implemented locally. Whether one review request per resolution meets resident needs remains unvalidated.
 
 | ID | Assumption or question | Validation needed |
 | --- | --- | --- |

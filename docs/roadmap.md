@@ -1,6 +1,6 @@
 # Project roadmap
 
-ResolveAI has a working local prototype and an exploratory analysis of NYC 311 data. The next product decision concerns how residents should challenge a resolution. The [phase register](phase-delivery-status.md) retains the original 25-phase plan and records the evidence for each phase.
+ResolveAI has a working local prototype and an exploratory analysis of NYC 311 data. The next step is to evaluate how easily residents and staff can use the review workflow. The [phase register](phase-delivery-status.md) retains the original 25-phase plan and records the evidence for each phase.
 
 ## Delivered locally
 
@@ -13,7 +13,7 @@ ResolveAI has a working local prototype and an exploratory analysis of NYC 311 d
 
 ## Next decisions
 
-1. **Review disputed resolutions.** Walk through the [resident request proposal](problem-still-exists-requirements.md). Decide whether one request per resolution is appropriate and how to explain a decision to keep a report resolved. Record disagreements before implementation.
+1. **Review disputed resolutions.** Walk through the [resident request workflow](problem-still-exists-requirements.md). Decide whether one request per resolution is appropriate and how to explain a decision to keep a report resolved. Record disagreements before revising the rules.
 2. **Check usability.** Ask local readers to try the [Lahore demo](lahore-demo-guide.md) with fictional inputs. Record confusing steps, assistance required and whether they can find a past resolution. Review draft Urdu labels and reading direction separately.
 3. **Validate the service problem.** Compare the proposed workflow with existing channels. Seek evidence of a specific unmet need, identify who experiences it and define a measurable outcome. Narrow or stop the pilot if existing services already meet that need.
 
