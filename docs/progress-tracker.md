@@ -34,6 +34,8 @@
 | Data-evidence mapping document review | Complete | Clarified creation versus work start and distinguished future due dates from suspicious event timestamps; metadata evidence remains separate from untested data quality |
 | First genuine sample inspection | Complete (small exploratory sample only) | Retrieved 20 DOT / Street Condition / Pothole records created in January 2025; saved response and provenance under ignored data/; docs/first-data-inspection.md distinguishes observations from conclusions |
 | First sample script and guide review | Complete | Added explicit refresh protection and identifier/date-window checks; reviewed saved sample, timestamp preservation and raw-data exclusion; no model or business validation claimed |
+| Inspection of all 20 saved records | Complete (exploratory only) | docs/sample-inspection-results.md records checksum, completeness, category/date checks and descriptive intervals; all requests were created in one morning, so results are not representative |
+| Sample-inspection results document review | Complete | Rechecked saved-sample statistics and clarified local checksum limits and recorded status versus verified resolution; no additional data downloaded |
 
 ## Learning evidence
 
@@ -68,4 +70,4 @@ Phase 1 rubric: Git setup and remote push 20; README clarity and honest scope 30
 
 ## Next manageable task
 
-The project owner has no access to NYC311 stakeholders. A first learning sample now contains 20 genuine DOT pothole records; limited checks and three illustrative recorded intervals are documented in docs/first-data-inspection.md. Next: read three rows and explain creation versus closure, reported repair versus independent verification, and why this ordered sample cannot establish typical performance. No interviews or model development have occurred. Product scope and business need remain unvalidated. Phase 1 learning review remains open.
+All 20 saved records have now been inspected; docs/sample-inspection-results.md records observed quality checks, descriptive intervals and limitations. The sample supports continuing a descriptive portfolio prototype, not claims of typical DOT performance or model readiness. Next: define a broader bounded sampling plan without selecting only closed requests; no additional download yet. Stakeholder access remains unavailable, business value unvalidated, and Phase 1 learning review open. Generated results are not evidence of learner mastery.
