@@ -8,7 +8,7 @@ Date: 2026-12-17. Technical testing by the development assistant; no resident/st
 | --- | --- | --- |
 | Complete report | Passed previously for the feature journey | [Lahore demo guide](lahore-demo-guide.md): submission, assignment, resolution, histories and reload |
 | Unclear location | Passed on 2026-12-17 | Browser walkthrough and regression test below |
-| Repeat report | Not yet exercised as a pilot acceptance scenario | Pending |
+| Repeat report | Passed on 2026-12-17 | Isolated browser walkthrough and repeated-report regression below |
 | Wrong service type | Not yet exercised as a pilot acceptance scenario | Pending |
 | Disputed resolution | Not yet exercised as a pilot acceptance scenario | Pending |
 
@@ -40,11 +40,48 @@ The optional landmark being blank is permitted by the requirements. A blank land
 
 There is no resident reply form, contact notification, location-edit feature or standalone note endpoint in this scenario. A tester and demo staff discuss clarification outside the app. No real collection occurred, and In review does not promise an official response or deadline.
 
-## Verification and next task
+## Earlier unclear-location verification
 
 - Python suite: 21 tests passed, including the new unclear-location regression. Review strengthened explicit API-success checks, unassigned queue verification and preservation of the original submission history.
 - Node browser-state suite: 8 tests passed.
 - Git whitespace checks passed; genuine NYC source checksum remained unchanged.
 - Only test and documentation changes were needed. Demo storage and staff keys remain outside Git. Reviewed for the owner-authorized local commit; no push is authorized.
 
-Next practical task: test two fictional reports of the same issue. Verify that they keep separate private tracking numbers and histories, and that staff do not imply automatic merging or expose one report's tracking code in another report's public notes.
+## Repeated-complaint test — 2026-12-17
+
+Used the redesigned interface on localhost port 8001 with temporary SQLite storage and a synthetic staff key. The normal app's saved demo records and real key were not used. Submitted the following identical fictional input twice through the submission page:
+
+- Title: **Fictional repeated Lahore waste report**.
+- Category: **Waste not collected (Lahore demo)**.
+- Description: **Demo only: household waste remains at the same imaginary market entrance.**
+- Landmark: **Imaginary market entrance**.
+
+The temporary codes are referred to as A and B here; neither actual code nor the test key is included.
+
+| Check | Observed result |
+| --- | --- |
+| Submit identical content twice | Two successful receipts with different tracking numbers; no silent merge |
+| Review staff queue | Both reports appeared separately with identical descriptions and distinct codes |
+| Assign Waste Collection Demo Team to A only | A gained a team/assignment event; B remained Unassigned |
+| Move A to In review | A gained a status event with the note: Possible repeat report; this fictional complaint is reviewed separately. |
+| Enable Unassigned only | Only B remained in that filtered queue |
+| Lock staff and track A | In review, assigned team, two status events and two assignment events visible |
+| Reload and track B using lowercase/copied spaces | Submitted, Unassigned, one initial status event and one initial unassigned event; no A updates |
+| Check cross-record disclosure in displayed details | Neither report's tracking result contained the other's private code; notes did not copy it |
+
+The browser returned no console errors. The temporary test server was stopped afterward. No real municipal complaint, duplicate notification or government action occurred.
+
+### Findings and limits
+
+No application defect was found; product code was unchanged. Added a regression test using identical payloads that compares the full second record before and after changes to the first, checks independent histories/versions, staff queue/filter membership, absence of cross-referenced private codes in these results, and persistence after reopening the application against the same database.
+
+This confirms independent handling for the tested reports, not automatic duplicate detection, merging or guaranteed idempotent submission. Each successful POST creates a report, so an accidental resubmission can also create another record. Staff identification of a possible repeat is manual. The app does not redact another code if staff deliberately paste it into public notes; avoid doing that. Tracking remains bearer-code access rather than separate resident accounts: someone holding both codes can view both reports.
+
+### Current verification and next task
+
+- Python suite: **23 tests passed**.
+- Node browser-state suite: **12 tests passed**.
+- Git whitespace and document-link checks passed; genuine NYC input checksum unchanged.
+- Only tests, this results document and the progress tracker changed. Demo data and staff keys stay outside Git. Review strengthened explicit initial/final status, team, version, queue-count and original-history checks. Reviewed for the owner-authorized local commit; no push authorized.
+
+Next practical task: test a fictional pothole described under the Lahore waste category. Demo staff should flag the wrong service type in an In review note, without assigning the waste team or claiming an official referral. Automatic text classification is not currently provided.

@@ -263,6 +263,61 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(detail['history'][-1]['note'], note)
         self.assertEqual(detail['version'], 2)
 
+    def test_repeated_lahore_reports_keep_independent_versions_and_histories(self):
+        body = dict(self.body, title='Fictional repeated Lahore waste report',
+                    category='Non Collection of Waste', location='Imaginary market entrance',
+                    description='Demo only: household waste remains at the same imaginary market entrance.')
+        records = []
+        for _ in range(2):
+            response = self.client.post('/api/demo/complaints', headers=self.headers, json=body)
+            self.assertEqual(response.status_code, 201)
+            records.append(response.json())
+        first, second = records
+        a, b = first['tracking_number'], second['tracking_number']
+        self.assertNotEqual(a, b)
+        for record in records:
+            self.assertEqual(record['status'], 'Submitted')
+            self.assertIsNone(record['assigned_team'])
+            self.assertEqual(record['city'], 'Lahore')
+            self.assertEqual(record['version'], 1)
+            self.assertEqual(len(record['history']), 1)
+            self.assertEqual(len(record['assignment_history']), 1)
+        response = self.client.post('/api/demo/staff/assignment', headers=self.staff, json=dict(
+            tracking_number=a, assigned_team='Waste Collection Demo Team', expected_version=1,
+            note='Fictional collection team assigned to this report only.'))
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post('/api/demo/staff/status', headers=self.staff, json=dict(
+            tracking_number=a, status='In review', expected_version=2,
+            note='Possible repeat report; this fictional complaint is reviewed separately.'))
+        self.assertEqual(response.status_code, 200)
+        updated_first = response.json()
+        self.assertEqual(updated_first['status'], 'In review')
+        self.assertEqual(updated_first['assigned_team'], 'Waste Collection Demo Team')
+        self.assertEqual(updated_first['version'], 3)
+        self.assertEqual(len(updated_first['history']), 2)
+        self.assertEqual(len(updated_first['assignment_history']), 2)
+        self.assertEqual(updated_first['history'][0], first['history'][0])
+        self.assertEqual(updated_first['assignment_history'][0], first['assignment_history'][0])
+        response = self.client.post('/api/demo/track', headers=self.headers, json=dict(tracking_number=b))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), second)  # Every field/history remains unchanged.
+        queue = self.client.get('/api/demo/staff/complaints', headers=self.staff)
+        self.assertEqual(queue.status_code, 200)
+        self.assertEqual(queue.json()['total'], 2)
+        self.assertEqual({r['tracking_number'] for r in queue.json()['records']}, {a, b})
+        filtered = self.client.get('/api/demo/staff/complaints?unassigned_only=true', headers=self.staff)
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(filtered.json()['total'], 1)
+        self.assertEqual([r['tracking_number'] for r in filtered.json()['records']], [b])
+        self.assertNotIn(b, str(updated_first))
+        self.assertNotIn(a, str(second))
+        with TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key)) as restarted:
+            headers = {'X-Review-Token': restarted.get('/api/session').json()['review_token']}
+            for number, expected in ((a, updated_first), (b, second)):
+                response = restarted.post('/api/demo/track', headers=headers, json=dict(tracking_number=number))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json(), expected)
+
     def test_migration_of_assigned_generic_record_does_not_invent_lahore(self):
         from resolveai.demo import DemoStore
         record = self.submit()
