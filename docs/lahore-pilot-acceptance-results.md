@@ -9,7 +9,7 @@ Date: 2026-12-17. Technical testing by the development assistant; no resident/st
 | Complete report | Passed previously for the feature journey | [Lahore demo guide](lahore-demo-guide.md): submission, assignment, resolution, histories and reload |
 | Unclear location | Passed on 2026-12-17 | Browser walkthrough and regression test below |
 | Repeat report | Passed on 2026-12-17 | Isolated browser walkthrough and repeated-report regression below |
-| Wrong service type | Not yet exercised as a pilot acceptance scenario | Pending |
+| Wrong service type | Passed on 2026-12-17 | Isolated browser walkthrough and wrong-service regression below |
 | Disputed resolution | Not yet exercised as a pilot acceptance scenario | Pending |
 
 These results do not complete the broader requirements: Urdu support, local-reader review, remaining scenarios and stakeholder validation are still pending.
@@ -77,11 +77,41 @@ No application defect was found; product code was unchanged. Added a regression 
 
 This confirms independent handling for the tested reports, not automatic duplicate detection, merging or guaranteed idempotent submission. Each successful POST creates a report, so an accidental resubmission can also create another record. Staff identification of a possible repeat is manual. The app does not redact another code if staff deliberately paste it into public notes; avoid doing that. Tracking remains bearer-code access rather than separate resident accounts: someone holding both codes can view both reports.
 
-### Current verification and next task
+### Repeated-complaint verification
 
 - Python suite: **23 tests passed**.
 - Node browser-state suite: **12 tests passed**.
 - Git whitespace and document-link checks passed; genuine NYC input checksum unchanged.
 - Only tests, this results document and the progress tracker changed. Demo data and staff keys stay outside Git. Review strengthened explicit initial/final status, team, version, queue-count and original-history checks. Reviewed for the owner-authorized local commit; no push authorized.
 
-Next practical task: test a fictional pothole described under the Lahore waste category. Demo staff should flag the wrong service type in an In review note, without assigning the waste team or claiming an official referral. Automatic text classification is not currently provided.
+## Wrong-complaint-type test — 2026-12-17
+
+Used the redesigned screens on localhost port 8001 with temporary SQLite storage and a synthetic staff key. The normal app's saved complaints and real staff key were not used. No actual municipal complaint was submitted.
+
+Submitted category **Waste not collected (Lahore demo)** with title **Fictional pothole in waste category**, landmark **Imaginary park entrance**, and description **Demo only: a pothole needs road repair near the imaginary park; this is not a missed waste collection.** The request intentionally conflicts with the selected category.
+
+| Check | Expected and observed result |
+| --- | --- |
+| Submit the mismatched report | Accepted as Submitted and Unassigned, with a private tracking code; no automatic classification claim |
+| Read the report in the staff workspace | Original pothole description and selected waste category remained available |
+| Save In review with a public reason | Saved: This fictional report describes a pothole, outside the Lahore waste pilot. No official referral has been made. |
+| Enable Unassigned only | The report remained visible as In review and Unassigned; no team-change event was added |
+| Lock staff and track with lowercase/copied spaces | Resident tracking showed the mismatch explanation, In review status and Unassigned team |
+| Reload and look up the report again | Note and both histories persisted: Submitted/In review status events and only the initial unassigned event |
+
+No browser console errors were returned. The temporary server was stopped after testing; its key and tracking code are omitted here.
+
+### Findings and limits
+
+No application defect was found in the specified manual workflow; product code was unchanged. Added a regression test covering submission, manual review, Unassigned queue membership, original category/text preservation, absence of new assignment events and persistence when reopening the application against the same database. The automated test also checks that no genuine-data directory is created in its temporary fixture.
+
+The app does not detect this mismatch, change the selected category or route the complaint to a road-repair service. Staff interpret the text and record a public explanation. There is no wrong-service status, category-edit action, referral integration or forced hold. Staff could still choose an allowed assignment/status later; this test does not claim automatic prevention. The generic Pothole demo category remains available separately and is not a verified Lahore road service.
+
+### Current verification and next task
+
+- Python suite: **24 tests passed**.
+- Node browser-state suite: **12 tests passed**.
+- Document links and Git whitespace checks passed; genuine NYC source checksum unchanged.
+- Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the test checks manual handling, preserved input and histories, queue membership and persistence, without claiming automatic classification. Reviewed for the owner-authorized local commit; no push authorized.
+
+Next practical task: test a fictional waste complaint that was marked Resolved but is disputed. Demo staff should reopen it to In review with a public explanation, preserving the earlier resolution and assignment history. The dispute remains a tester/staff discussion; no resident dispute-submission feature is provided.

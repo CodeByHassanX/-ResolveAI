@@ -318,6 +318,46 @@ class DemoTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json(), expected)
 
+    def test_lahore_wrong_service_type_remains_unassigned_for_manual_review(self):
+        body = dict(self.body, title='Fictional pothole in waste category',
+                    category='Non Collection of Waste', location='Imaginary park entrance',
+                    description='Demo only: a pothole needs road repair near the imaginary park; this is not a missed waste collection.')
+        response = self.client.post('/api/demo/complaints', headers=self.headers, json=body)
+        self.assertEqual(response.status_code, 201)
+        initial = response.json()
+        self.assertEqual(initial['status'], 'Submitted')
+        self.assertIsNone(initial['assigned_team'])
+        number = initial['tracking_number']
+        note = 'This fictional report describes a pothole, outside the Lahore waste pilot. No official referral has been made.'
+        response = self.client.post('/api/demo/staff/status', headers=self.staff, json=dict(
+            tracking_number=number, status='In review', expected_version=1, note=note))
+        self.assertEqual(response.status_code, 200)
+        reviewed = response.json()
+        response = self.client.get('/api/demo/staff/complaints?unassigned_only=true', headers=self.staff)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['total'], 1)
+        self.assertEqual(response.json()['records'][0]['tracking_number'], number)
+        self.assertEqual(response.json()['records'][0]['status'], 'In review')
+        self.assertIsNone(response.json()['records'][0]['assigned_team'])
+        with TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key)) as restarted:
+            headers = {'X-Review-Token': restarted.get('/api/session').json()['review_token']}
+            response = restarted.post('/api/demo/track', headers=headers, json=dict(tracking_number=number))
+            self.assertEqual(response.status_code, 200)
+            detail = response.json()
+        self.assertEqual(detail, reviewed)
+        for field, value in body.items():
+            self.assertEqual(detail[field], value)  # No silent reclassification or text editing.
+        self.assertEqual((detail['city'], detail['demo_area']), ('Lahore', 'Fictional Lahore Demo Area'))
+        self.assertEqual(detail['status'], 'In review')
+        self.assertEqual(detail['version'], 2)
+        self.assertIsNone(detail['assigned_team'])
+        self.assertEqual(detail['assignment_history'], initial['assignment_history'])
+        self.assertEqual(detail['history'][0], initial['history'][0])
+        self.assertEqual([event['status'] for event in detail['history']], ['Submitted', 'In review'])
+        self.assertEqual(detail['history'][-1]['note'], note)
+        self.assertEqual(self.client.get('/api/summary').status_code, 503)
+        self.assertFalse((self.root/'absent').exists())
+
     def test_migration_of_assigned_generic_record_does_not_invent_lahore(self):
         from resolveai.demo import DemoStore
         record = self.submit()
