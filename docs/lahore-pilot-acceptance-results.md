@@ -10,9 +10,9 @@ Date: 2026-12-17. Technical testing by the development assistant; no resident/st
 | Unclear location | Passed on 2026-12-17 | Browser walkthrough and regression test below |
 | Repeat report | Passed on 2026-12-17 | Isolated browser walkthrough and repeated-report regression below |
 | Wrong service type | Passed on 2026-12-17 | Isolated browser walkthrough and wrong-service regression below |
-| Disputed resolution | Not yet exercised as a pilot acceptance scenario | Pending |
+| Disputed resolution | Passed on 2026-12-17 | Isolated browser walkthrough and reopening regression below |
 
-These results do not complete the broader requirements: Urdu support, local-reader review, remaining scenarios and stakeholder validation are still pending.
+All five listed fictional workflow scenarios have now been exercised technically. This does not complete the broader requirements: Urdu support, local-reader review and stakeholder validation are still pending.
 
 ## Unclear-location test
 
@@ -107,11 +107,42 @@ No application defect was found in the specified manual workflow; product code w
 
 The app does not detect this mismatch, change the selected category or route the complaint to a road-repair service. Staff interpret the text and record a public explanation. There is no wrong-service status, category-edit action, referral integration or forced hold. Staff could still choose an allowed assignment/status later; this test does not claim automatic prevention. The generic Pothole demo category remains available separately and is not a verified Lahore road service.
 
-### Current verification and next task
+### Wrong-service verification
 
 - Python suite: **24 tests passed**.
 - Node browser-state suite: **12 tests passed**.
 - Document links and Git whitespace checks passed; genuine NYC source checksum unchanged.
 - Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the test checks manual handling, preserved input and histories, queue membership and persistence, without claiming automatic classification. Reviewed for the owner-authorized local commit; no push authorized.
 
-Next practical task: test a fictional waste complaint that was marked Resolved but is disputed. Demo staff should reopen it to In review with a public explanation, preserving the earlier resolution and assignment history. The dispute remains a tester/staff discussion; no resident dispute-submission feature is provided.
+## Disputed-resolution test — 2026-12-17
+
+Used the redesigned screens on localhost port 8001, temporary SQLite storage and a synthetic staff key. The normal application's saved demo complaints and real key were not used. Submitted **Fictional Lahore disputed resolution** in the waste category with a fictional park landmark. No real repair, collection or government action occurred.
+
+The dispute was an explicit tester/staff discussion outside the app: the tester reports that the fictional waste remains despite the recorded resolution. There is no resident dispute-submission button or notification flow in this test.
+
+| Check | Expected and observed result |
+| --- | --- |
+| Create and assign | New report starts Submitted; demo staff assign Waste Collection Demo Team with a reason |
+| Progress through In review, In progress and Resolved | Each allowed transition saves its own public note; the report has four status events and two assignment events |
+| Select the resolved complaint | Staff are offered In review as the next status |
+| Reopen with an explanation | Saved note: Reopened for review: the tester reports that the fictional waste remains after the recorded resolution. |
+| Compare staff progress history | The earlier four status entries remain in order; a fifth In review entry is appended, including the earlier Resolved statement |
+| Compare assignment history | Both assignment events are unchanged; Waste Collection Demo Team stays assigned |
+| Lock staff, track using lowercase/copied spaces, then reload and track again | Current status In review; all five status entries, both assignment entries, tracking number and Lahore details remain visible |
+
+The browser text before/after comparison confirmed that the earlier progress history was retained and the assignment history stayed unchanged. No browser console errors were returned. The temporary server was stopped afterward; its private code and synthetic key are omitted from this document.
+
+### Findings and limits
+
+No product defect was found, so application code was unchanged. Added a regression test covering the full assigned Lahore lifecycle, rejected reopening attempts and successful reopening. Unauthorized requests return 403, blank notes 422, stale versions 409, and Resolved → In progress 409. These negative cases were checked through automated API tests, not browser manipulation. The test compares the entire record before/after rejected attempts, verifies the existing status history as an exact prefix after reopening, retains the full assignment history and original complaint fields, and verifies persistence by reopening the app against the same database.
+
+A valid reopen changes status from Resolved to In review, increments the complaint version and appends a reason; it does not delete a closure statement, create a new complaint or silently unassign the team. The browser and regression test exercise staff action, not proof that a resident's statement is correct or an automated dispute decision. Resident requests for another review would be a separate feature with its own requirements.
+
+### Current verification and next task
+
+- Python suite: **25 tests passed**.
+- Node browser-state suite: **12 tests passed**.
+- Document links and Git whitespace checks passed; genuine NYC source checksum unchanged.
+- Only tests, this results document and the progress tracker changed. Demo data and staff keys remain outside Git. Review confirmed the automated rejection checks, exact prior-history preservation and persistence assertions match the documented manual workflow. Reviewed for the owner-authorized local commit; no push authorized.
+
+All five fictional workflow scenarios have technical evidence. Next, review these results and decide the scope of a small resident review-request feature before implementing it. A possible draft would let the holder of a resolved complaint's private tracking code explain that the problem remains, put the request in the staff queue and require staff review before reopening. This is a proposal, not an implemented or validated requirement. Urdu support and owner/local-reader usability review also remain open.

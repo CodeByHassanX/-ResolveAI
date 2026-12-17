@@ -358,6 +358,56 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/summary').status_code, 503)
         self.assertFalse((self.root/'absent').exists())
 
+    def test_lahore_disputed_resolution_reopens_without_losing_history(self):
+        body = dict(self.body, title='Fictional Lahore disputed resolution',
+                    category='Non Collection of Waste', location='Imaginary park entrance',
+                    description='Demo only: household waste remains at an imaginary park entrance in the fictional area.')
+        response = self.client.post('/api/demo/complaints', headers=self.headers, json=body)
+        self.assertEqual(response.status_code, 201)
+        number = response.json()['tracking_number']
+        response = self.client.post('/api/demo/staff/assignment', headers=self.staff, json=dict(
+            tracking_number=number, assigned_team='Waste Collection Demo Team', expected_version=1,
+            note='Fictional collection team assigned for dispute scenario.'))
+        self.assertEqual(response.status_code, 200)
+        for version, status in enumerate(('In review', 'In progress', 'Resolved'), start=2):
+            response = self.client.post('/api/demo/staff/status', headers=self.staff, json=dict(
+                tracking_number=number, status=status, expected_version=version,
+                note=f'Fictional dispute test: staff recorded {status}; no real collection is claimed.'))
+            self.assertEqual(response.status_code, 200)
+        resolved = response.json()
+        self.assertEqual(resolved['status'], 'Resolved')
+        self.assertEqual(resolved['version'], 5)
+        reopen = dict(tracking_number=number, status='In review', expected_version=5,
+                      note='Reopened for review: the tester reports that the fictional waste remains after the recorded resolution.')
+        url = '/api/demo/staff/status'
+        self.assertEqual(self.client.post(url, headers=self.headers, json=reopen).status_code, 403)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(reopen, note='    ')).status_code, 422)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(reopen, expected_version=4)).status_code, 409)
+        self.assertEqual(self.client.post(url, headers=self.staff, json=dict(reopen, status='In progress')).status_code, 409)
+        response = self.client.post('/api/demo/track', headers=self.headers, json=dict(tracking_number=number))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), resolved)  # Rejected attempts do not change either history.
+        response = self.client.post(url, headers=self.staff, json=reopen)
+        self.assertEqual(response.status_code, 200)
+        reopened = response.json()
+        self.assertEqual(reopened['status'], 'In review')
+        self.assertEqual(reopened['version'], 6)
+        self.assertEqual(reopened['tracking_number'], number)
+        self.assertEqual(reopened['assigned_team'], 'Waste Collection Demo Team')
+        self.assertEqual(reopened['history'][:-1], resolved['history'])
+        self.assertEqual([e['status'] for e in reopened['history']],
+                         ['Submitted', 'In review', 'In progress', 'Resolved', 'In review'])
+        self.assertEqual(reopened['history'][-1]['note'], reopen['note'])
+        self.assertEqual(reopened['assignment_history'], resolved['assignment_history'])
+        for field, value in body.items():
+            self.assertEqual(reopened[field], value)
+        self.assertEqual((reopened['city'], reopened['demo_area']), ('Lahore', 'Fictional Lahore Demo Area'))
+        with TestClient(create_app(self.root/'absent', self.root/'reviews.sqlite3', staff_key=self.key)) as restarted:
+            headers = {'X-Review-Token': restarted.get('/api/session').json()['review_token']}
+            response = restarted.post('/api/demo/track', headers=headers, json=dict(tracking_number=number))
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), reopened)
+
     def test_migration_of_assigned_generic_record_does_not_invent_lahore(self):
         from resolveai.demo import DemoStore
         record = self.submit()
