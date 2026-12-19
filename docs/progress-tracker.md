@@ -1,6 +1,6 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-17 · **Stage** Local prototype · **Next step** Local usability review
+**Review date** 2026-12-17 · **Stage** Local prototype · **Next step** Decide how to handle open complaints before migration
 
 ## Milestones
 
@@ -19,9 +19,11 @@
 | Application structure | Separated Next.js pages and FastAPI endpoints with independent builds and tests. Passed 37 backend checks and 25 frontend checks. The isolated Edge workflow covers submission, Urdu tracking and staff locking | [Architecture](architecture.md#service-boundary) |
 | Next.js visual redesign | Added shared navigation, a Lahore illustration, Tailwind CSS and shadcn/ui buttons and cards. Tested the English and Urdu workflows at 1440 and 375 pixels in Edge | [Browser checks](interface-redesign.md#responsive-workflow-tests) |
 | Authentication and permissions | Reviewed guest and registered reporting rules. Clarified account changes, guest privacy on shared devices and staff access. Documented 24 planned acceptance scenarios. Implementation and testing remain pending | [Access requirements](authentication-and-access-requirements.md) |
+| PostgreSQL design | Reviewed 15 proposed portal tables and the SQLite archive mapping. Clarified event ordering, pending reviews and rollback. Approval and migration testing remain pending | [Database design](database-design.md) |
 
 ## Open work
 
+- Agree on the [migration and continuity plan](database-design.md#sqlite-migration-strategy) for open complaints and pending reviews. Obtain approval before implementation and rehearse migration and rollback with fictional records before cutover.
 - Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Check that users understand guest codes cannot be recovered, set lookup limits and agree on access to older complaints.
 - Observe local readers using both sides of the dispute workflow. Record how each person would interpret a declined request.
 - Check the existing demo with local readers before finalizing Urdu labels and layout.
