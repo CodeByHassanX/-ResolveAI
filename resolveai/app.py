@@ -70,6 +70,14 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
     def research_page():
         return FileResponse(ROOT / 'web/index.html')
 
+    @app.get('/i18n.js')
+    def languages():
+        return FileResponse(ROOT / 'web/i18n.js', media_type='application/javascript')
+
+    @app.get('/languages.css')
+    def language_styles():
+        return FileResponse(ROOT / 'web/languages.css', media_type='text/css')
+
     @app.get('/app.js')
     def javascript():
         return FileResponse(ROOT / 'web/app.js', media_type='application/javascript')

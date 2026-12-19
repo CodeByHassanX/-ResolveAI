@@ -1,0 +1,66 @@
+/* Both workspaces share one language control. Keep its order stable in RTL. */
+.languages{display:inline-flex;flex:none;align-items:center;gap:2px;background:#edf4f0;border:1px solid #ceded6;border-radius:12px;padding:3px}
+.languages button{background:transparent;border:0;box-shadow:none;color:#254a42;min-height:36px;min-width:48px;font-size:13px;line-height:1.4;font-weight:600;padding:6px 10px;border-radius:9px;cursor:pointer;display:block}
+.languages button[lang=ur]{font-size:17px}
+.languages button[aria-pressed=true]{background:#14634f;color:white}
+.languages button:hover{background:#224d43;color:white;transform:none}
+.languages button:focus-visible{outline:3px solid #b18430;outline-offset:2px}
+main>.languages{display:flex;width:max-content;margin-inline-start:auto;margin-bottom:22px}
+.header-inner{gap:20px}
+.header-inner .languages{margin-inline-start:auto}
+.brand,.tracking-code,#tracking,#selected-tracking,#staff-key,#staff-records td:first-child,.chart{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl]{font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,Arial,sans-serif;line-height:1.85}
+[dir=rtl] :is(h1,h2,h3,p,label,a,button,span,small,th,td,summary,legend,time,li,select,textarea,input:not([dir=ltr])){letter-spacing:normal}
+[dir=rtl] :is(h1,h2,h3){line-height:1.55}
+[dir=rtl] .hero h1{font-size:clamp(36px,4.2vw,58px)}
+[dir=rtl] :is(.eyebrow,.micro-label,.step-number,.hero-caption,.live-dot,.visual-caption,.workspace-tag,.field-hint,.status-pill,.review-badge,.map-label,.site-footer,.site-footer>div,.demo-badge,.timeline time,.pagination,.queue-heading p:last-child,.team-summary p){font-size:13px;line-height:1.8}
+[dir=rtl] :is(.header-inner nav a,.button,button:not([data-language]),.demo-notice p,.step-card p,.step-card a,.help-card p,.help-card ul,.tracking-search>p,label,.detail-panel button,.review-card p,.timeline p,.timeline strong,.review-card .timeline p,.review-card .timeline strong,.check,.record-description,.place-line,.error-message,.saved-message,td,td p,th,.small,.queue-empty p,.empty-state p,.staff-access p,.preview-card p,.review-card summary,.timeline-heading,.detail-panel form h3){font-size:15px;line-height:1.85}
+[dir=rtl] :is(input,select,textarea,.detail-panel form input,.detail-panel form textarea,.detail-panel form select){font-size:16px;line-height:1.75}
+[dir=rtl] .header-inner nav{margin:0}
+[dir=rtl] :is(.site-footer>div,.preview-card .status-pill){margin-left:0;margin-inline-start:auto}
+[dir=rtl] .help-card ul{padding:0 18px 0 0}
+[dir=rtl] .timeline li{border-left:none;border-right:1px solid #d6e3da;padding:0 24px 23px 0;margin:0 4px 0 0}
+[dir=rtl] .timeline li:last-child{border-color:transparent}
+[dir=rtl] .timeline li:before{left:auto;right:-5px}
+[dir=rtl] :is(td,th){text-align:right}
+[dir=rtl] td:before{font-size:12px;letter-spacing:normal;direction:rtl}
+[dir=rtl] .preview-progress small{font-size:11px}
+[dir=rtl] .preview-progress{margin-bottom:48px}
+[dir=rtl] .preview-card{flex-wrap:wrap}
+[dir=rtl] .preview-card .status-pill{font-size:12px}
+[dir=rtl] .brand{letter-spacing:-1px}
+[dir=rtl] .languages button[lang=en]{font-size:13px}
+[dir=rtl] #notice{border-left:none;border-right:4px solid #547f52}
+[dir=rtl] #records td:nth-child(-n+3){direction:ltr}
+[dir=rtl] :is(.record-description,.timeline p,.record-header h2,#staff-records td:nth-child(2) *){text-align:start}
+[dir=rtl] .tracking-code{text-align:right}
+#history li,.metric,.panel{overflow-wrap:anywhere}
+@media(max-width:1150px){.demo-badge{display:none}.header-inner nav{gap:14px;margin:0}}
+@media(max-width:920px){
+ .header-inner{flex-wrap:wrap;min-height:0;gap:12px;padding:14px 18px 0}
+ .header-inner nav{order:2;flex:1 1 100%;justify-content:space-between}
+}
+@media(max-width:760px){
+ .languages button{min-height:40px;padding:5px 8px}
+ .header-inner{padding-inline:14px;gap:6px}
+ .header-inner nav a{min-width:0}
+ [dir=rtl] .header-inner nav a{padding:8px 0;font-size:15px}
+ [dir=rtl] .preview-progress small{white-space:normal;width:52px;text-align:center}
+ [dir=rtl] .preview-progress{margin-bottom:60px}
+ [dir=rtl] .page-heading h1{font-size:31px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .metric{padding:12px}
+ .metric strong{font-size:25px}
+ #review label:last-of-type,form label,form select{min-width:0;max-width:100%}
+ .panel nav,.pagination{gap:8px;flex-wrap:wrap}
+ .bar:not(:nth-child(5n+1)) span{display:none}
+}
+@media(max-width:390px){
+ .header-inner .brand{font-size:18px}
+ .header-inner .brand-mark{width:28px;height:30px;font-size:24px;margin-right:5px}
+ .languages button{min-width:40px;padding-inline:6px}
+}
+
+.preview-progress small{color:#41594f}
+.preview-progress .current small{color:var(--green-dark);font-weight:700}
+.languages button{transition:none}

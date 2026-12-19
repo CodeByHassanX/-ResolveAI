@@ -8,12 +8,14 @@ This independent portfolio project runs locally. The **Lahore demo** uses fictio
 
 [Try the demo](docs/lahore-demo-guide.md) · [Review the architecture](docs/architecture.md) · [Explore the documentation](docs/README.md)
 
+Choose **English** or **اردو** at the top of any page. Urdu uses a right-to-left layout. Switching keeps drafts and selections intact. [Language guide and browser checks](docs/interface-redesign.md#english-and-urdu)
+
 ## What you can try
 
 | Role | Task | What to look for |
 | --- | --- | --- |
 | Resident | Report missed waste collection in a fictional Lahore area | Use the private tracking number to see status notes and team changes |
-| Staff | Filter unassigned reports, assign a team and update progress | Reopen a resolved report and check that earlier decisions remain visible |
+| Staff | Check [staff analytics](docs/demo-complaint-workflow.md#complaint-overview), assign a team and update progress | Reopen a resolved report and check that earlier decisions remain visible |
 | Analyst | Explore January 2025 NYC pothole requests | Inspect a Pending request with a closure date and save a separate review note |
 
 ## Quick start

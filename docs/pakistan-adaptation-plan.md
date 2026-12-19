@@ -63,7 +63,7 @@ The following scope informed the pilot requirements.
 | Intake | Description, fixed city, one fictional service area and optional fictional landmark; no CNIC, real phone, exact home location or photos needed for this exercise |
 | Routing | Manual assignment to a clearly fictional Waste Collection Demo Team; no official dispatch |
 | Progress | Existing demo statuses, required public notes and assignment history |
-| Language | Draft Urdu/English labels for local-reader review, without changing the existing research dashboard |
+| Language | Urdu and English controls across demo and research screens. Keep original agency descriptions intact |
 | Outcome | Users can complete submission, assignment and tracking; record task completion and confusion without claiming cleaner streets or faster official service |
 
 ## Implementation and open questions

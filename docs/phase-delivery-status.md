@@ -24,7 +24,7 @@
 | 18 Agents/decision support | Transparent flags and human decisions implemented | Autonomous agents deferred; no agency actions |
 | 19 n8n/integrations | Read-only queue API and workflow imported and executed | n8n 3.6.5 CLI returned the genuine flagged request; schedule remains unpublished |
 | 20 Backend/frontend | Local implementation and API tests | FastAPI, [resident and staff screens](interface-redesign.md) and the NYC dashboard |
-| 21 BI | Descriptive dashboard implemented | Daily/status counts, filters, eligible calendar-interval report |
+| 21 BI | Descriptive dashboard implemented | [Bilingual staff overview](demo-complaint-workflow.md#complaint-overview) for fictional complaints and separate daily counts and interval statistics for NYC research |
 | 22 Testing/security | Automated checks implemented | [Five fictional scenarios](lahore-pilot-acceptance-results.md) passed. Production security review remains open |
 | 23 Deployment/MLOps | Local server and Docker deployment verified; runbook prepared | Container healthy, UID 10001 and read-only source mount verified; production deployment and scale/recovery tests pending |
 | 24 Portfolio | Runnable local prototype and honest documentation | [Documentation index](README.md) and reproducible local setup. Raw data excluded |

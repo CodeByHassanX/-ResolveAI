@@ -5,9 +5,9 @@ import re
 import secrets
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
@@ -167,6 +167,27 @@ class DemoStore:
                     assignment_history=[dict(event) for event in assignments])
 
 
+def complaint_analytics(db, today):
+    """All demo reports in the staff queue's read transaction, before filters."""
+    counts = {status: 0 for status in get_args(Status)}
+    workload = {team: 0 for team in (*get_args(Team), 'Unassigned')}
+    for status, team, count in db.execute(
+            'SELECT status, assigned_team, count(*) FROM complaints GROUP BY status, assigned_team'):
+        counts[status] += count
+        if status != 'Resolved':
+            workload[team or 'Unassigned'] += count
+
+    first = today - timedelta(days=6)
+    daily = {(first + timedelta(days=i)).isoformat(): 0 for i in range(7)}
+    for day, count in db.execute("""
+            SELECT date(created_utc), count(*) FROM complaints
+            WHERE date(created_utc) BETWEEN ? AND ? GROUP BY date(created_utc)
+            """, (first.isoformat(), today.isoformat())):
+        daily[day] = count
+    return {'total': sum(counts.values()), 'open': sum(workload.values()),
+            'status_counts': counts, 'open_by_team': workload, 'daily_submissions_utc': daily}
+
+
 def install_demo(app, path, session_token, staff_key=None):
     store = DemoStore(path, staff_key)
 
@@ -220,6 +241,7 @@ def install_demo(app, path, session_token, staff_key=None):
                 'SELECT c.*, p.resolution_id IS NOT NULL AS pending_review' + query +
                 ' ORDER BY c.created_utc DESC,c.tracking_number LIMIT ? OFFSET ?', (*filters, limit, offset))
             return {'source': 'local_demo', 'total': total, 'pending_count': pending,
+                    'analytics': complaint_analytics(db, datetime.now(timezone.utc).date()),
                     'records': [dict(row) for row in records]}
 
     def check_public_note(note):

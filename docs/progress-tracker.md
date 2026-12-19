@@ -14,6 +14,8 @@
 | Responsive interface | Tested separate resident screens and the staff dashboard on desktop and narrow screens | [Interface review](interface-redesign.md) |
 | Lahore pilot | Tested a complete report, unclear location, repeated reports, category mismatch and staff reopening | [Scenario evidence](lahore-pilot-acceptance-results.md) |
 | Resident review request | Verified both decisions, retries, reopening, history and concurrent writes. Review added checks for private codes, delayed saves and failed queue refreshes | [Requirements and results](problem-still-exists-requirements.md) |
+| English and Urdu | Tested switching during entry, both review outcomes and RTL layouts on desktop and a 320-pixel viewport. 34 Python and 20 JavaScript tests passed | [Language checks](interface-redesign.md#english-and-urdu) |
+| Staff analytics | Verified global counts, a seven-day UTC trend, open team workload, filtering and locking. Desktop English and 320-pixel Urdu browser checks used isolated fixtures. Review added protection against outdated responses and clarified Urdu date headings. 36 Python and 25 JavaScript tests passed | [Metric definitions](demo-complaint-workflow.md#complaint-overview) |
 
 ## Open work
 

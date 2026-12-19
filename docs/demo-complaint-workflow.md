@@ -29,6 +29,17 @@ Select a complaint, choose an allowed next status, add a short public note, and 
 
 For a native Python run, the staff key is in data/state/demo-staff-key.txt. Native and Docker runs use separate local state unless explicitly configured otherwise; use the key for the instance you are accessing. The optional RESOLVEAI_DEMO_STAFF_KEY environment variable can supply the key before startup. Do not commit a key or insert it into compose.yaml. Restart after deliberately changing the configured key; replacing a key does not modify complaint records.
 
+## Complaint overview
+
+Open the [staff workspace](http://127.0.0.1:8000/demo/staff) and load the queue with the local staff key. The overview covers every local demo category. Choose **Trends and workload** to collapse or expand the charts. Use **Lock workspace** to clear the overview and private queue.
+
+- **Open complaints** includes Submitted, In review and In progress. Open plus Resolved equals Total complaints.
+- **Awaiting staff review** counts pending resident review requests on resolved complaints. This overlaps Resolved. Reopening moves the complaint back to Open.
+- **New complaints** counts submissions on the current UTC day and the previous six UTC days. Today is incomplete. Reassignment and reopening do not count as new submissions.
+- **Open complaints by team** counts open reports under the current team, including Unassigned. Each chart scales its bars to its own highest count.
+
+The staff queue API calculates the overview and list in the same database read. Filtering or paging changes only the list. Loading the queue again refreshes the counts. There is no background polling. These figures describe fictional reports and cannot measure municipal service quality.
+
 ## Demo team assignment
 
 New demo complaints start Unassigned. Staff can choose Road Maintenance, Street Lighting, General Services or Waste Collection Demo Team, reassign to another demo team, or choose Unassigned to release responsibility. These are fictional demonstration teams, not verified NYC departments or automated routing recommendations. Assignment does not send messages or dispatch anyone.

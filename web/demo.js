@@ -2,10 +2,10 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const on=(id,event,handler)=>{const target=el(id);if(target)target.addEventListener(event,handler);};
-let sessionToken='',staffKey='',selected=null,staffOffset=0,staffEpoch=0,selectionEpoch=0,trackingEpoch=0;
+let sessionToken='',staffKey='',selected=null,staffOffset=0,staffEpoch=0,queueRequest=0,selectionEpoch=0,trackingEpoch=0;
 const transitions={'Submitted':['In review'],'In review':['In progress','Resolved'],'In progress':['In review','Resolved'],'Resolved':['In review']};
-const node=(tag,value,className)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(className)n.className=className;return n;};
-function fail(error){if(el('demo-error'))el('demo-error').textContent=error.message;}
+const node=(tag,value,className)=>{const n=document.createElement(tag);if(value!==undefined)UI.set(n,value);if(className)n.className=className;return n;};
+function fail(error){if(el('demo-error'))UI.set(el('demo-error'),error.message);}
 const sessionReady=el('complaint-form')||el('track-form')||el('staff-login')
  ? fetch('/api/session').then(async response=>{if(!response.ok)throw new Error('Could not start a local session. Refresh and try again.');sessionToken=(await response.json()).review_token;}).catch(error=>{fail(error);throw error;})
  : Promise.resolve();
@@ -23,17 +23,35 @@ async function call(url,body,staff=false){
   error.status=response.status;
   throw error;
  }
- if(el('demo-error'))el('demo-error').textContent='';
+ if(body&&el('demo-error'))el('demo-error').textContent='';
  return result;
 }
 function statusPill(status){const suffix={'In review':'review','In progress':'progress','Resolved':'resolved'}[status]||'submitted';return node('span',status,'status-pill status-'+suffix);}
-function complaintPlace(record){return [record.city,record.demo_area,record.location||'No fictional landmark provided'].filter(Boolean).join(' · ');}
+function original(tag,value,className){
+ const element=node(tag,undefined,className);
+ element.textContent=value;
+ element.dir='auto';
+ return element;
+}
+function complaintPlace(record,t=x=>x){return [t(record.city),t(record.demo_area),record.location||t('No fictional landmark provided')].filter(Boolean).join(' · ');}
 function syncPilot(){if(el('lahore-context'))el('lahore-context').hidden=el('category').value!=='Non Collection of Waste';}
 on('category','change',syncPilot);syncPilot();
-function eventTime(value){const time=node('time');time.dateTime=value;const date=new Date(value);time.textContent=Number.isNaN(date.getTime())?value:date.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+' · local time';return time;}
+function eventTime(value){
+ const time=node('time'),date=new Date(value);
+ time.dateTime=value;
+ UI.set(time,(_,rtl)=>Number.isNaN(date.getTime())?value:
+  date.toLocaleString(rtl?'ur-PK':'en',{dateStyle:'medium',timeStyle:'short'})+(rtl?' · مقامی وقت':' · local time'));
+ return time;
+}
 function timeline(events,assignment=false){
  const list=node('ol',undefined,'timeline');
- events.forEach(event=>{const item=node('li');item.append(node('strong',assignment?`${event.previous_team||'Unassigned'} → ${event.assigned_team||'Unassigned'}`:event.status),eventTime(event.created_utc),node('p',event.note));list.append(item);});
+ events.forEach((event,index)=>{
+  const item=node('li');
+  const heading=assignment?(t,rtl)=>[t(event.previous_team||'Unassigned'),t(event.assigned_team||'Unassigned')].join(rtl?' ← ':' → '):event.status;
+  const initial=index===0&&(assignment?!event.assigned_team&&!event.previous_team:event.status==='Submitted');
+  item.append(node('strong',heading),eventTime(event.created_utc),initial?node('p',event.note):original('p',event.note));
+  list.append(item);
+ });
  return list;
 }
 function assignmentHistory(box,record){
@@ -41,7 +59,7 @@ function assignmentHistory(box,record){
  box.append(node('h3','Assignment history','timeline-heading'));
  if(record.assignment_history?.length)box.append(timeline(record.assignment_history,true));else box.append(node('p','No assignment changes recorded.','field-hint'));
 }
-function recordHeader(record){const header=node('div',undefined,'record-header');header.append(statusPill(record.status),node('h2',record.title),node('p',record.tracking_number,'tracking-code'));return header;}
+function recordHeader(record){const header=node('div',undefined,'record-header');header.append(statusPill(record.status),original('h2',record.title),node('p',record.tracking_number,'tracking-code'));return header;}
 function reviewHistory(box,record){
  const reviews=record.review_history||[];
  if(!reviews.length)return;
@@ -66,7 +84,7 @@ function reviewHistory(box,record){
 function reviewForm(record){
  const card=node('details',undefined,'review-card');
  const form=node('form'),label=node('label','What problem remains?'),note=node('textarea');
- note.required=true;note.minLength=20;note.maxLength=1000;note.autocomplete='off';
+ note.dir='auto';note.required=true;note.minLength=20;note.maxLength=1000;note.autocomplete='off';
  const button=node('button','Request staff review'),error=node('p','','error-message');
  button.type='submit';error.setAttribute('role','alert');
  label.append(note,node('span','20–1,000 characters. Use fictional details only. Leave out personal information, keys and tracking numbers.','field-hint'));
@@ -78,7 +96,7 @@ function reviewForm(record){
   event.preventDefault();
   if(button.disabled||epoch!==trackingEpoch)return;
   const text=note.value.trim();
-  if(text.length<20||text.length>1000){error.textContent='Enter 20–1,000 characters after trimming spaces.';note.focus();return;}
+  if(text.length<20||text.length>1000){UI.set(error,'Enter 20–1,000 characters after trimming spaces.');note.focus();return;}
   button.disabled=true;error.textContent='';
   try{
    retryToken??=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -89,14 +107,14 @@ function reviewForm(record){
   }catch(err){
    if(epoch!==trackingEpoch)return;
    const uncertain=!err.status||err.status>=500;
-   error.textContent=err.message+(uncertain?' Retry with the same explanation or select Check status to refresh.':'');
+   UI.set(error,t=>t(err.message)+(uncertain?' '+t('Retry with the same explanation or select Check status to refresh.') :''));
   }finally{button.disabled=false;}
  });
  return card;
 }
 function showTracking(record,saved=false){
  const box=el('tracking-result');if(!box)return;
- box.replaceChildren(recordHeader(record),node('p',record.description,'record-description'),node('p',complaintPlace(record),'place-line'));
+ box.replaceChildren(recordHeader(record),original('p',record.description,'record-description'),node('p',t=>complaintPlace(record,t),'place-line'));
  if(saved){
   const message=node('p','Review request saved. Use this tracking number to check the outcome.','saved-message');
   message.tabIndex=-1;message.setAttribute('role','status');box.append(message);message.focus();
@@ -122,9 +140,9 @@ on('complaint-form','submit',async event=>{
  event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;
  try{
   const record=await call('/api/demo/complaints',{title:el('title').value,category:el('category').value,description:el('description').value,location:el('location').value});
-  const box=el('receipt'),label=node('label','Your private tracking number'),input=node('input');input.value=record.tracking_number;input.readOnly=true;label.append(input);
+  const box=el('receipt'),label=node('label','Your private tracking number'),input=node('input');input.dir='ltr';input.value=record.tracking_number;input.readOnly=true;label.append(input);
   const link=node('a','Open complaint tracking →');link.href='/demo/track';
-  box.replaceChildren(node('h3','Your demo complaint is saved.'),node('p','Save this number before leaving. Paste it on the tracking page to follow updates.'),label,statusPill(record.status),node('p',complaintPlace(record)),link);box.hidden=false;
+  box.replaceChildren(node('h3','Your demo complaint is saved.'),node('p','Save this number before leaving. Paste it on the tracking page to follow updates.'),label,statusPill(record.status),node('p',t=>complaintPlace(record,t)),link);box.hidden=false;
   event.target.reset();syncPilot();box.focus();
  }catch(error){fail(error);}finally{button.disabled=false;}
 });
@@ -137,31 +155,88 @@ function clearSelection(){
  for(const id of ['status-note','assignment-note','decision-note','decision','selected-tracking','assignment-tracking','assigned-team','new-status'])if(el(id))el(id).value='';
 }
 function queueMessage(title,description){const box=el('queue-empty');if(!box)return;box.hidden=false;box.replaceChildren(node('h3',title),node('p',description));}
+function clearAnalytics(){
+ if(!el('analytics'))return;
+ el('analytics').hidden=true;
+ for(const id of ['analytics-cards','intake-bars','team-bars'])el(id).replaceChildren();
+}
+function drawBars(id,values,daily){
+ const container=el(id);
+ const peak=Math.max(...Object.values(values));
+ if(!peak){
+  container.append(node('p',daily?'No new complaints in this period.':'No open complaints.','field-hint'));
+  return;
+ }
+ for(const [name,count] of Object.entries(values)){
+  const label=daily?(_,rtl)=>new Date(name+'T00:00:00Z').toLocaleDateString(rtl?'ur-PK':'en-GB',
+   {timeZone:'UTC',day:'numeric',month:'short'}):name;
+  const row=node('div',undefined,'analytics-bar');
+  const bar=node('progress');
+  bar.max=peak;bar.value=count;bar.setAttribute('aria-hidden','true');
+  row.append(node('span',label),bar,node('strong',String(count)));
+  container.append(row);
+ }
+}
+function renderAnalytics(data,pending){
+ if(!el('analytics')||!data)return;
+ const counts=data.status_counts;
+ const stages=t=>['Submitted','In review','In progress'].map(key=>t(key)+' '+counts[key]).join(' · ');
+ const metrics=[
+  ['Total complaints',data.total,'All categories'],
+  ['Open complaints',data.open,stages],
+  ['Resolved',counts.Resolved,'Current status'],
+  ['Awaiting staff review',pending,'Still marked resolved']
+ ];
+ for(const [label,count,hint] of metrics){
+  const card=node('div',undefined,'analytics-card');
+  card.append(node('span',label),node('strong',String(count)),node('small',hint));
+  el('analytics-cards').append(card);
+ }
+ drawBars('intake-bars',data.daily_submissions_utc,true);
+ drawBars('team-bars',data.open_by_team,false);
+ el('analytics').hidden=false;
+}
 async function loadStaff(){
+ // A fast page change can return to the same offset while the first read is in flight.
+ const request=++queueRequest;
+ clearAnalytics();
  clearSelection();const epoch=staffEpoch,page=staffOffset,unassigned=Boolean(el('unassigned-only').checked);
  const pending=Boolean(el('pending-only')?.checked);
- const result=await call(`/api/demo/staff/complaints?offset=${page}&limit=25&unassigned_only=${unassigned}&pending_only=${pending}`,null,true);
- if(epoch!==staffEpoch||page!==staffOffset||unassigned!==Boolean(el('unassigned-only').checked))return;
+ const stale=()=>request!==queueRequest||epoch!==staffEpoch||page!==staffOffset||
+  unassigned!==Boolean(el('unassigned-only').checked)||pending!==Boolean(el('pending-only')?.checked);
+ let result;
+ try{
+  result=await call(`/api/demo/staff/complaints?offset=${page}&limit=25&unassigned_only=${unassigned}&pending_only=${pending}`,null,true);
+ }catch(error){
+  if(stale())return;
+  throw error;
+ }
+ if(stale())return;
+ if(el('demo-error'))el('demo-error').textContent='';
  // If a change removed the final row on a later filtered page, return to the last valid page.
  if(page>0&&page>=result.total){staffOffset=Math.max(0,Math.floor((result.total-1)/25)*25);return loadStaff();}
+ renderAnalytics(result.analytics,result.pending_count);
  if(el('pending-count')){
   el('pending-count').hidden=false;
-  el('pending-count').textContent=`${result.pending_count} pending across all teams`;
+  UI.set(el('pending-count'),(_,rtl)=>rtl?`تمام ٹیموں کی زیرِ التوا درخواستیں: ${result.pending_count}`:`${result.pending_count} pending across all teams`);
  }
  const filter=pending?(unassigned?' · Pending review AND unassigned':' · Pending review'):(unassigned?' · Unassigned':'');
- el('staff-count').textContent=`${result.total} local demo complaints${filter}`;el('staff-records').replaceChildren();
+ const urFilter=pending?(unassigned?' · نظرثانی باقی ہے اور ٹیم مقرر نہیں':' · نظرثانی باقی ہے'):(unassigned?' · ٹیم مقرر نہیں':'');
+ UI.set(el('staff-count'),(_,rtl)=>rtl?`ڈیمو شکایات: ${result.total}${urFilter}`:`${result.total} local demo complaints${filter}`);el('staff-records').replaceChildren();
  result.records.forEach(record=>{
-  const row=node('tr'),code=node('td',record.tracking_number),detail=node('td');detail.append(node('strong',record.title),node('p',record.description));
-  const place=node('td',`${record.category} · ${complaintPlace(record)}`),status=node('td');status.append(statusPill(record.status));
+  const row=node('tr'),code=node('td',record.tracking_number),detail=node('td');detail.append(original('strong',record.title),original('p',record.description));
+  const place=node('td',t=>`${t(record.category)} · ${complaintPlace(record,t)}`),status=node('td');status.append(statusPill(record.status));
   if(record.pending_review)status.append(node('span','Pending review','review-badge'));
   const team=node('td',record.assigned_team||'Unassigned'),action=node('td'),button=node('button','Select');button.type='button';button.addEventListener('click',()=>selectComplaint(record).catch(fail));action.append(button);
-  [code,detail,place,status,team,action].forEach((cell,index)=>{cell.setAttribute('data-label',['Tracking number','Details','Category / location','Status','Team','Action'][index]);row.append(cell);});el('staff-records').append(row);
+  [code,detail,place,status,team,action].forEach((cell,index)=>{UI.attribute(cell,'data-label',['Tracking number','Details','Category / location','Status','Team','Action'][index]);row.append(cell);});el('staff-records').append(row);
  });
  if(el('queue-empty'))el('queue-empty').hidden=result.records.length>0;
  if(!result.records.length&&pending)queueMessage('No matching review requests.',unassigned?'Clear Unassigned only to include reports with a team.':'There are no pending requests.');
  else if(!result.records.length)queueMessage(unassigned?'No unassigned complaints.':'Your queue is clear.',unassigned?'All matching reports have a team, or no reports have been submitted.':'New local demo reports will appear here.');
  el('staff-prev').disabled=staffOffset===0;el('staff-next').disabled=staffOffset+25>=result.total;
- if(el('staff-page-info'))el('staff-page-info').textContent=result.total?`${page+1}–${Math.min(page+25,result.total)} of ${result.total}`:'0 records';
+ if(el('staff-page-info'))UI.set(el('staff-page-info'),result.total?(_,rtl)=>rtl?
+  `${result.total} میں سے ${page+1} تا ${Math.min(page+25,result.total)}`:
+  `${page+1}–${Math.min(page+25,result.total)} of ${result.total}`:'0 records');
 }
 async function selectComplaint(record){
  clearSelection();const epoch=staffEpoch,choice=selectionEpoch;
@@ -169,7 +244,7 @@ async function selectComplaint(record){
  if(epoch!==staffEpoch||choice!==selectionEpoch||!staffKey)return;
  selected=detail;el('status-form').hidden=false;el('assignment-form').hidden=false;
  if(el('selection-empty'))el('selection-empty').hidden=true;
- if(el('selected-detail')){el('selected-detail').hidden=false;el('selected-detail').replaceChildren(recordHeader(detail),node('p',detail.description,'record-description'),node('p',complaintPlace(detail),'place-line'));
+ if(el('selected-detail')){el('selected-detail').hidden=false;el('selected-detail').replaceChildren(recordHeader(detail),original('p',detail.description,'record-description'),node('p',t=>complaintPlace(detail,t),'place-line'));
   reviewHistory(el('selected-detail'),detail);
   el('selected-detail').append(node('h3','Progress history','timeline-heading'),timeline(detail.history));
  }
@@ -181,10 +256,11 @@ async function selectComplaint(record){
  if(el('selected-detail'))el('selected-detail').focus();
 }
 function lockStaff(){
+ clearAnalytics();
  staffEpoch++;staffKey='';clearSelection();if(!el('staff-login'))return;
  if(el('pending-count')){el('pending-count').hidden=true;el('pending-count').textContent='';}
- el('staff-key').value='';el('staff-records').replaceChildren();el('staff-count').textContent='Staff workspace locked.';el('staff-saved').textContent='';el('staff-prev').disabled=true;el('staff-next').disabled=true;
- if(el('staff-page-info'))el('staff-page-info').textContent='No page loaded';queueMessage('Your queue is private.','Unlock the workspace to review local demo complaints.');
+ el('staff-key').value='';el('staff-records').replaceChildren();UI.set(el('staff-count'),'Staff workspace locked.');el('staff-saved').textContent='';el('staff-prev').disabled=true;el('staff-next').disabled=true;
+ if(el('staff-page-info'))UI.set(el('staff-page-info'),'No page loaded');queueMessage('Your queue is private.','Unlock the workspace to review local demo complaints.');
 }
 on('staff-lock','click',lockStaff);
 on('staff-login','submit',async event=>{event.preventDefault();const key=el('staff-key').value;lockStaff();staffKey=key;staffOffset=0;try{await loadStaff();}catch(error){lockStaff();fail(error);}});
@@ -231,7 +307,11 @@ async function saveStaff(event,action){
    assignment:`Saved demo assignment: ${updated.assigned_team||'Unassigned'}. Reselect the complaint for another update.`,
    status:`Saved local demo status: ${updated.status}. Reselect the complaint for another update.`
   };
-  el('staff-saved').textContent=messages[action];
+  UI.set(el('staff-saved'),(t,rtl)=>rtl?{
+   'review-decision':`فیصلہ محفوظ ہوگیا · ${t(body.outcome)}۔ شکایت کی حالت · ${t(updated.status)}۔`,
+   assignment:`ٹیم محفوظ ہوگئی · ${t(updated.assigned_team||'Unassigned')}۔ مزید تبدیلی کے لیے شکایت دوبارہ منتخب کریں۔`,
+   status:`حالت محفوظ ہوگئی · ${t(updated.status)}۔ مزید تبدیلی کے لیے شکایت دوبارہ منتخب کریں۔`
+  }[action]:messages[action]);
   updateTracked(updated);
   // The write succeeded. A failed follow-up read must not suggest resubmission.
   try{await loadStaff();}

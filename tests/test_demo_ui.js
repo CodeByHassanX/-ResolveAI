@@ -9,6 +9,7 @@ function harness(fetchResult,allowedIds=null){
  const make=()=>({value:'',textContent:'',children:[],addEventListener(name,handler){(this.listeners??={})[name]=handler;},replaceChildren(...nodes){this.children=nodes;},append(...nodes){this.children.push(...nodes);},setAttribute(name,value){this[name]=value;},focus(){},querySelector(){return make();}});
  const get=id=>{if(allowedIds&&!allowedIds.has(id))return null;if(!elements.has(id))elements.set(id,make());return elements.get(id);};
  const context=vm.createContext({crypto:require('node:crypto').webcrypto,document:{getElementById:get,createElement:make},fetch:async (url,options)=>url==='/api/session'?{ok:true,json:async()=>({review_token:'synthetic-session'})}:fetchResult(url,options)});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/i18n.js'),'utf8'),context);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/demo.js'),'utf8'),context);
  return {context,get};
 }
@@ -285,4 +286,141 @@ test('a definite review conflict does not suggest retrying the same submission',
  form.children[0].children[0].value='Fictional bags remain at the park.';
  await form.listeners.submit({preventDefault(){}});
  assert.equal(form.children[1].textContent,'A request already exists for this resolution.');
+});
+
+// Supply just the DOM surface used by the language switcher. Dynamic labels
+// and authored text use different bindings. User input must survive both.
+function languagePage(saved,blocked=false){
+ const title={nodeValue:' Submit a complaint '};
+ const summary={firstChild:{}};
+ const original={nodeValue:'Resolved'};
+ const input={value:'فرضی گلی'};
+ const option={textContent:'Pothole'};
+ const buttons=['en','ur'].map(language=>({
+  dataset:{language},addEventListener(event,callback){this.click=callback;},
+  setAttribute(name,value){this[name]=value;}
+ }));
+ const root={querySelectorAll(selector){
+  if(selector==='[data-language]')return buttons;
+  if(selector==='option:not([value])')return [option];
+  return [];
+ }};
+ const document={documentElement:root,querySelectorAll:root.querySelectorAll,createTreeWalker(_,filter){
+  const nodes=filter?[title]:[title,summary.firstChild,original,input];
+  return {nextNode(){return this.currentNode=nodes.shift();}};
+ }};
+ const writes=[];
+ const localStorage={getItem(){if(blocked)throw Error();return saved;},
+  setItem(key,value){if(blocked)throw Error();writes.push([key,value]);}};
+ const context=vm.createContext({document,localStorage,NodeFilter:{SHOW_TEXT:4},summary});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/i18n.js'),'utf8'),context);
+ vm.runInContext("UI.set(summary,'Problem still exists')",context);
+ return {title,root,buttons,summary,original,input,option,writes,context};
+}
+
+test('switching direction preserves drafts, original notes and stable option values',()=>{
+ const {title,root,buttons,summary,original,input,option,writes}=languagePage('en');
+ buttons[1].click();
+ assert.deepEqual([root.lang,root.dir],['ur','rtl']);
+ assert.equal(buttons[1]['aria-pressed'],'true');
+ assert.equal(title.nodeValue,' شکایت درج کریں ');
+ assert.equal(summary.firstChild.nodeValue,'مسئلہ ابھی تک موجود ہے');
+ assert.equal(original.nodeValue,'Resolved');
+ assert.equal(input.value,'فرضی گلی');
+ assert.equal(option.value,'Pothole');
+ buttons[0].click();
+ assert.equal(title.nodeValue,' Submit a complaint ');
+ assert.equal(summary.firstChild.nodeValue,'Problem still exists');
+ assert.deepEqual([root.lang,root.dir],['en','ltr']);
+ assert.deepEqual(writes,[['resolveai.language','ur'],['resolveai.language','en']]);
+});
+
+test('Urdu persists when available and switching still works with browser storage blocked',()=>{
+ const page=languagePage('ur');
+ assert.equal(page.root.dir,'rtl');
+ assert.equal(page.title.nodeValue,' شکایت درج کریں ');
+ const blocked=languagePage(null,true);
+ assert.equal(blocked.root.dir,'ltr');
+ blocked.buttons[1].click();
+ assert.equal(blocked.root.dir,'rtl');
+ assert.equal(blocked.writes.length,0);
+});
+
+const dashboardFixture={total:3,open:2,status_counts:{Submitted:1,'In progress':1,'In review':0,Resolved:1},
+ open_by_team:{Unassigned:1,'Road Maintenance':1},daily_submissions_utc:{'2025-01-01':0,'2025-01-02':3}};
+test('staff analytics use all reports and are cleared when locked',async()=>{
+ const {context,get}=harness(async()=>({ok:true,json:async()=>({
+  total:0,records:[],pending_count:1,analytics:dashboardFixture
+ })}));
+ await vm.runInContext("staffKey='synthetic';loadStaff()",context);
+ assert.equal(get('analytics').hidden,false);
+ assert.deepEqual(get('analytics-cards').children.map(c=>c.children[1].textContent),['3','2','1','1']);
+ assert.equal(get('team-bars').children.length,2);
+ assert.equal(get('intake-bars').children[0].children[1].value,0);
+ assert.equal(get('intake-bars').children[1].children[1].max,3);
+ vm.runInContext('lockStaff()',context);
+ assert.equal(get('analytics').hidden,true);
+ for(const id of ['team-bars','intake-bars','analytics-cards'])assert.equal(get(id).children.length,0);
+});
+
+test('a late queue response cannot restore staff analytics',async()=>{
+ let finish;
+ const response=new Promise(resolve=>{finish=resolve;});
+ const {context,get}=harness(()=>response);
+ const request=vm.runInContext("staffKey='synthetic';loadStaff()",context);
+ vm.runInContext('lockStaff()',context);
+ finish({ok:true,json:async()=>({total:0,records:[],pending_count:1,analytics:dashboardFixture})});
+ await request;
+ assert.equal(get('analytics').hidden,true);
+ assert.equal(get('analytics-cards').children.length,0);
+});
+
+test('overlapping queue refreshes keep only the latest dashboard and count',async()=>{
+ let release;
+ const older=new Promise(resolve=>{release=resolve;});
+ let calls=0;
+ const response=total=>({ok:true,json:async()=>({
+  total,records:[],pending_count:0,analytics:{...dashboardFixture,total}
+ })});
+ const {context,get}=harness(()=>++calls===1?older:response(3));
+ const slow=vm.runInContext("staffKey='synthetic';loadStaff()",context);
+ await vm.runInContext('loadStaff()',context);
+ release(response(2));
+ await slow;
+ assert.equal(get('analytics-cards').children.length,4);
+ assert.equal(get('analytics-cards').children[0].children[1].textContent,'3');
+ assert.equal(get('staff-count').textContent,'3 local demo complaints');
+ assert.equal(get('intake-bars').children.length,2);
+});
+
+test('Urdu distinguishes the closure timestamp from status and labels staff analytics',()=>{
+ const {context}=languagePage('ur');
+ const translate=label=>vm.runInContext("UI.set(summary,"+JSON.stringify(label)+");summary.textContent",context);
+ assert.equal(translate('Closed at'),'بند ہونے کا وقت');
+ assert.notEqual(translate('Closed'),translate('Closed at'));
+ for(const key of ['Total complaints','Open complaints','Resolved','Awaiting staff review',
+                   'New complaints · 7 days (UTC)','Open complaints by team']){
+  assert.match(translate(key),/[؀-ۿ]/);
+ }
+});
+
+test('research filters retain the newer result when a previous response arrives late',async()=>{
+ const {context,get}=harness(()=>{},new Set(['filters','previous','next','review','status','query','flagged','records','count','page']));
+ context.URLSearchParams=URLSearchParams;
+ let complete;
+ const older=new Promise(resolve=>{complete=resolve;});
+ const response=total=>({ok:true,json:async()=>({total,offset:0,records:[]})});
+ context.fetch=url=>{
+  if(url==='/api/summary')return new Promise(()=>{});
+  return url.includes('flagged=true')?response(1):older;
+ };
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/app.js'),'utf8'),context);
+ const slow=vm.runInContext('records()',context);
+ get('flagged').checked=true;
+ await vm.runInContext('records()',context);
+ complete(response(75));
+ await slow;
+ assert.equal(get('count').textContent,'1 matching record');
+ assert.equal(get('page').textContent,'1–1 of 1');
+ assert.equal(get('next').disabled,true);
 });

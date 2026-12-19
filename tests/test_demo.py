@@ -25,6 +25,84 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         return response.json()
 
+    def test_bilingual_assets_and_urdu_report_persistence(self):
+        for url in ('/', '/demo', '/demo/submit', '/demo/staff', '/demo/track', '/research'):
+            html = self.client.get(url).text
+            self.assertIn('data-language="ur"', html)
+            self.assertIn('data-language="en"', html)
+            self.assertIn('/languages.css', html)
+            self.assertLess(html.index('/i18n.js'), html.rindex('.js" defer'))
+        self.assertIn('مسئلہ ابھی تک موجود ہے', self.client.get('/i18n.js').text)
+        self.assertIn('[dir=rtl]', self.client.get('/languages.css').text)
+        self.body.update(title='فرضی مقام پر کچرا', description='فرضی گلی میں کچرا اب تک موجود ہے۔',
+                         category='Non Collection of Waste', location='فرضی پارک')
+        row = self.submit()
+        for key in self.body:
+            self.assertEqual(row[key], self.body[key])
+        for status in ('In review', 'Resolved'):
+            row = self.staff_change(row, 'status', status=status)
+        note = 'فرضی پارک کے پاس کچرا اب بھی موجود ہے۔'
+        row = self.review(dict(self.review_payload(row), note=note))
+        self.assertEqual(self.tracked(row)['review_history'][0]['note'], note)
+        self.assertEqual(row['status'], 'Resolved')
+        self.assertEqual(row['city'], 'Lahore')
+
+    def test_staff_analytics_across_filters_assignments_and_reopening(self):
+        def queue(**params):
+            return self.client.get('/api/demo/staff/complaints', headers=self.staff, params=params).json()
+
+        empty = queue()['analytics']
+        self.assertEqual(empty['total'], 0)
+        self.assertEqual(list(empty['daily_submissions_utc'].values()), [0]*7)
+        first = self.submit()
+        second = self.staff_change(self.submit(), 'assignment', assigned_team='Road Maintenance')
+        second = self.staff_change(second, 'status', status='In review')
+        second = self.staff_change(second, 'status', status='In progress')
+        pending = self.review(self.review_payload(self.resolved()))
+        overview = queue(limit=1)['analytics']
+        filtered = queue(pending_only=True, unassigned_only=True)
+        self.assertEqual(filtered['total'], 0)
+        self.assertEqual(filtered['pending_count'], 1)
+        self.assertEqual(filtered['analytics'], overview)
+        self.assertEqual(queue(offset=1, limit=1)['analytics'], overview)
+        self.assertEqual(overview['total'], 3)
+        self.assertEqual(overview['open'], 2)
+        self.assertEqual(overview['status_counts'], {'Submitted': 1, 'In review': 0,
+                                                     'In progress': 1, 'Resolved': 1})
+        self.assertEqual(overview['open_by_team']['Road Maintenance'], 1)
+        self.assertEqual(overview['open_by_team']['Unassigned'], 1)
+        self.assertEqual(overview['open_by_team']['Waste Collection Demo Team'], 0)
+        self.assertNotIn(first['tracking_number'], str(overview))
+        self.assertNotIn(first['description'], str(overview))
+        self.staff_change(pending, 'review-decision', resolution_id=pending['resolution_id'],
+                          outcome='Reopened')
+        self.staff_change(second, 'assignment', assigned_team='General Services')
+        result = queue()
+        after = result['analytics']
+        self.assertEqual(result['pending_count'], 0)
+        self.assertEqual(after['open'], 3)
+        self.assertEqual(after['status_counts']['Resolved'], 0)
+        self.assertEqual(after['open_by_team']['Road Maintenance'], 0)
+        self.assertEqual(after['open_by_team']['General Services'], 1)
+        self.assertEqual(after['open_by_team']['Waste Collection Demo Team'], 1)
+        self.assertEqual(sum(after['open_by_team'].values()), after['open'])
+        self.assertEqual(after['daily_submissions_utc'], overview['daily_submissions_utc'])
+
+    def test_analytics_seven_day_window_includes_today_and_zero_days(self):
+        import sqlite3
+        from datetime import date
+        from resolveai.demo import complaint_analytics
+        rows = [self.submit() for _ in range(4)]
+        with sqlite3.connect(self.root/'demo-complaints.sqlite3') as db:
+            for row, stamp in zip(rows, ['2025-12-25T23:59:59Z', '2025-12-26T00:00:00Z',
+                                         '2026-01-01T00:00:00Z', '2026-01-01T23:59:59Z']):
+                db.execute('UPDATE complaints SET created_utc=? WHERE tracking_number=?',
+                           (stamp, row['tracking_number']))
+            data = complaint_analytics(db, date(2026, 1, 1))
+        db.close()
+        self.assertEqual(data['total'], 4)
+        self.assertEqual(list(data['daily_submissions_utc'].values()), [1, 0, 0, 0, 0, 0, 2])
+
     def test_complete_workflow_and_restart_persistence(self):
         record = self.submit()
         number = record['tracking_number']

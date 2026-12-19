@@ -4,6 +4,32 @@
 
 Separate pages keep the resident tasks short and give staff room to review the queue and complaint history. The application runs locally.
 
+## English and Urdu
+
+Choose **English** or **اردو** above the page content. Use the same buttons to switch back while filling out a form. The choice applies immediately, without submitting anything. New page loads use the last choice in this browser for the same site. When browser storage is blocked, the buttons still work on the current page. English is the default.
+
+| English | اردو |
+| --- | --- |
+| Submit a complaint | شکایت درج کریں |
+| Track a complaint | شکایت کا حال دیکھیں |
+| Staff workspace | عملے کا صفحہ |
+| Problem still exists | مسئلہ ابھی تک موجود ہے |
+| Reopen for review | جائزے کے لیے دوبارہ کھولیں |
+| Keep resolved | حل شدہ رہنے دیں |
+
+The [language script](../web/i18n.js) updates interface text, placeholders, accessible labels and document direction. [Shared styles](../web/languages.css) mirror the layout and keep private codes readable left to right. Only the language code is persisted by the switcher. The original complaint, landmark, explanations, staff notes, agency descriptions and stored API values remain unchanged. Browser-provided validation prompts may follow the browser language.
+
+### Verification
+
+| Environment | Observed result |
+| --- | --- |
+| Desktop browser | Submitted a fictional Lahore complaint in Urdu, assigned the waste team, advanced through review and progress to resolution, requested review and reopened it. Both languages showed the outcome and original notes. |
+| 320 × 740 browser viewport | Repeated the workflow with a second complaint, filtered unassigned reports and kept the complaint resolved with an explanation. The decision and language survived reload. No page-wide horizontal overflow was observed. |
+| Switching during entry | Complaint text, team choice, assignment note and resident explanation survived switching to English and back to Urdu. Locking cleared staff access. |
+| NYC research | Filtered the loaded snapshot to the single flagged record, switched language and saved a temporary annotation in isolated test storage. Source descriptions stayed in English. |
+
+These walkthroughs used isolated local storage and a synthetic key. The phone check used a resized browser. Physical-device testing and review by Urdu-speaking residents and staff remain open.
+
 ## Where to go
 
 | Screen | Address | Purpose |

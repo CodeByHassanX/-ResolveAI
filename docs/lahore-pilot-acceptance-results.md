@@ -14,7 +14,7 @@ Test totals below describe each milestone as the suite grew. The final run recor
 | Wrong service type | Passed on 2026-12-17 | Isolated browser walkthrough and wrong-service regression below |
 | Disputed resolution | Passed on 2026-12-17 | Isolated browser walkthrough and reopening regression below |
 
-All five listed fictional workflow scenarios have now been exercised technically. This does not complete the broader requirements: Urdu support, local-reader review and stakeholder validation are still pending.
+All five listed fictional workflow scenarios have now been exercised technically. The later [bilingual walkthrough](interface-redesign.md#english-and-urdu) covered submission through resolution and both review decisions. Local-reader review and stakeholder validation remain open.
 
 ## Unclear-location test
 

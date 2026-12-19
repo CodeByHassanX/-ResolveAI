@@ -2,7 +2,7 @@
 
 **Pilot scope · 2026-12-17**
 
-The [technical results](lahore-pilot-acceptance-results.md) cover all five fictional scenarios. The language selector and Urdu layout remain proposed. Local residents and staff have yet to validate these requirements.
+The [technical results](lahore-pilot-acceptance-results.md) cover all five fictional scenarios. The [bilingual interface](interface-redesign.md#english-and-urdu) is implemented locally. Local residents and staff have yet to validate these requirements.
 
 ## 1. Goal — what we want to demonstrate
 
@@ -52,9 +52,9 @@ No new resident reply, feedback or photo endpoint is proposed for this first cha
 
 ## 6. Language and acceptance — what counts as success
 
-Propose Urdu/English labels and an appropriate right-to-left layout when Urdu is selected. Draft examples for local-reader review: **Submit complaint / شکایت درج کریں**, **Track complaint / شکایت کی صورتحال دیکھیں**, **Waste not collected / کچرا جمع نہیں کیا گیا**. These translations have not been user-tested. Do not automatically translate or rewrite saved complaint text. Preserve existing category, team and status API values. Translate display labels rather than stored/API identifiers. The language selector must update labels and direction without submitting a complaint, clearing entered text or rewriting history.
+English uses a left-to-right layout and Urdu uses a right-to-left layout. The language selector must update the interface without submitting forms, clearing entered text or rewriting history. Keep category, team and status values stable. Preserve original resident and staff text. See the [interface guide](interface-redesign.md#english-and-urdu) for current wording and test results.
 
-When language support is available, a tester should complete all five scenarios and record pass/fail, confusing wording and any help needed. Technical acceptance requires all five expected outcomes, successful lowercase/copied-space tracking, preserved history after page reload and a staff lock that clears the queue and editors. Record both successful steps and failures; unresolved failures keep technical acceptance open. Also verify that old demo records still open, unsupported staff updates are rejected, and NYC counts/source files are unaffected. Run the existing tests plus checks for the changed pilot fields, category/team compatibility and language controls. Record results honestly; technical checks are not stakeholder acceptance.
+For local usability review, a tester should complete all five scenarios and record pass/fail, confusing wording and any help needed. Technical acceptance requires all five expected outcomes, successful lowercase/copied-space tracking, preserved history after page reload and a staff lock that clears the queue and editors. Record both successful steps and failures; unresolved failures keep technical acceptance open. Also verify that old demo records still open, unsupported staff updates are rejected, and NYC counts/source files are unaffected. Run the existing tests plus checks for the changed pilot fields, category/team compatibility and language controls. Record results honestly; technical checks are not stakeholder acceptance.
 
 ## 7. Boundaries and next learning task
 
