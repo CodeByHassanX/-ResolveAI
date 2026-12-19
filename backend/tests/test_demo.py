@@ -25,15 +25,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         return response.json()
 
-    def test_bilingual_assets_and_urdu_report_persistence(self):
-        for url in ('/', '/demo', '/demo/submit', '/demo/staff', '/demo/track', '/research'):
-            html = self.client.get(url).text
-            self.assertIn('data-language="ur"', html)
-            self.assertIn('data-language="en"', html)
-            self.assertIn('/languages.css', html)
-            self.assertLess(html.index('/i18n.js'), html.rindex('.js" defer'))
-        self.assertIn('مسئلہ ابھی تک موجود ہے', self.client.get('/i18n.js').text)
-        self.assertIn('[dir=rtl]', self.client.get('/languages.css').text)
+    def test_urdu_report_persistence(self):
         self.body.update(title='فرضی مقام پر کچرا', description='فرضی گلی میں کچرا اب تک موجود ہے۔',
                          category='Non Collection of Waste', location='فرضی پارک')
         row = self.submit()
@@ -167,24 +159,15 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(first.staff_key, second.staff_key)
         self.assertGreaterEqual(len(first.staff_key), 32)
 
-    def test_separate_interface_routes_and_private_assets(self):
-        for route, own, absent in (
-            ('/', 'A clearer path', 'id="staff-login"'),
-            ('/demo', 'A clearer path', 'id="complaint-form"'),
-            ('/demo/submit', 'id="complaint-form"', 'id="staff-login"'),
-            ('/demo/track', 'id="track-form"', 'id="complaint-form"'),
-            ('/demo/staff', 'id="staff-login"', 'id="track-form"'),
-            ('/research', 'NYC311 research', 'id="staff-login"'),
-        ):
-            response = self.client.get(route)
-            self.assertEqual(response.status_code, 200)
-            self.assertIn(own, response.text)
-            self.assertNotIn(absent, response.text)
-            self.assertIn("frame-ancestors 'none'", response.headers['content-security-policy'])
-            self.assertNotIn(self.key, response.text)
-        self.assertEqual(self.client.get('/demo.css').status_code, 200)
-        self.assertEqual(self.client.get('/demo.js').status_code, 200)
-        self.assertEqual(self.client.get('/data/state/demo-staff-key.txt').status_code, 404)
+    def test_api_only_and_frontend_origins(self):
+        for route in ('/', '/demo', '/demo/staff', '/research', '/demo.js',
+                      '/data/state/demo-staff-key.txt'):
+            self.assertEqual(self.client.get(route).status_code, 404)
+        for origin, expected in [('http://127.0.0.1:8000', 201), ('http://localhost:8000', 201),
+                                 ('http://localhost:9999', 403), ('https://outside.invalid', 403)]:
+            response = self.client.post('/api/demo/complaints', json=self.body,
+                                        headers=dict(self.headers, Origin=origin))
+            self.assertEqual(response.status_code, expected)
 
     def test_assignment_lifecycle_filter_history_and_restart(self):
         record = self.submit()

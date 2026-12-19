@@ -17,7 +17,7 @@ Choose **English** or **اردو** above the page content. Use the same buttons 
 | Reopen for review | جائزے کے لیے دوبارہ کھولیں |
 | Keep resolved | حل شدہ رہنے دیں |
 
-The [language script](../web/i18n.js) updates interface text, placeholders, accessible labels and document direction. [Shared styles](../web/languages.css) mirror the layout and keep private codes readable left to right. Only the language code is persisted by the switcher. The original complaint, landmark, explanations, staff notes, agency descriptions and stored API values remain unchanged. Browser-provided validation prompts may follow the browser language.
+The [language script](../frontend/lib/i18n.js) updates interface text, placeholders, accessible labels and document direction. [Shared styles](../frontend/public/languages.css) mirror the layout and keep private codes readable left to right. Only the language code is persisted by the switcher. The original complaint, landmark, explanations, staff notes, agency descriptions and stored API values remain unchanged. Browser-provided validation prompts may follow the browser language.
 
 ### Verification
 

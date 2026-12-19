@@ -20,20 +20,32 @@ Choose **English** or **اردو** at the top of any page. Urdu uses a right-to-
 
 ## Quick start
 
+With Docker Desktop running, use `docker compose up -d --build frontend` from the project root. Open [ResolveAI](http://127.0.0.1:8000/). The [runbook](docs/runbook.md) covers Docker storage and the optional NYC extract.
+
+### Run from source
+
 The complaint demo runs without a dataset or an external AI service. From the repository root, use Python 3.11 and PowerShell on Windows.
 
 ```powershell
 python -m venv .venv
-./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
-./.venv/Scripts/python.exe -m uvicorn resolveai.app:app --host 127.0.0.1 --port 8000
+./.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt
+./.venv/Scripts/python.exe -m uvicorn resolveai.app:create_app --factory --app-dir backend --host 127.0.0.1 --port 8010
+```
+
+Leave the API running. Open a second PowerShell window at the repository root with Node.js 22 installed.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
 ```
 
 1. Open [Submit a complaint](http://127.0.0.1:8000/demo/submit). Select **Waste not collected (Lahore demo)** and use fictional details.
 2. Save the tracking number privately. Anyone with it can read the complaint.
-3. Open the [staff workspace](http://127.0.0.1:8000/demo/staff) in a second tab. For this Python setup, read the local key from `data/state/demo-staff-key.txt` in private. Load the queue, select your report and assign **Waste Collection Demo Team** with a reason. Reselect the report and change its status to **In review** with a public note.
+3. Open the [staff workspace](http://127.0.0.1:8000/demo/staff) in a second tab. When running from source, read the local key from `data/state/demo-staff-key.txt` in private. Load the queue, select your report and assign **Waste Collection Demo Team** with a reason. Reselect the report and change its status to **In review** with a public note.
 4. Return to [Track a complaint](http://127.0.0.1:8000/demo/track) and check both histories. Return to the staff tab and lock the workspace when finished.
 
-Stop the server with Ctrl+C. For Docker, troubleshooting or the optional research dataset, see the [runbook](docs/runbook.md). Docker uses its own state and staff key.
+Stop both processes with Ctrl+C in their respective terminals. For Docker, troubleshooting or the optional research dataset, see the [runbook](docs/runbook.md). Docker uses its own state and staff key.
 
 ## What the data shows
 
@@ -43,7 +55,7 @@ The median recorded creation-to-closure interval was **22.85 hours**. Closure al
 
 ## Engineering decisions
 
-- **Separate storage.** Python and FastAPI serve the browser interface. Two SQLite databases keep fictional complaints and research notes apart from the read-only NYC snapshot.
+- **Separate storage.** Next.js renders the interface on port 8000. FastAPI handles requests on port 8010. Two SQLite databases keep fictional complaints and research notes apart from the read-only NYC snapshot.
 - **Safe staff updates.** Assignment and status changes share a version number. If two staff views disagree, the older update fails before it can overwrite newer work.
 - **Human review.** Staff choose the team and status. A rule highlights the NYC date discrepancy. An optional n8n workflow reads the research queue without taking external action.
 
@@ -52,20 +64,34 @@ The median recorded creation-to-closure interval was **22.85 hours**. Closure al
 With the virtual environment above and Node.js 22, run the same test suites as [CI](.github/workflows/checks.yml).
 
 ```powershell
-./.venv/Scripts/python.exe -m unittest discover -s tests -v
-node --test tests/test_demo_ui.js
+Push-Location backend
+../.venv/Scripts/python.exe -m unittest discover -s tests -v
+Pop-Location
+Push-Location frontend
+npm test
+npm run build
+Pop-Location
 ```
 
-The tests use synthetic fixtures. The [Lahore scenario results](docs/lahore-pilot-acceptance-results.md) also cover five browser journeys, including identical submissions and disputed resolutions. Stakeholder interviews and production acceptance remain open.
+The tests use synthetic fixtures. For an optional end-to-end check, activate the Python environment and run the following from the project root with Microsoft Edge installed.
+
+```powershell
+./.venv/Scripts/Activate.ps1
+Set-Location frontend
+$env:BROWSER_CHANNEL = "msedge"
+npm run test:browser
+```
+
+Playwright starts its own services on ports 8190 and 8191 with temporary SQLite files and a generated test key. It submits a fictional complaint, tracks it in Urdu at mobile width and checks staff analytics, automatic locking on page exit and manual locking. The [Lahore scenario results](docs/lahore-pilot-acceptance-results.md) also cover five browser journeys, including identical submissions and disputed resolutions. Stakeholder interviews and production acceptance remain open.
 
 ## Project map
 
 | Location | Contents |
 | --- | --- |
-| [resolveai/](resolveai/) | API, complaint rules, analysis and reporting |
-| [web/](web/) | Responsive HTML, CSS and JavaScript screens |
+| [backend/](backend/) | API, complaint rules, analysis and reporting |
+| [frontend/](frontend/) | Next.js pages, React components, browser logic and styles |
 | [scripts/](scripts/) | Bounded public-data queries and validation |
-| [tests/](tests/) | Python API and persistence tests, JavaScript interface checks |
+| [Backend tests](backend/tests/) and [frontend tests](frontend/tests/) | Python API and persistence tests, JavaScript interface checks |
 | [workflows/](workflows/) | Optional n8n workflow, inactive by default |
 | [docs/](docs/README.md) | Guides, research, decisions, requirements and test evidence |
 

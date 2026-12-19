@@ -1,5 +1,7 @@
 # Prototype workflow test results
 
+These historical checks used the previous directory layout. See [current verification commands](../README.md#verification) for the split application.
+
 Date: 2026-12-17. Scope: technical testing by the development assistant, not stakeholder validation or owner acceptance.
 
 ## Test environment

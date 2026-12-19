@@ -1,4 +1,5 @@
 'use strict';
+const UI=require('./i18n');
 let offset = 0, recordsRequest = 0, reviewToken = '';
 const $ = id => document.getElementById(id);
 const flagLabels = {invalid_creation:'Creation date needs interpretation',invalid_closure:'Closure date needs interpretation',closed_without_valid_date:'Closed status without a valid closure date',nonclosed_with_closure_date:'Closure date present while status is not Closed',closure_before_creation:'Closure date precedes creation',missing_status:'Status not recorded'};

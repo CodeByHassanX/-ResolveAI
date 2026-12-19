@@ -1,5 +1,6 @@
 /* Shared resident/staff behavior; each screen initializes only its own controls. */
 'use strict';
+const UI=require('./i18n');
 const el=id=>document.getElementById(id);
 const on=(id,event,handler)=>{const target=el(id);if(target)target.addEventListener(event,handler);};
 let sessionToken='',staffKey='',selected=null,staffOffset=0,staffEpoch=0,queueRequest=0,selectionEpoch=0,trackingEpoch=0;
@@ -325,4 +326,8 @@ async function saveStaff(event,action){
 on('decision-form','submit',event=>saveStaff(event,'review-decision'));
 on('assignment-form','submit',event=>saveStaff(event,'assignment'));
 on('status-form','submit',event=>saveStaff(event,'status'));
-if(el('staff-login'))lockStaff();
+if(el('staff-login')){
+ lockStaff();
+ // Clear sensitive state before the browser can cache a page for Back/Forward.
+ if(typeof window!=='undefined')window.addEventListener('pagehide',lockStaff);
+}

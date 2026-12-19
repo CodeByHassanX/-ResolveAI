@@ -2,6 +2,8 @@
 import hashlib
 import json
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from fastapi.testclient import TestClient
@@ -34,6 +36,16 @@ class PrototypeTests(unittest.TestCase):
 
     def tearDown(self):
         self.client.close(); self.temp.cleanup()
+
+    def test_import_does_not_initialize_local_storage(self):
+        # A fresh interpreter avoids the already cached test module.
+        subprocess.run([sys.executable, "-c", """
+from unittest.mock import patch
+with patch("resolveai.demo.DemoStore") as store, patch("resolveai.core.Snapshot") as snapshot:
+    import resolveai.app
+    store.assert_not_called()
+    snapshot.assert_not_called()
+"""], cwd=Path(__file__).resolve().parents[1], check=True)
 
     def test_pending_date_excluded_and_missing_not_zero(self):
         self.assertIn('nonclosed_with_closure_date',flags(self.rows[2]))
@@ -89,10 +101,10 @@ class PrototypeTests(unittest.TestCase):
 
     def test_host_headers_and_static_files(self):
         self.assertEqual(self.client.get('/health',headers={'host':'outside.invalid'}).status_code,400)
-        response=self.client.get('/')
+        response=self.client.get('/health')
         self.assertIn('frame-ancestors',response.headers['content-security-policy'])
-        self.assertEqual(self.client.get('/app.js').status_code,200)
-        self.assertEqual(self.client.get('/style.css').status_code,200)
+        self.assertEqual(self.client.get('/app.js').status_code,404)
+        self.assertEqual(self.client.get('/style.css').status_code,404)
 
 
 if __name__=='__main__': unittest.main()

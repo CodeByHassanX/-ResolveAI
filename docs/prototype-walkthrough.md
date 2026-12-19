@@ -7,7 +7,7 @@ Allow ten minutes to try both roles. This exercise uses a fictional pothole. For
 Open [the complaint prototype](http://127.0.0.1:8000/demo). For a first-time setup, see the [runbook](runbook.md). If you plan to use NYC research, extract the snapshot before starting Docker. To launch the demo with Docker Desktop running, use the project folder.
 
 ```powershell
-docker compose up -d --build resolveai
+docker compose up -d --build frontend
 ```
 
 The separate [research dashboard](http://127.0.0.1:8000/research) displays genuine NYC data once the [optional extract](runbook.md) is installed. Use the complaint prototype for the exercise below; fictional complaints never enter that dataset.

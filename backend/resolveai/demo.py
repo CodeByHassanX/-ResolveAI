@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal, get_args
 from fastapi import HTTPException, Request
+from resolveai.origin import check_origin
 from pydantic import BaseModel, Field, field_validator
 
 Status = Literal['Submitted', 'In review', 'In progress', 'Resolved']
@@ -198,9 +199,7 @@ def install_demo(app, path, session_token, staff_key=None):
     def check_write(request):
         if not hmac.compare_digest(request.headers.get('x-review-token', '').encode('utf-8'), session_token.encode('utf-8')):
             raise HTTPException(403, 'Refresh the page to obtain a valid local session token.')
-        origin = request.headers.get('origin')
-        if origin and origin != f'{request.url.scheme}://{request.headers.get("host")}':
-            raise HTTPException(403, 'Cross-origin changes are forbidden.')
+        check_origin(request)
 
     @app.post('/api/demo/complaints', status_code=201)
     def submit(body: Complaint, request: Request):

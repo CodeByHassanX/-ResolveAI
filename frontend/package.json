@@ -1,0 +1,20 @@
+{
+  "name": "resolveai-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1 -p 8000",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 8000",
+    "test:browser": "playwright test",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

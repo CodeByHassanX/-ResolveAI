@@ -38,7 +38,7 @@ A resident reports missed waste collection and receives a private number. Staff 
 
 ## Why these tools?
 
-FastAPI supplies typed request validation and a schema without building a custom web framework. Plain JavaScript keeps the interface small. Python's statistics module is sufficient for median baselines, so sklearn is not needed for this version. SQLite is appropriate for a local review log; a shared production system would require identity, concurrency, deployment and recovery design beyond this demonstration.
+FastAPI supplies typed request validation and a schema without building a custom web framework. Next.js renders the pages and forwards browser API calls to FastAPI. The browser controllers handle forms, language switching and queue updates. Python's statistics module is sufficient for median baselines, so sklearn is not needed for this version. SQLite is appropriate for a local review log; a shared production system would require identity, concurrency, deployment and recovery design beyond this demonstration.
 
 Docker packages the application environment. It does not automatically make the application production-ready or securely authenticated. The optional n8n workflow reads the queue on demand and includes an inactive schedule; it does not turn an unvalidated rule into a reliable decision-maker.
 

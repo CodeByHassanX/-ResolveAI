@@ -96,8 +96,8 @@ No email/SMS, file upload, automated truth assessment, AI classification, dispat
 
 The reviewed suite passed 33 Python tests and 18 JavaScript tests. These totals cover the full prototype.
 
-- **API and storage.** [Python tests](../tests/test_demo.py) cover eligibility, retries after decisions, new resolution cycles, stale writes, simultaneous decisions, rollback on a simulated database failure, filtering and persistence.
-- **Interface.** [JavaScript tests](../tests/test_demo_ui.js) cover lost responses, disabled submission, historical labels, filter behavior, locking, late decisions and failed queue refreshes.
+- **API and storage.** [Python tests](../backend/tests/test_demo.py) cover eligibility, retries after decisions, new resolution cycles, stale writes, simultaneous decisions, rollback on a simulated database failure, filtering and persistence.
+- **Interface.** [JavaScript tests](../frontend/tests/workflows.test.js) cover lost responses, disabled submission, historical labels, filter behavior, locking, late decisions and failed queue refreshes.
 - **Browser walkthrough.** Two fictional assigned reports started Resolved in temporary storage. Both requests remained Resolved while pending. Staff reopened one and kept the other resolved. The global count fell from two to one to zero. The combined filter produced an empty queue while both reports were assigned. Both decisions and earlier histories appeared after reload. Keyboard activation and a 320-pixel viewport were checked. This was a technical walkthrough, not a formal accessibility audit or resident usability study.
 
 ## Decisions for review

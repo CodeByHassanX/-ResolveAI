@@ -1,8 +1,16 @@
 services:
-  resolveai:
-    build: .
+  frontend:
+    build: ./frontend
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8000:3000"
+    depends_on:
+      resolveai:
+        condition: service_healthy
+    restart: unless-stopped
+  resolveai:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8010:8000"
     read_only: true
     tmpfs:
       - /tmp

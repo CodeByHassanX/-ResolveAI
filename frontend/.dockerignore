@@ -1,0 +1,7 @@
+*
+!package*.json
+!next.config.js
+!components/
+!lib/
+!public/
+!pages/

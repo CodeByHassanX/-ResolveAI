@@ -20,6 +20,7 @@
 | D-014 | 2026-12-17 | Keep assignments and status changes under one version counter | Prevent a stale staff view from overwriting another update | Last write wins | [Implemented](demo-complaint-workflow.md) |
 | D-015 | 2026-12-17 | Test a general prototype before adapting missed waste collection to Lahore | Isolate workflow behavior from local assumptions | Assume official routing rules | [Tested locally](lahore-pilot-acceptance-results.md) |
 | D-016 | 2026-12-17 | Keep interpretation flags and staff decisions transparent | No validated prediction target or approved knowledge base | Automated routing or generated replies | [AI deferred](prototype-specification.md) |
+| D-017 | 2026-12-17 | Separate Next.js and FastAPI | Organize screen development independently of data and business rules | Serve HTML from Python | [Implemented locally](architecture.md#service-boundary) |
 
 ## Open assumptions
 

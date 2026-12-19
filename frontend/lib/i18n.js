@@ -365,3 +365,5 @@ const UI = (() => {
  return {init,set,attribute};
 })();
 if(document.documentElement)UI.init();
+
+module.exports=UI;

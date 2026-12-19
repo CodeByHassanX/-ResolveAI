@@ -9,13 +9,13 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from resolveai.origin import check_origin
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from resolveai.core import Snapshot, flags, interval_hours
 from resolveai.demo import install_demo
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class Review(BaseModel):
@@ -25,7 +25,7 @@ class Review(BaseModel):
 
 
 def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=None):
-    app = FastAPI(title='ResolveAI research prototype', version='0.1.0', docs_url=None, redoc_url=None)
+    app = FastAPI(title='ResolveAI API', version='0.1.0', docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'testserver', 'resolveai'])
     token = secrets.token_urlsafe(32)
     directory = Path(data_dir or os.getenv('RESOLVEAI_DATA_DIR', ROOT / 'data/extracts/nyc311_dot_pothole_2025_01'))
@@ -62,54 +62,6 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
         response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'"
         return response
 
-    @app.get('/')
-    def home():
-        return FileResponse(ROOT / 'web/demo.html')
-
-    @app.get('/research')
-    def research_page():
-        return FileResponse(ROOT / 'web/index.html')
-
-    @app.get('/i18n.js')
-    def languages():
-        return FileResponse(ROOT / 'web/i18n.js', media_type='application/javascript')
-
-    @app.get('/languages.css')
-    def language_styles():
-        return FileResponse(ROOT / 'web/languages.css', media_type='text/css')
-
-    @app.get('/app.js')
-    def javascript():
-        return FileResponse(ROOT / 'web/app.js', media_type='application/javascript')
-
-    @app.get('/style.css')
-    def stylesheet():
-        return FileResponse(ROOT / 'web/style.css', media_type='text/css')
-
-    @app.get('/demo')
-    def demo_page():
-        return FileResponse(ROOT / 'web/demo.html')
-
-    @app.get('/demo.js')
-    def demo_javascript():
-        return FileResponse(ROOT / 'web/demo.js', media_type='application/javascript')
-
-    @app.get('/demo.css')
-    def demo_stylesheet():
-        return FileResponse(ROOT / 'web/demo.css', media_type='text/css')
-
-    @app.get('/demo/submit')
-    def submit_page():
-        return FileResponse(ROOT / 'web/submit.html')
-
-    @app.get('/demo/track')
-    def track_page():
-        return FileResponse(ROOT / 'web/track.html')
-
-    @app.get('/demo/staff')
-    def staff_page():
-        return FileResponse(ROOT / 'web/staff.html')
-
     @app.get('/health')
     def health():
         return {'status': 'ok' if snapshot else 'data_unavailable', 'data_loaded': snapshot is not None}
@@ -145,9 +97,7 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
     async def save_review(review: Review, request: Request):
         if not hmac.compare_digest(request.headers.get('x-review-token', ''), token):
             raise HTTPException(403, 'Missing or invalid local review token.')
-        origin = request.headers.get('origin')
-        if origin and origin != f'{request.url.scheme}://{request.headers.get("host")}':
-            raise HTTPException(403, 'Cross-origin changes are forbidden.')
+        check_origin(request)
         if review.request_id not in data().by_id or not flags(data().by_id[review.request_id]):
             raise HTTPException(400, 'Only flagged records can be reviewed.')
         if not review.note.strip():
@@ -159,6 +109,3 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
         return {'id': identifier, 'saved_locally': True, 'agency_record_changed': False}
 
     return app
-
-
-app = create_app()

@@ -6,15 +6,23 @@ Use Python 3.11 and PowerShell on Windows from the repository root. The demo and
 
 ```powershell
 python -m venv .venv
-./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
-./.venv/Scripts/python.exe -m uvicorn resolveai.app:app --host 127.0.0.1 --port 8000
+./.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt
+./.venv/Scripts/python.exe -m uvicorn resolveai.app:create_app --factory --app-dir backend --host 127.0.0.1 --port 8010
 ```
 
-Open the [home page](http://127.0.0.1:8000/) and follow the [Lahore demo](lahore-demo-guide.md). Use Ctrl+C to stop the server. Run only one instance on port 8000.
+Leave the API running. Open a second PowerShell window at the repository root with Node.js 22 installed.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+Open the [home page](http://127.0.0.1:8000/) and follow the [Lahore demo](lahore-demo-guide.md). Press Ctrl+C in both terminals to stop. Use either Docker or the two local processes. Both setups need ports 8000 and 8010.
 
 | Symptom | Check |
 | --- | --- |
-| Page cannot be reached | Confirm the server is running and port 8000 is available |
+| Page cannot be reached | Check Next.js on port 8000 and [FastAPI health](http://127.0.0.1:8010/health) on port 8010 |
 | [Health check](http://127.0.0.1:8000/health) reports `data_loaded: false` | The demo still works. Load the optional snapshot for research |
 | A key fails or a complaint appears missing | Docker and native Python have separate local stores. Use the same instance for submission, tracking and staff access |
 | Staff update conflicts | Reload the record and review the most recent changes before saving again |
@@ -26,7 +34,9 @@ On a fresh checkout, follow the [January extraction guide](january-extraction-gu
 Run the report from the repository root using the virtual environment created above.
 
 ```powershell
-./.venv/Scripts/python.exe -m resolveai.report
+Push-Location backend
+../.venv/Scripts/python.exe -m resolveai.report
+Pop-Location
 ```
 
 Start or restart the server to load the snapshot. Open the [research dashboard](http://127.0.0.1:8000/research). The research dashboard shows the snapshot date, status counts, daily counts, record filters and a human-review section. Select Needs interpretation to inspect the status/date exception. A human review saves a note in data/state/reviews.sqlite3 and sends nothing to NYC. Do not enter personal information. The per-process review token resets when the app restarts.
@@ -57,10 +67,10 @@ Saving a review leaves the source and its flags unchanged. The queue continues t
 
 ## Docker and optional n8n
 
-Docker Engine must be running. Build from the official Python image approach documented by [FastAPI](https://fastapi.tiangolo.com/deployment/docker/). Build context excludes data, models, artifacts and credentials. Compose binds published ports to the local machine only; request JSON is mounted read-only and review state uses a separate Docker volume.
+Docker Engine must be running. The frontend service starts the API service named `resolveai` automatically. The existing `review_state` volume stores Docker complaints, staff key and research notes. Stop with `docker compose stop frontend resolveai`. Avoid removing volumes if you want to retain records. Build from the official Python image approach documented by [FastAPI](https://fastapi.tiangolo.com/deployment/docker/). Build context excludes data, models, artifacts and credentials. Compose binds published ports to the local machine only; request JSON is mounted read-only and review state uses a separate Docker volume.
 
 ```powershell
-docker compose up --build -d resolveai
+docker compose up --build -d frontend
 
 # Optional research workflow only
 docker compose --profile automation up -d

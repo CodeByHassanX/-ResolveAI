@@ -9,8 +9,8 @@ function harness(fetchResult,allowedIds=null){
  const make=()=>({value:'',textContent:'',children:[],addEventListener(name,handler){(this.listeners??={})[name]=handler;},replaceChildren(...nodes){this.children=nodes;},append(...nodes){this.children.push(...nodes);},setAttribute(name,value){this[name]=value;},focus(){},querySelector(){return make();}});
  const get=id=>{if(allowedIds&&!allowedIds.has(id))return null;if(!elements.has(id))elements.set(id,make());return elements.get(id);};
  const context=vm.createContext({crypto:require('node:crypto').webcrypto,document:{getElementById:get,createElement:make},fetch:async (url,options)=>url==='/api/session'?{ok:true,json:async()=>({review_token:'synthetic-session'})}:fetchResult(url,options)});
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/i18n.js'),'utf8'),context);
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/demo.js'),'utf8'),context);
+ installLanguage(context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../lib/demo.js'),'utf8'),context);
  return {context,get};
 }
 test('late staff response cannot repopulate a locked workspace',async()=>{
@@ -47,8 +47,8 @@ test('failed tracking lookup removes the previous complaint result',async()=>{
 });
 
 test('tracking form accepts lowercase and copied whitespace before normalized lookup',async()=>{
- const html=fs.readFileSync(path.join(__dirname,'../web/track.html'),'utf8');
- const pattern=html.match(/id="tracking"[^>]*pattern="([^"]+)"/)[1];
+ const html=fs.readFileSync(path.join(__dirname,'../pages/demo/track.jsx'),'utf8');
+ const pattern=html.match(/pattern=\{String\.raw`([^`]+)`\}/)[1];
  const tracking='DEMO-'+'A'.repeat(24);
  const pasted='  '+tracking.toLowerCase()+'  ';
  assert.match(pasted,new RegExp('^(?:'+pattern+')$','v'));
@@ -118,8 +118,8 @@ test('staff saves refresh tracking even with lowercase and copied spaces',async(
 
 
 test('separate screens initialize with only their own DOM controls',async()=>{
- for(const file of ['demo.html','submit.html','track.html','staff.html']){
-  const html=fs.readFileSync(path.join(__dirname,'../web',file),'utf8');
+ for(const file of ['index.jsx','demo/submit.jsx','demo/track.jsx','demo/staff.jsx']){
+  const html=fs.readFileSync(path.join(__dirname,'../pages',file),'utf8');
   const ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(match=>match[1]));
   const {context}=harness(async()=>({ok:true,json:async()=>({total:0,records:[]})}),ids);
   await vm.runInContext('sessionReady',context);
@@ -313,7 +313,7 @@ function languagePage(saved,blocked=false){
  const localStorage={getItem(){if(blocked)throw Error();return saved;},
   setItem(key,value){if(blocked)throw Error();writes.push([key,value]);}};
  const context=vm.createContext({document,localStorage,NodeFilter:{SHOW_TEXT:4},summary});
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/i18n.js'),'utf8'),context);
+ installLanguage(context);
  vm.runInContext("UI.set(summary,'Problem still exists')",context);
  return {title,root,buttons,summary,original,input,option,writes,context};
 }
@@ -414,7 +414,8 @@ test('research filters retain the newer result when a previous response arrives 
   if(url==='/api/summary')return new Promise(()=>{});
   return url.includes('flagged=true')?response(1):older;
  };
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/app.js'),'utf8'),context);
+ const research=fs.readFileSync(path.join(__dirname,'../lib/research.js'),'utf8');
+ vm.runInContext('(function(){'+research+';globalThis.records=records;})()',context);
  const slow=vm.runInContext('records()',context);
  get('flagged').checked=true;
  await vm.runInContext('records()',context);
@@ -424,3 +425,10 @@ test('research filters retain the newer result when a previous response arrives 
  assert.equal(get('page').textContent,'1–1 of 1');
  assert.equal(get('next').disabled,true);
 });
+
+function installLanguage(context){
+ const source=fs.readFileSync(path.join(__dirname,'../lib/i18n.js'),'utf8');
+ const ui=vm.runInContext('(function(){const module={exports:{}};'+source+';return module.exports;})()',context);
+ context.UI=ui;
+ context.require=name=>{assert.equal(name,'./i18n');return ui;};
+}
