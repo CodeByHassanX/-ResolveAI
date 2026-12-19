@@ -18,11 +18,11 @@
 | Staff analytics | Verified global counts, a seven-day UTC trend, open team workload, filtering and locking. Desktop English and 320-pixel Urdu browser checks used isolated fixtures. Review added protection against outdated responses and clarified Urdu date headings. 36 Python and 25 JavaScript tests passed | [Metric definitions](demo-complaint-workflow.md#complaint-overview) |
 | Application structure | Separated Next.js pages and FastAPI endpoints with independent builds and tests. Passed 37 backend checks and 25 frontend checks. The isolated Edge workflow covers submission, Urdu tracking and staff locking | [Architecture](architecture.md#service-boundary) |
 | Next.js visual redesign | Added shared navigation, a Lahore illustration, Tailwind CSS and shadcn/ui buttons and cards. Tested the English and Urdu workflows at 1440 and 375 pixels in Edge | [Browser checks](interface-redesign.md#responsive-workflow-tests) |
-| Authentication and permissions | Drafted and reviewed proposed resident, staff and administrator permissions. Approval and implementation remain pending | [Access requirements](authentication-and-access-requirements.md) |
+| Authentication and permissions | Reviewed guest and registered reporting rules. Clarified account changes, guest privacy on shared devices and staff access. Documented 24 planned acceptance scenarios. Implementation and testing remain pending | [Access requirements](authentication-and-access-requirements.md) |
 
 ## Open work
 
-- Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Start with guest reporting and ownership of older complaints.
+- Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Check that users understand guest codes cannot be recovered, set lookup limits and agree on access to older complaints.
 - Observe local readers using both sides of the dispute workflow. Record how each person would interpret a declined request.
 - Check the existing demo with local readers before finalizing Urdu labels and layout.
 - Validate stakeholder demand, service ownership and data permissions before considering real-world use. See the [roadmap](roadmap.md).
