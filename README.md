@@ -90,6 +90,7 @@ Playwright starts its own services on ports 8190 and 8191 with temporary SQLite 
 | --- | --- |
 | [backend/](backend/) | API, complaint rules, analysis and reporting |
 | [frontend/](frontend/) | Next.js pages, shadcn/ui components, Tailwind CSS and browser logic |
+| [PostgreSQL development](postgres-dev/README.md) | Optional isolated database and connection checks. The app still uses SQLite |
 | [scripts/](scripts/) | Bounded public-data queries and validation |
 | [Backend tests](backend/tests/) and [frontend tests](frontend/tests/) | Python API and persistence tests, JavaScript interface checks |
 | [workflows/](workflows/) | Optional n8n workflow, inactive by default |

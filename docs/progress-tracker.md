@@ -21,6 +21,7 @@
 | Authentication and permissions | Reviewed guest and registered reporting rules. Clarified account changes, guest privacy on shared devices and staff access. Documented 24 planned acceptance scenarios. Implementation and testing remain pending | [Access requirements](authentication-and-access-requirements.md) |
 | PostgreSQL design | Reviewed 15 proposed portal tables and the SQLite archive mapping. Clarified event ordering, pending reviews and rollback. Approval and migration testing remain pending | [Database design](database-design.md) |
 | SQLite inventory and backup | Rechecked both backups against the manifest and restored each in memory. At capture, Docker had two complaints in review, one unassigned and no pending disputes. Native complaint store empty. No migration performed | [Inventory and verification](sqlite-backup-inventory.md) |
+| PostgreSQL development | Reviewed the isolated Docker setup. Credential recovery safeguards, isolation, SQLAlchemy, Psycopg and Alembic checks passed after restart. Zero application tables or revisions. Both SQLite reports remained trackable | [Development setup](../postgres-dev/README.md) |
 
 ## Open work
 

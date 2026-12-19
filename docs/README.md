@@ -12,6 +12,7 @@ The Lahore demo uses fictional reports. The NYC research uses public records. Te
 | --- | --- |
 | [System architecture](architecture.md) | Trace a complaint and a research record through the system. |
 | [Local setup and recovery](runbook.md) | Start the app, load research data and run the optional workflow. |
+| [PostgreSQL development](../postgres-dev/README.md) | Start and verify the isolated environment without changing SQLite. |
 | [General walkthrough](prototype-walkthrough.md) | Try the resident and staff roles with a fictional pothole. |
 | [Complaint workflow](demo-complaint-workflow.md) | Review permissions, transitions, assignments and storage. |
 | [Authentication and role-based access](authentication-and-access-requirements.md) | Review proposed permissions, account recovery and ownership decisions before implementation. |

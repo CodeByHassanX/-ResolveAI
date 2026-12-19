@@ -1,0 +1,73 @@
+name: resolveai-pgdev
+
+services:
+  # Named volumes keep credentials out of the checkout and Compose environment.
+  credentials:
+    image: postgres:17-alpine
+    network_mode: none
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for dir in /admin /developer; do
+          if [ ! -e "$$dir/password" ]; then
+            if [ -e /cluster/PG_VERSION ]; then
+              echo "Existing cluster is missing a credential. Restore the matching secret volume." >&2
+              exit 1
+            fi
+            umask 077
+            head -c 48 /dev/urandom | base64 > "$$dir/new"
+            test "$$(wc -c < "$$dir/new")" -eq 65
+            mv "$$dir/new" "$$dir/password"
+          fi
+          test -f "$$dir/password"
+          test "$$(wc -c < "$$dir/password")" -eq 65
+        done
+        chown postgres:postgres /admin/password
+        chmod 0400 /admin/password
+        chown postgres:10001 /developer/password
+        chmod 0440 /developer/password
+    volumes:
+      - pgdata:/cluster:ro
+      - admin_secret:/admin
+      - dev_secret:/developer
+
+  db:
+    image: postgres:17-alpine
+    depends_on:
+      credentials:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: resolveai_dev
+      POSTGRES_PASSWORD_FILE: /admin/password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - admin_secret:/admin:ro
+      - dev_secret:/developer:ro
+      - ./init-role.sql:/docker-entrypoint-initdb.d/10-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "developer", "-d", "resolveai_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  tools:
+    profiles: [tools]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - dev_secret:/developer:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  pgdata:
+  admin_secret:
+  dev_secret:

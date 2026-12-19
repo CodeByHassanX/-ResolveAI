@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!connection.py
+!check.py
+!alembic.ini
+!alembic/
+**/__pycache__
+**/.env*
