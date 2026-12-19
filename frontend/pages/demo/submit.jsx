@@ -1,3 +1,5 @@
+import { FilePenLine } from "lucide-react";
+import { Button } from "../../components/ui/button";
 import Page from "../../components/Page";
 
 export default function SubmitComplaint() {
@@ -10,7 +12,7 @@ export default function SubmitComplaint() {
           </a>
           <div className="page-heading">
             <p className="eyebrow">RESIDENT SERVICES / NEW REPORT</p>
-            <h1>Start with the details.</h1>
+            <h1>Submit a complaint</h1>
             <p>
               A clear description helps demo staff understand what needs
               attention.
@@ -34,10 +36,10 @@ export default function SubmitComplaint() {
             >
               <div className="card-heading">
                 <span aria-hidden="true" className="section-icon">
-                  ↗
+                  <FilePenLine size={22} />
                 </span>
                 <div>
-                  <h2 id="submit-heading">Submit a complaint</h2>
+                  <h2 id="submit-heading">Complaint details</h2>
                   <p>Fields marked * are required.</p>
                 </div>
               </div>
@@ -114,9 +116,9 @@ export default function SubmitComplaint() {
                 </label>
                 <div className="form-actions">
                   <span>Saved locally. Never sent to an authority.</span>
-                  <button type="submit">
+                  <Button type="submit">
                     Submit complaint <span aria-hidden="true">↗</span>
-                  </button>
+                  </Button>
                 </div>
               </form>
               <section

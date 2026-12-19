@@ -2,6 +2,24 @@
 // Only interface copy is translated. Never pass resident or agency text to this dictionary.
 const UI = (() => {
  const ur = {
+  "Find your report":"اپنی شکایت تلاش کریں",
+  "Complaint details":"شکایت کی تفصیل",
+  "Home":"مرکزی صفحہ",
+  "Research":"تحقیق",
+  "NYC research":"نیویارک کی تحقیق",
+  "ResolveAI · Complaint portal":"ResolveAI · شکایات کا پورٹل",
+  "Lahore · Local demo":"لاہور · مقامی ڈیمو",
+  "Report an issue.":"مسئلہ بتائیں۔",
+  "Track its progress.":"پیش رفت دیکھیں۔",
+  "Submit a complaint and follow every update, from the first report to resolution.":"شکایت درج کریں اور اندراج سے لے کر مسئلے کے حل تک ہر مرحلے کی تازہ معلومات حاصل کریں۔",
+  "Fictional reports only. Nothing is sent to an authority.":"صرف فرضی شکایات۔ کسی ادارے کو کچھ نہیں بھیجا جاتا۔",
+  "How it works":"یہ کیسے کام کرتا ہے؟",
+  "Choose a category, describe the issue and add a fictional landmark.":"قسم منتخب کریں، مسئلہ بیان کریں اور کوئی فرضی نشانی لکھیں۔",
+  "Save your tracking number":"اپنا ٹریکنگ نمبر محفوظ کریں",
+  "Keep your private number safe. You’ll need it to view your report.":"اپنا نجی نمبر محفوظ رکھیں۔ شکایت دیکھنے کے لیے آپ کو اس کی ضرورت ہوگی۔",
+  "Follow the progress":"پیش رفت دیکھیں",
+  "See team assignments and updates. Request a review if the problem remains.":"مقررہ ٹیم اور تازہ معلومات دیکھیں۔ اگر مسئلہ برقرار ہے تو نظرثانی کی درخواست کریں۔",
+  "Use fictional details only. Do not enter personal information or report emergencies here.":"صرف فرضی تفصیلات استعمال کریں۔ یہاں ذاتی معلومات درج نہ کریں اور ہنگامی صورت حال کی اطلاع نہ دیں۔",
   "Created at": "اندراج کا وقت",
   "Closed at": "بند ہونے کا وقت",
   "ALL DEMO COMPLAINTS": "تمام ڈیمو شکایات",
@@ -334,6 +352,7 @@ const UI = (() => {
    else if(binding!==undefined)current.nodeValue=render(binding);
   }
   document.querySelectorAll('[data-language]').forEach(button=>{
+   button.disabled=false;
    button.setAttribute('aria-pressed',String(button.dataset.language===root.lang));
   });
  }

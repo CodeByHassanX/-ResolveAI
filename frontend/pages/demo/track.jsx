@@ -1,3 +1,5 @@
+import { Search, ListChecks } from "lucide-react";
+import { Button } from "../../components/ui/button";
 import Page from "../../components/Page";
 
 export default function TrackComplaint() {
@@ -10,15 +12,15 @@ export default function TrackComplaint() {
           </a>
           <div className="page-heading">
             <p className="eyebrow">RESIDENT SERVICES / TRACKING</p>
-            <h1>Every update, in view.</h1>
+            <h1>Track a complaint</h1>
             <p>Pick up where you left off with your private tracking number.</p>
           </div>
           <div className="tracking-layout">
             <section className="surface tracking-search">
               <span aria-hidden="true" className="section-icon">
-                ⌕
+                <Search size={22} />
               </span>
-              <h2>Track your complaint</h2>
+              <h2>Find your report</h2>
               <p>
                 Enter the number you received when you submitted your report.
               </p>
@@ -36,9 +38,9 @@ export default function TrackComplaint() {
                     spellCheck="false"
                   />
                 </label>
-                <button type="submit">
+                <Button type="submit">
                   Check status <span aria-hidden="true">→</span>
-                </button>
+                </Button>
               </form>
               <p className="field-hint" id="tracking-help">
                 Lowercase letters and copied spaces are accepted.
@@ -59,7 +61,7 @@ export default function TrackComplaint() {
             >
               <div className="empty-state">
                 <span aria-hidden="true" className="empty-icon">
-                  ◎
+                  <ListChecks size={30} />
                 </span>
                 <p className="eyebrow">YOUR COMPLAINT JOURNEY</p>
                 <h2>Let’s find your report.</h2>

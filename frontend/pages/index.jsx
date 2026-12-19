@@ -1,144 +1,123 @@
+import {
+  FilePenLine,
+  Search,
+  TicketCheck,
+  ListChecks,
+  MapPin,
+  ShieldCheck,
+  ArrowRight,
+} from "lucide-react";
 import Page from "../components/Page";
+import { Button } from "../components/ui/button";
+import { Card, CardTitle, CardDescription } from "../components/ui/card";
+
+const steps = [
+  [
+    FilePenLine,
+    "Submit a complaint",
+    "Choose a category, describe the issue and add a fictional landmark.",
+    "bg-blue-50 text-primary",
+    "/demo/submit",
+  ],
+  [
+    TicketCheck,
+    "Save your tracking number",
+    "Keep your private number safe. You’ll need it to view your report.",
+    "bg-violet-50 text-violet-600",
+    "/demo/track",
+  ],
+  [
+    ListChecks,
+    "Follow the progress",
+    "See team assignments and updates. Request a review if the problem remains.",
+    "bg-teal-50 text-teal-700",
+    "/demo/track",
+  ],
+];
 
 export default function Home() {
   return (
-    <Page title="A clearer path · ResolveAI">
-      <main id="main">
-        <section className="hero wrap">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span></span> COMPLAINTS, WITH CLARITY
-            </p>
-            <h1>
-              A clearer path
-              <br />
-              from report
-              <br />
-              to <em>resolution.</em>
-            </h1>
-            <p className="hero-description">
-              Raise a concern. Follow its progress. See what happens next—all in
-              one simple, transparent workflow.
-            </p>
-            <div className="button-row">
-              <a className="button" href="/demo/submit">
-                Submit a complaint <span aria-hidden="true">↗</span>
-              </a>
-              <a className="button secondary" href="/demo/track">
-                Track a complaint
-              </a>
-            </div>
-            <p className="hero-caption">
-              Start with our fictional Lahore waste-collection pilot.
-            </p>
-          </div>
-          <div
-            aria-label="Illustrative demo complaint journey"
-            className="journey-visual"
-          >
-            <div className="visual-top">
-              <span className="eyebrow">A LITTLE MORE VISIBILITY</span>
-              <span className="live-dot">DEMO PREVIEW</span>
-            </div>
-            <div aria-hidden="true" className="map-art">
-              <div className="map-road road-one"></div>
-              <div className="map-road road-two"></div>
-              <div className="map-road road-three"></div>
-              <span className="map-pin">●</span>
-              <span className="map-label">Fictional Lahore Demo Area</span>
-            </div>
-            <div className="preview-card">
-              <div aria-hidden="true" className="preview-icon">
-                ↗
+    <Page title="ResolveAI · Complaint portal">
+      <main id="main" className="landing">
+        <section className="hero-band">
+          <div className="frame hero-grid">
+            <div className="hero-intro">
+              <span className="city-label">
+                <MapPin size={15} strokeWidth={2.4} />
+                Lahore · Local demo
+              </span>
+              <h1>
+                Report an issue.
+                <br />
+                <span className="text-primary">Track its progress.</span>
+              </h1>
+              <p className="intro-copy">
+                Submit a complaint and follow every update, from the first
+                report to resolution.
+              </p>
+              <div className="hero-actions flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <a href="/demo/submit">
+                    <FilePenLine size={20} />
+                    Submit a complaint
+                  </a>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <a href="/demo/track">
+                    <Search size={20} />
+                    Track a complaint
+                  </a>
+                </Button>
               </div>
-              <div>
-                <p className="micro-label">ILLUSTRATIVE COMPLAINT</p>
-                <h3>Waste not collected</h3>
-                <p>Fictional location · Lahore</p>
-              </div>
-              <span className="status-pill status-review">In review</span>
+              <p className="privacy-line flex items-center gap-2">
+                <ShieldCheck size={17} className="shrink-0" />
+                Fictional reports only. Nothing is sent to an authority.
+              </p>
             </div>
-            <div className="preview-progress">
-              <span className="complete">
-                ✓<small>Submitted</small>
-              </span>
-              <i></i>
-              <span className="current">
-                2<small>In review</small>
-              </span>
-              <i></i>
-              <span>
-                3<small>In progress</small>
-              </span>
-              <i></i>
-              <span>
-                4<small>Resolved</small>
-              </span>
-            </div>
-            <p className="visual-caption">
-              An example journey, not a live service request.
-            </p>
+            <div className="city-scene" aria-hidden="true" />
           </div>
         </section>
-        <section className="wrap home-notice">
-          <div className="demo-notice">
-            <span aria-hidden="true" className="notice-icon">
-              i
-            </span>
+        <section className="frame steps">
+          <h2>How it works</h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            {steps.map(([Icon, title, copy, color, href], i) => (
+              <Card
+                key={title}
+                className="group relative gap-2 transition-colors hover:border-blue-300"
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <span
+                    className={`grid size-12 place-items-center rounded-xl ${color}`}
+                  >
+                    <Icon size={25} />
+                  </span>
+                  <span className="text-[13px] font-bold tracking-wider text-slate-500">
+                    0{i + 1}
+                  </span>
+                </div>
+                <CardTitle>
+                  <a
+                    href={href}
+                    className="text-foreground no-underline after:absolute after:inset-0 group-hover:text-primary"
+                  >
+                    {title}
+                  </a>
+                </CardTitle>
+                <CardDescription>{copy}</CardDescription>
+              </Card>
+            ))}
+          </div>
+          <aside className="demo-note">
+            <ShieldCheck size={22} />
             <p>
-              <strong>A safe space to try it.</strong> Use fictional details
-              only. Complaints stay in this local demo and are not sent to an
-              authority. No emergencies or personal information.
+              Use fictional details only. Do not enter personal information or
+              report emergencies here.
             </p>
-          </div>
-        </section>
-        <section className="wrap how-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">SIMPLE BY DESIGN</p>
-              <h2>Know the next step.</h2>
-            </div>
-            <p>
-              From the first report to the latest update,
-              <br />
-              keep the important details in view.
-            </p>
-          </div>
-          <div className="step-grid">
-            <article className="step-card">
-              <span className="step-number">01 / REPORT</span>
-              <h3>Tell us what happened.</h3>
-              <p>
-                Choose a demo category and describe the issue. A fictional
-                landmark helps staff understand the location.
-              </p>
-              <a href="/demo/submit">
-                Create a report <span aria-hidden="true">→</span>
-              </a>
-            </article>
-            <article className="step-card">
-              <span className="step-number">02 / FOLLOW</span>
-              <h3>Keep your number.</h3>
-              <p>
-                Your private tracking number opens your complaint and its
-                updates. Save it somewhere safe.
-              </p>
-              <a href="/demo/track">
-                Check progress <span aria-hidden="true">→</span>
-              </a>
-            </article>
-            <article className="step-card">
-              <span className="step-number">03 / REVIEW</span>
-              <h3>Make progress visible.</h3>
-              <p>
-                Demo staff review reports, assign a fictional team and explain
-                each status change.
-              </p>
-              <a href="/demo/staff">
-                Open staff workspace <span aria-hidden="true">→</span>
-              </a>
-            </article>
-          </div>
+            <a href="/demo/staff">
+              Open staff workspace
+              <ArrowRight size={16} />
+            </a>
+          </aside>
         </section>
       </main>
     </Page>

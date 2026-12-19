@@ -6,10 +6,17 @@ export default function LanguageSwitch() {
       dir="ltr"
       role="group"
     >
-      <button aria-pressed="true" data-language="en" lang="en" type="button">
+      <button
+        disabled
+        aria-pressed="true"
+        data-language="en"
+        lang="en"
+        type="button"
+      >
         English
       </button>
       <button
+        disabled
         aria-pressed="false"
         data-language="ur"
         dir="rtl"

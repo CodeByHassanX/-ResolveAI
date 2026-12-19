@@ -11,17 +11,16 @@ export default function Page({ title, research = false, children }) {
   useEffect(() => {
     if (research) require("../lib/research");
     else require("../lib/demo");
+    document.documentElement.dataset.ready = "true";
   }, [research]);
   return (
     <>
       <Head>
         <title>{title}</title>
       </Head>
-      {!research && (
-        <SiteHeader active={pathname === "/demo" ? "/" : pathname} />
-      )}
+      <SiteHeader active={pathname === "/demo" ? "/" : pathname} />
       {children}
-      {!research && <SiteFooter />}
+      <SiteFooter />
     </>
   );
 }

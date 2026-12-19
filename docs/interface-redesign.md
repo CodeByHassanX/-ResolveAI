@@ -4,6 +4,12 @@
 
 Separate pages keep the resident tasks short and give staff room to review the queue and complaint history. The application runs locally.
 
+## Navigation and design
+
+The [home page](../frontend/pages/index.jsx) offers direct links to submit and track a report. On narrow screens, open the menu beside the language buttons for the staff workspace or research dashboard. Press Escape to close the menu and return focus to its button. Tapping outside the menu or moving keyboard focus outside also closes it. On larger screens these links appear in the header. The illustration is an original stylized Lahore skyline. It does not show live locations.
+
+The [shared header](../frontend/components/SiteHeader.jsx) and footer appear on both workflows. [Tailwind CSS](../frontend/styles/globals.css) supplies the shared theme, responsive layouts and interaction states. The [button and card components](../frontend/components/ui/) adapt the shadcn/ui New York design for JavaScript. Existing forms and dynamic tables retain their browser controllers and page-specific styles. The font, icons and illustration are served locally.
+
 ## English and Urdu
 
 Choose **English** or **اردو** above the page content. Use the same buttons to switch back while filling out a form. The choice applies immediately, without submitting anything. New page loads use the last choice in this browser for the same site. When browser storage is blocked, the buttons still work on the current page. English is the default.
@@ -19,7 +25,11 @@ Choose **English** or **اردو** above the page content. Use the same buttons 
 
 The [language script](../frontend/lib/i18n.js) updates interface text, placeholders, accessible labels and document direction. [Shared styles](../frontend/public/languages.css) mirror the layout and keep private codes readable left to right. Only the language code is persisted by the switcher. The original complaint, landmark, explanations, staff notes, agency descriptions and stored API values remain unchanged. Browser-provided validation prompts may follow the browser language.
 
-### Verification
+### Responsive workflow tests
+
+Run the [browser checks](../README.md#verification) against temporary storage. The [responsive scenarios](../frontend/e2e/responsive.spec.js) exercise the home actions, language changes during entry, staff assignment, analytics, status updates and resident tracking at 1440 and 375 pixels. They also check page width and mobile keyboard navigation. A separate 320-pixel check opens Research without a local NYC snapshot, verifies the message in both languages and returns to the complaint portal. The dashboard hides the filters and review form until the snapshot loads. See the [runbook](runbook.md) for setup instructions.
+
+### Earlier manual verification
 
 | Environment | Observed result |
 | --- | --- |

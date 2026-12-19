@@ -49,7 +49,14 @@ async function history() {
   })));
 }
 async function start() {
-  const summary = await api('/api/summary');
+  let summary;
+  try {
+    summary = await api('/api/summary');
+  } catch (error) {
+    // The complaint portal works even when the optional snapshot is absent.
+    UI.set($('notice'), error.message);
+    return;
+  }
   UI.set($('notice'),(_,rtl)=>rtl?
     `ریکارڈ حاصل کرنے کا وقت ${summary.retrieved_at_utc}۔ یہ سردیوں کے ایک مہینے کے اعداد ہیں۔ دورانیہ مرمت یا معاہدے کی تصدیق نہیں کرتا۔ نشاندہی کے بعد انسانی جائزہ ضروری ہے۔`:
     `Source retrieved ${summary.retrieved_at_utc}. ${summary.limitations}`);
@@ -59,6 +66,7 @@ async function start() {
   const max=Math.max(...Object.values(summary.daily_counts));
   $('chart').setAttribute('aria-label',Object.entries(summary.daily_counts).map(([d,c])=>`${d}: ${c}`).join('; '));
   Object.entries(summary.daily_counts).forEach(([day,count])=>{const bar=text('div','');bar.className='bar';bar.style.height=`${count/max*100}%`;UI.attribute(bar,'title',(_,rtl)=>`${day}: ${count} ${rtl?'درخواستیں':'requests'}`);bar.append(text('span',day.slice(-2)));$('chart').append(bar);});
+  $('research-data').hidden = false;
   reviewToken=(await api('/api/session')).review_token;
   const queue=await api('/api/workflow/review-queue');
   queue.records.forEach(row=>{const option=text('option',t=>`${row.request_id}: ${row.flags.map(code=>t(flagLabel(code))).join('; ')}`);option.value=row.request_id;$('review-id').append(option);});

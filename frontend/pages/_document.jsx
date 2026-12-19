@@ -10,7 +10,10 @@ export default class ResolveDocument extends Document {
     return (
       <Html lang="en" dir="ltr">
         <Head>
-          <link rel="stylesheet" href={this.props.research ? "/style.css" : "/demo.css"} />
+          <link
+            rel="stylesheet"
+            href={this.props.research ? "/style.css" : "/demo.css"}
+          />
           <link rel="stylesheet" href="/languages.css" />
         </Head>
         <body>

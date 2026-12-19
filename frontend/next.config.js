@@ -3,7 +3,7 @@ const production = process.env.NODE_ENV === "production";
 module.exports = {
   poweredByHeader: false,
   devIndicators: false,
-  output: "standalone",
+  output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   async rewrites() {
     return ["/api/:path*", "/health", "/openapi.json"].map((source) => ({
       source,

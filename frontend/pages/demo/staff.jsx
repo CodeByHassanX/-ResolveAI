@@ -1,3 +1,5 @@
+import { PanelsTopLeft } from "lucide-react";
+import { Button } from "../../components/ui/button";
 import Page from "../../components/Page";
 import ComplaintOverview from "../../components/ComplaintOverview";
 
@@ -9,10 +11,13 @@ export default function StaffWorkspace() {
           <div className="page-heading staff-heading">
             <div>
               <p className="eyebrow">OPERATIONS / LOCAL DEMO</p>
-              <h1>A focused workspace.</h1>
+              <h1>Staff workspace</h1>
               <p>Review the queue. Assign a team. Keep people informed.</p>
             </div>
-            <span className="workspace-tag">Staff access · Local only</span>
+            <span className="workspace-tag">
+              <PanelsTopLeft size={17} />
+              Staff access · Local only
+            </span>
           </div>
           <section
             aria-labelledby="access-heading"
@@ -36,7 +41,7 @@ export default function StaffWorkspace() {
                   type="password"
                 />
               </label>
-              <button type="submit">Load staff queue</button>
+              <Button type="submit">Load staff queue</Button>
               <button className="secondary" id="staff-lock" type="button">
                 Lock workspace
               </button>
@@ -142,7 +147,7 @@ export default function StaffWorkspace() {
                   only. Reopening also saves this explanation in progress
                   history.
                 </p>
-                <button type="submit">Save review decision</button>
+                <Button type="submit">Save review decision</Button>
               </form>
               <form hidden id="status-form">
                 <h3>Update progress</h3>
@@ -168,7 +173,7 @@ export default function StaffWorkspace() {
                     required
                   ></textarea>
                 </label>
-                <button type="submit">Save status update</button>
+                <Button type="submit">Save status update</Button>
               </form>
               <form hidden id="assignment-form">
                 <h3>Assign responsibility</h3>

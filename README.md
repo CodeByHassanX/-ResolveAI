@@ -82,14 +82,14 @@ $env:BROWSER_CHANNEL = "msedge"
 npm run test:browser
 ```
 
-Playwright starts its own services on ports 8190 and 8191 with temporary SQLite files and a generated test key. It submits a fictional complaint, tracks it in Urdu at mobile width and checks staff analytics, automatic locking on page exit and manual locking. The [Lahore scenario results](docs/lahore-pilot-acceptance-results.md) also cover five browser journeys, including identical submissions and disputed resolutions. Stakeholder interviews and production acceptance remain open.
+Playwright starts its own services on ports 8190 and 8191 with temporary SQLite files and a generated test key. The browser checks cover desktop and mobile layouts, fictional submissions, Urdu tracking, assignments, staff updates, analytics, locking and the research page without a local snapshot. The [Lahore scenario results](docs/lahore-pilot-acceptance-results.md) also cover five browser journeys, including identical submissions and disputed resolutions. Stakeholder interviews and production acceptance remain open.
 
 ## Project map
 
 | Location | Contents |
 | --- | --- |
 | [backend/](backend/) | API, complaint rules, analysis and reporting |
-| [frontend/](frontend/) | Next.js pages, React components, browser logic and styles |
+| [frontend/](frontend/) | Next.js pages, shadcn/ui components, Tailwind CSS and browser logic |
 | [scripts/](scripts/) | Bounded public-data queries and validation |
 | [Backend tests](backend/tests/) and [frontend tests](frontend/tests/) | Python API and persistence tests, JavaScript interface checks |
 | [workflows/](workflows/) | Optional n8n workflow, inactive by default |

@@ -17,6 +17,7 @@
 | English and Urdu | Tested switching during entry, both review outcomes and RTL layouts on desktop and a 320-pixel viewport. 34 Python and 20 JavaScript tests passed | [Language checks](interface-redesign.md#english-and-urdu) |
 | Staff analytics | Verified global counts, a seven-day UTC trend, open team workload, filtering and locking. Desktop English and 320-pixel Urdu browser checks used isolated fixtures. Review added protection against outdated responses and clarified Urdu date headings. 36 Python and 25 JavaScript tests passed | [Metric definitions](demo-complaint-workflow.md#complaint-overview) |
 | Application structure | Separated Next.js pages and FastAPI endpoints with independent builds and tests. Passed 37 backend checks and 25 frontend checks. The isolated Edge workflow covers submission, Urdu tracking and staff locking | [Architecture](architecture.md#service-boundary) |
+| Next.js visual redesign | Added shared navigation, a Lahore illustration, Tailwind CSS and shadcn/ui buttons and cards. Tested the English and Urdu workflows at 1440 and 375 pixels in Edge | [Browser checks](interface-redesign.md#responsive-workflow-tests) |
 
 ## Open work
 
