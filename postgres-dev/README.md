@@ -1,6 +1,6 @@
 # PostgreSQL development environment
 
-This optional environment is separate from the [SQLite application](../README.md). Docker runs an empty database for development. FastAPI still uses SQLite. No complaint records, application credentials or NYC data are mounted here.
+This optional environment is separate from the [SQLite application](../README.md). Docker runs an empty database for development. FastAPI still uses SQLite. No SQLite files, demo staff keys or NYC data are mounted here.
 
 ## Start and check
 
@@ -10,16 +10,39 @@ Run these commands in PowerShell from the repository root with Docker Desktop ru
 docker compose -f postgres-dev/compose.yaml build tools
 docker compose -f postgres-dev/compose.yaml up -d --wait db
 docker compose -f postgres-dev/compose.yaml ps
+docker compose -f postgres-dev/compose.yaml exec -T db psql -X -U postgres -d resolveai_dev -f /docker-entrypoint-initdb.d/20-permissions.sql
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps appcheck
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools
 ```
 
-The first command is needed on a new checkout and after changes to the tools. The last command runs [check.py](check.py). Expect a non-admin connection with permission to use and create objects in the development public schema, a successful Urdu text round trip and zero user tables or revisions. The check deliberately fails if application tables or revisions appear. Revise that expectation when schema work is approved.
+Build the shared client image first. A new cluster runs [permissions.sql](permissions.sql) automatically. The explicit administrator command upgrades an existing development cluster and can be repeated without rotating passwords. It creates missing logins and the empty portal schema, restricts privileges on the database and public schema, and sets each login's search path. Run it only in this dedicated project.
+
+The last three commands run [check.py](check.py) separately with each login. Each client verifies its expected credential mount, connected role, default schema and portal ownership. Expect restricted permissions, successful Urdu text checks and zero application tables. The migrator also checks for applied revisions in `portal`. Update these expectations before introducing migrations.
+
+## Database permissions
+
+| Login | Allowed work in resolveai_dev |
+| --- | --- |
+| postgres | Administer this cluster through the database container. Never use for application traffic. |
+| resolveai_migrator | Own the portal schema and manage its objects through Alembic. |
+| resolveai_app | Use the portal schema. Future migrations must explicitly grant access to approved tables and columns. |
+| developer | Run temporary model tests. No access to portal objects. |
+
+None of the three client roles can create schemas or write to the public schema. Among these clients only the developer can create temporary tables. App queries should name the schema explicitly, for example `portal.teams`. Future migrations should grant only required operations and keep membership history, sensitive columns and Alembic metadata protected. Application authorization must still check the individual resident or staff member. The app login is a test client only. FastAPI still uses SQLite.
+
+Test the boundaries using the database container's local administrator connection. The [permission test](test_permissions.sql) switches roles inside one transaction, verifies new objects are private, grants access to example columns and checks that unauthorized operations fail. It rolls back all objects and grants. The second command verifies the database is still empty.
+
+```powershell
+Get-Content -Raw postgres-dev/test_permissions.sql | docker compose -f postgres-dev/compose.yaml exec -T db psql -X -U postgres -d resolveai_dev
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator
+```
 
 To inspect the [Alembic environment](alembic/env.py) without applying a migration, run the following while the database is healthy.
 
 ```powershell
-docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools alembic current --verbose
-docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools alembic heads
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic current --verbose
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic heads
 ```
 
 An empty revision list is expected. The tools image includes the models, Alembic’s template and an empty versions directory. Alembic can read the model metadata. No revision or permanent application table has been created.
@@ -56,7 +79,7 @@ With Docker Desktop and Python 3.11 installed, run the following from the projec
 python postgres-dev/test_setup.py -v
 ```
 
-The [tests](test_setup.py) inspect the Compose settings and exercise the credential setup command with disposable files in memory. They check file permissions, reuse at restart and the missing-password case. They do not connect to the live database or mount its volumes.
+The [tests](test_setup.py) inspect the Compose settings and exercise the credential setup command with disposable files in memory. They check client isolation, file permissions, upgrades, reuse at restart and rejection of missing, malformed or duplicate passwords. They do not connect to the live database or mount its volumes.
 
 ## Stop safely
 
@@ -64,18 +87,18 @@ The [tests](test_setup.py) inspect the Compose settings and exercise the credent
 docker compose -f postgres-dev/compose.yaml stop db
 ```
 
-Restart with the same `up` command above. Keep the project name and all three volumes together. Do not remove volumes to troubleshoot a login failure.
+Restart with the same `up` command above. Keep the project name and all five volumes together. Do not remove volumes to troubleshoot a login failure.
 
 ## How it works
 
 - [Compose](compose.yaml) creates project `resolveai-pgdev` on an internal network. Only containers on that network use `db:5432`. No database port is published on the host.
-- The startup credentials service generates separate random passwords in Docker volumes `admin_secret` and `dev_secret`. It exits after checking them. On subsequent starts it reuses the files. The database process can read both files. The tools group can read only the developer file. The startup service inspects the cluster volume read-only for its initialization marker. Docker administrators can access these volumes. Never print, export or commit them.
-- PostgreSQL stores its cluster in `pgdata`. The [initialization script](init-role.sql) creates a developer login on first initialization only. It can create objects in the development database’s public schema and cannot administer the server. Replacing a password file alone does not change an existing database role.
-- [SQLAlchemy and Psycopg](connection.py) connect only to `resolveai_dev` as `developer`. The tools have no administrator password mount. Direct dependencies are pinned in [requirements.txt](requirements.txt).
+- The startup service stores passwords in four private Docker volumes. PostgreSQL reads all four. Each client mounts only its own credential read-only. Docker administrators can access volumes. Never print, export or commit them.
+- PostgreSQL stores the cluster in `pgdata`. The [initialization script](init-role.sql) creates the developer account. On the first upgrade, the credentials service adds the migrator and app files and records a marker in the admin volume. Missing credentials after that stop startup. Replacing a password file does not rotate an existing database login.
+- [SQLAlchemy and Psycopg](connection.py) target only `resolveai_dev`. Direct dependencies are pinned in [requirements.txt](requirements.txt).
 - If startup fails, check `docker compose -f postgres-dev/compose.yaml ps -a`. An exited credentials container with code 0 is normal. If an existing cluster is missing a password file, startup stops. Restore the matching secret volume before retrying. The health check tests server readiness. Run the connection check to verify the login and permissions.
 
 ## Verification record
 
 On 19 December 2026 the local PostgreSQL 17.12 environment passed package, connection, Unicode and empty-schema checks after a stop and restart. Alembic reported no local or applied revisions. The existing frontend and API retained their container IDs. Both original demo reports were still readable through the tracking API. Both isolation and credential lifecycle tests passed. No private report details or keys are recorded here.
 
-The remaining [database design](../docs/database-design.md), permanent schema and application integration still require review. The development login currently has public-schema permissions. Plan ownership and permissions for the proposed `portal` schema before any migration.
+On 20 December 2026 all three client logins, two startup tests and eleven model tests passed. The app could read and update approved sample fields. PostgreSQL rejected thirteen unauthorized app operations, including changing an ID and running a private function. The probe rolled back, leaving zero application tables and no Alembic revisions. Review grants for the first four tables against the [database design](../docs/database-design.md) before migration.

@@ -8,4 +8,3 @@ BEGIN
 END
 $setup$;
 GRANT CONNECT ON DATABASE resolveai_dev TO developer;
-GRANT USAGE, CREATE ON SCHEMA public TO developer;

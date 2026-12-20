@@ -5,13 +5,17 @@ from sqlalchemy import URL, create_engine
 from sqlalchemy.pool import NullPool
 
 
-def development_engine():
-    password = Path("/developer/password").read_text(encoding="ascii").strip()
+LOGINS = {"developer": "developer", "migrator": "resolveai_migrator", "app": "resolveai_app"}
+
+
+def development_engine(account="developer"):
+    username = LOGINS[account]
+    password = Path(f"/{account}/password").read_text(encoding="ascii").strip()
     if not password:
         raise RuntimeError("Missing PostgreSQL development credential")
     url = URL.create(
         "postgresql+psycopg",
-        username="developer",
+        username=username,
         password=password,
         host="db",
         port=5432,

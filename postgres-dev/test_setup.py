@@ -20,14 +20,19 @@ class DevelopmentSetup(unittest.TestCase):
     def test_isolation(self):
         self.assertEqual(self.config["name"], "resolveai-pgdev")
         self.assertTrue(self.config["networks"]["default"]["internal"])
-        self.assertEqual(set(self.config["volumes"]), {"pgdata", "dev_secret", "admin_secret"})
+        self.assertEqual(set(self.config["volumes"]), {
+            "pgdata", "dev_secret", "admin_secret", "app_secret", "migrator_secret"
+        })
         self.assertFalse(self.services["db"].get("ports"))
-        tools = self.services["tools"]
-        self.assertTrue(tools["read_only"])
-        self.assertEqual(len(tools["volumes"]), 1)
-        mount = tools["volumes"][0]
-        self.assertEqual(mount["source"], "dev_secret")
-        self.assertTrue(mount["read_only"])
+        for service, secret in (("tools", "dev"), ("appcheck", "app"), ("migrator", "migrator")):
+            client = self.services[service]
+            self.assertTrue(client["read_only"])
+            mount, = client["volumes"]
+            self.assertEqual(mount["source"], secret + "_secret")
+            account = "developer" if service == "tools" else secret
+            self.assertEqual(mount["target"], "/" + account)
+            self.assertEqual(client["command"], ["python", "check.py", account])
+            self.assertTrue(mount["read_only"])
 
     def test_credential_lifecycle(self):
         init = self.services["credentials"]
@@ -45,15 +50,33 @@ class DevelopmentSetup(unittest.TestCase):
         if cmp -s /admin/password /developer/password; then exit 1; fi
         cp /developer/password /developer/original
         touch /cluster/PG_VERSION
+        # Simulate a cluster created before the two new accounts existed.
+        mv /admin/roles-ready /admin/old-marker
+        mv /app/password /app/old
+        mv /migrator/password /migrator/old
         setup
+        test "$(stat -c %a /app/password)" = 440
+        test "$(stat -c %a /migrator/password)" = 440
+        if cmp -s /app/password /migrator/password; then exit 1; fi
+        cp /app/password /app/original
+        setup
+        cmp -s /app/original /app/password
         cmp -s /developer/original /developer/password
-        mv /developer/password /developer/missing
+        for dir in /admin /developer /app /migrator; do
+            mv "$dir/password" "$dir/missing"
+            if setup 2>/dev/null; then exit 1; fi
+            test ! -e "$dir/password"
+            mv "$dir/missing" "$dir/password"
+        done
+        cp /migrator/password /app/password
         if setup 2>/dev/null; then exit 1; fi
-        test ! -e /developer/password
+        head -c 65 /dev/zero > /app/password
+        if setup 2>/dev/null; then exit 1; fi
         """
         # No Compose mounts, real passwords, or database processes in this test.
         docker("run", "--rm", "--network", "none", "--tmpfs", "/cluster",
                "--tmpfs", "/admin", "--tmpfs", "/developer",
+               "--tmpfs", "/app", "--tmpfs", "/migrator",
                "--entrypoint", "/bin/sh", init["image"], "-c", script)
 
 

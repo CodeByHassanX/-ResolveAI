@@ -1,5 +1,16 @@
 name: resolveai-pgdev
 
+x-client: &client
+  profiles: [tools]
+  image: resolveai-pgdev-tools
+  pull_policy: never
+  depends_on:
+    db:
+      condition: service_healthy
+  read_only: true
+  tmpfs:
+    - /tmp
+
 services:
   # Named volumes keep credentials out of the checkout and Compose environment.
   credentials:
@@ -8,9 +19,10 @@ services:
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
-        for dir in /admin /developer; do
+        for dir in /admin /developer /migrator /app; do
           if [ ! -e "$$dir/password" ]; then
-            if [ -e /cluster/PG_VERSION ]; then
+            # Allow the two new volumes once when upgrading an existing cluster.
+            if [ -e /cluster/PG_VERSION ] && { [ "$$dir" = /admin ] || [ "$$dir" = /developer ] || [ -e /admin/roles-ready ]; }; then
               echo "Existing cluster is missing a credential. Restore the matching secret volume." >&2
               exit 1
             fi
@@ -19,17 +31,28 @@ services:
             test "$$(wc -c < "$$dir/new")" -eq 65
             mv "$$dir/new" "$$dir/password"
           fi
-          test -f "$$dir/password"
-          test "$$(wc -c < "$$dir/password")" -eq 65
+          if ! test -f "$$dir/password" || ! test "$$(wc -c < "$$dir/password")" -eq 65 || ! grep -Eq '^[A-Za-z0-9+/]{64}$$' "$$dir/password"; then
+            echo "Invalid credential file. Restore the matching secret volume." >&2
+            exit 1
+          fi
+        done
+        for pair in admin/developer admin/migrator admin/app developer/migrator developer/app migrator/app; do
+          if cmp -s "/$${pair%/*}/password" "/$${pair#*/}/password"; then
+            echo "Database credentials must be distinct." >&2
+            exit 1
+          fi
         done
         chown postgres:postgres /admin/password
         chmod 0400 /admin/password
-        chown postgres:10001 /developer/password
-        chmod 0440 /developer/password
+        chown postgres:10001 /developer/password /migrator/password /app/password
+        chmod 0440 /developer/password /migrator/password /app/password
+        touch /admin/roles-ready
     volumes:
       - pgdata:/cluster:ro
       - admin_secret:/admin
       - dev_secret:/developer
+      - migrator_secret:/migrator
+      - app_secret:/app
 
   db:
     image: postgres:17-alpine
@@ -43,7 +66,10 @@ services:
       - pgdata:/var/lib/postgresql/data
       - admin_secret:/admin:ro
       - dev_secret:/developer:ro
+      - migrator_secret:/migrator:ro
+      - app_secret:/app:ro
       - ./init-role.sql:/docker-entrypoint-initdb.d/10-role.sql:ro
+      - ./permissions.sql:/docker-entrypoint-initdb.d/20-permissions.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "developer", "-d", "resolveai_dev"]
       interval: 3s
@@ -52,16 +78,23 @@ services:
       start_period: 10s
 
   tools:
-    profiles: [tools]
+    <<: *client
+    command: ["python", "check.py", "developer"]
     build: .
-    depends_on:
-      db:
-        condition: service_healthy
     volumes:
       - dev_secret:/developer:ro
-    read_only: true
-    tmpfs:
-      - /tmp
+
+  migrator:
+    <<: *client
+    command: ["python", "check.py", "migrator"]
+    volumes:
+      - migrator_secret:/migrator:ro
+
+  appcheck:
+    <<: *client
+    command: ["python", "check.py", "app"]
+    volumes:
+      - app_secret:/app:ro
 
 networks:
   default:
@@ -71,3 +104,5 @@ volumes:
   pgdata:
   admin_secret:
   dev_secret:
+  migrator_secret:
+  app_secret:

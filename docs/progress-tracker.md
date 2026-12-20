@@ -1,6 +1,6 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-20 · **Stage** Local prototype · **Next step** Review PostgreSQL permissions before migration planning
+**Review date** 2026-12-20 · **Stage** Local prototype · **Next step** Plan grants for the first four tables
 
 ## Milestones
 
@@ -23,10 +23,11 @@
 | SQLite inventory and backup | Rechecked both backups against the manifest and restored each in memory. At capture, Docker had two complaints in review, one unassigned and no pending disputes. Native complaint store empty. No migration performed | [Inventory and verification](sqlite-backup-inventory.md) |
 | PostgreSQL development | Reviewed the isolated Docker setup. Credential recovery safeguards, isolation, SQLAlchemy, Psycopg and Alembic checks passed after restart. Zero application tables or revisions. Both SQLite reports remained trackable | [Development setup](../postgres-dev/README.md) |
 | Account and team models | Eleven PostgreSQL integration tests passed with temporary tables. No permanent user tables or Alembic revisions. SQLite remains separate | [Model checks](../postgres-dev/README.md#test-the-account-and-team-models) |
+| PostgreSQL permissions | Verified separate migrator, app and developer logins. Denied thirteen unauthorized app operations. Checked credential isolation and startup safeguards. No migration or permanent test tables | [Permission checks](../postgres-dev/README.md#database-permissions) |
 
 ## Open work
 
-- Review direct database write restrictions and proposed portal schema permissions before preparing a migration.
+- Define grants by table and column for the first four models. Protect membership history against direct writes and keep migration metadata private before preparing a migration.
 - Preserve the [assignment history gaps](sqlite-backup-inventory.md#complaint-inventory) in rehearsal data. Repeat the backup and restore check after writes are paused.
 - Agree on the [migration and continuity plan](database-design.md#sqlite-migration-strategy) for open complaints and pending reviews. Obtain approval before implementation and rehearse migration and rollback with fictional records before cutover.
 - Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Check that users understand guest codes cannot be recovered, set lookup limits and agree on access to older complaints.
