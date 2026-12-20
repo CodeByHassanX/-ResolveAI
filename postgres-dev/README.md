@@ -22,7 +22,31 @@ docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools alembic cur
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools alembic heads
 ```
 
-An empty revision list is expected. The image includes Alembic’s template and the empty versions directory. The tools container is read-only and temporary. No models, revision generation workflow or schema migrations are enabled for this phase.
+An empty revision list is expected. The tools image includes the models, Alembic’s template and an empty versions directory. Alembic can read the model metadata. No revision or permanent application table has been created.
+
+## Test the account and team models
+
+After building the tools and starting the development database above, run these commands from the repository root.
+
+```powershell
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools python -m unittest -v test_models
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools
+```
+
+The [eleven integration tests](test_models.py) map the proposed `portal` schema to PostgreSQL’s connection-local `pg_temp` schema. They check that all four tables are temporary, use fictional accounts and roll back the transaction before closing the connection. The second command independently checks for zero user tables and no revisions. Neither command uses SQLite.
+
+| [Model](models.py) | Purpose |
+| --- | --- |
+| Role | Defines the three permitted account roles. Guests have no account role. |
+| User | Stores a unique normalized email, a password hash and verification and suspension times. The default role is resident. |
+| Team | Identifies a team by a unique nonblank name and records whether it is active. |
+| TeamMembership | Links a staff member to a team and records the granting administrator and start and end times. |
+
+For a transfer, end the current membership and flush that change before adding the new one in the same transaction. A PostgreSQL partial unique index prevents two open memberships for one staff member. Foreign keys protect referenced records.
+
+Before changing a staff member's role, end their open membership and flush the change in the same transaction. The ORM checks the stored end date so a session with outdated data cannot replace it. The regression test simulates a separate update within one connection. Suspending an account preserves its membership history. Future access checks must deny suspended accounts even if a membership remains open.
+
+Normal SQLAlchemy ORM writes check account roles, verification, suspension and team availability when granting membership. They also prevent deleting or rewriting past memberships. Bulk writes and direct SQL bypass these ORM checks. Future application code must check the signed-in actor and current access on every request. No login, password hashing workflow or public registration is connected yet. Test hash values are placeholders.
 
 ## Test startup safeguards
 
@@ -54,4 +78,4 @@ Restart with the same `up` command above. Keep the project name and all three vo
 
 On 19 December 2026 the local PostgreSQL 17.12 environment passed package, connection, Unicode and empty-schema checks after a stop and restart. Alembic reported no local or applied revisions. The existing frontend and API retained their container IDs. Both original demo reports were still readable through the tracking API. Both isolation and credential lifecycle tests passed. No private report details or keys are recorded here.
 
-The [database design](../docs/database-design.md) remains a proposal. Migration and account implementation require separate decisions.
+The remaining [database design](../docs/database-design.md), permanent schema and application integration still require review. The development login currently has public-schema permissions. Plan ownership and permissions for the proposed `portal` schema before any migration.

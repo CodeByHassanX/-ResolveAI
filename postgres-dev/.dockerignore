@@ -2,6 +2,8 @@
 !requirements.txt
 !connection.py
 !check.py
+!models.py
+!test_models.py
 !alembic.ini
 !alembic/
 **/__pycache__
