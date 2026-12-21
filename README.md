@@ -1,5 +1,7 @@
 # ResolveAI
 
+**Optional preview** · [Try resident registration](docs/resident-registration.md) in English or Urdu with a temporary PostgreSQL database. Guest complaints still work without an account.
+
 **Municipal complaint tracking and service-request analysis**
 
 ResolveAI explores two questions. Can a resident follow a complaint from submission through reopening? Can an analyst spot a record that needs review without changing the source data?

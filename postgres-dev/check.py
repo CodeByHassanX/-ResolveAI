@@ -115,7 +115,7 @@ def check(account, after_first=False):
         applied = ()
         if account == "migrator":
             applied = MigrationContext.configure(db, opts={"version_table_schema": "portal"}).get_current_heads()
-        if scripts.get_heads() != [REVISION]:
+        if scripts.get_heads() != ["0002_resident_signup"] or scripts.get_revision("0002_resident_signup").down_revision != REVISION:
             raise RuntimeError("Unexpected local revision head")
         if after_first:
             if applied != (REVISION,):

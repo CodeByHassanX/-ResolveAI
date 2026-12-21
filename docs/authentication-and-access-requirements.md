@@ -1,6 +1,6 @@
 # ResolveAI authentication and role-based access
 
-**Status** Reviewed draft · **Scope** Fictional complaint pilot · **Implementation** Not started. Product decisions remain open.
+**Status** Reviewed draft · **Scope** Fictional complaint pilot · **Implementation** [Resident signup](resident-registration.md) is available in an isolated preview. Verification, login and complaint ownership remain proposed.
 
 Authentication answers “Who is signed in?” Authorization answers “What may that person do with this complaint?” Account roles, ownership and team membership determine access. A guest instead uses a private code for one complaint.
 

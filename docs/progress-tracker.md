@@ -1,6 +1,12 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-21 · **Stage** Local prototype · **Next step** Plan authenticated API integration
+**Stage** Local prototype · **Next step** Design email verification and sign-in before linking complaints to accounts
+
+## Resident registration preview
+
+Development reached `0001_accounts_and_teams`. The separate [registration preview](resident-registration.md) exercises `0002_resident_signup` on temporary PostgreSQL. Signup creates unverified residents only. Tests covered simultaneous duplicate requests, salted password hashes, restricted access, rollback and guest use during a signup outage. Existing SQLite complaints remain separate.
+
+Pending work includes persistent signup activation, email verification, login, session management and complaint ownership. Earlier milestones below describe the state at each review.
 
 ## Milestones
 
@@ -33,7 +39,7 @@ All 12 [workflow scenarios](inactive-team-permissions.md#acceptance-scenarios) p
 
 ## First migration review
 
-On 21 December 2026 both [private SQLite backups](sqlite-backup-inventory.md#recovery-rehearsal-on-21-december-2026) restored in memory and matched the current sources. The [PostgreSQL preflight](first-migration-plan.md#development-readiness-and-checks) confirmed an empty target and the expected pending revision. The read-only checker accepted the correct first revision and rejected six incorrect states in a disposable rehearsal. Persistent upgrade remains pending.
+On 21 December 2026 both [private SQLite backups](sqlite-backup-inventory.md#recovery-rehearsal-on-21-december-2026) restored in memory and matched the current sources. The [PostgreSQL preflight](first-migration-plan.md#development-readiness-and-checks) confirmed an empty target and the expected pending revision. The read-only checker accepted the correct first revision and rejected six incorrect states in a disposable rehearsal. The subsequent development upgrade reached `0001_accounts_and_teams`. Signup remains isolated in the preview.
 
 The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. Revision `0001_accounts_and_teams` passed all 19 tests covering readiness, fresh upgrade and rollback in disposable PostgreSQL only. It seeds three roles and no teams. The pilot allows backend visibility of inactive team names for administration and history.
 

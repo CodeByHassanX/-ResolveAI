@@ -7,7 +7,7 @@ let sessionToken='',staffKey='',selected=null,staffOffset=0,staffEpoch=0,queueRe
 const transitions={'Submitted':['In review'],'In review':['In progress','Resolved'],'In progress':['In review','Resolved'],'Resolved':['In review']};
 const node=(tag,value,className)=>{const n=document.createElement(tag);if(value!==undefined)UI.set(n,value);if(className)n.className=className;return n;};
 function fail(error){if(el('demo-error'))UI.set(el('demo-error'),error.message);}
-const sessionReady=el('complaint-form')||el('track-form')||el('staff-login')
+const sessionReady=el('complaint-form')||el('track-form')||el('staff-login')||el('signup-form')
  ? fetch('/api/session').then(async response=>{if(!response.ok)throw new Error('Could not start a local session. Refresh and try again.');sessionToken=(await response.json()).review_token;}).catch(error=>{fail(error);throw error;})
  : Promise.resolve();
 // Keep an early session failure visible without an unhandled rejection.
@@ -27,6 +27,32 @@ async function call(url,body,staff=false){
  if(body&&el('demo-error'))el('demo-error').textContent='';
  return result;
 }
+on('signup-form','submit',async event=>{
+ event.preventDefault();
+ const form=event.target,button=form.querySelector('button'),password=el('signup-password');
+ if(button.disabled)return;
+ el('signup-result').textContent='';
+ // HTML maxlength truncates pasted input and counts UTF-16 units. Match Python's code points.
+ const length=Array.from(password.value).length;
+ if(length<15||length>128||!password.value.trim()){
+  UI.set(el('demo-error'),'Use 15 to 128 characters.');
+  password.focus();
+  return;
+ }
+ button.disabled=true;
+ try{
+  await call('/api/auth/register',{email:el('signup-email').value,password:password.value});
+  form.reset();
+  UI.set(el('signup-result'),'Request received. You can still submit complaints as a guest.');
+ }catch(error){
+  const message=error.status===422?'Check the email and password.':
+    error.status===429?'Please try again later.':'Registration is unavailable. You can continue as a guest.';
+  UI.set(el('demo-error'),message);
+ }finally{
+  password.value='';
+  button.disabled=false;
+ }
+});
 function statusPill(status){const suffix={'In review':'review','In progress':'progress','Resolved':'resolved'}[status]||'submitted';return node('span',status,'status-pill status-'+suffix);}
 function original(tag,value,className){
  const element=node(tag,undefined,className);

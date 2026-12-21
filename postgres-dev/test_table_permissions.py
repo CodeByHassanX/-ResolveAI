@@ -19,8 +19,8 @@ for dir in /admin /developer /migrator /app; do
     head -c 48 /dev/urandom | base64 > "$dir/password"
     chown postgres:postgres "$dir/password"
 done
-chown postgres:10001 /migrator/password
-chmod 0440 /migrator/password
+chown postgres:10001 /migrator/password /app/password
+chmod 0440 /migrator/password /app/password
 exec docker-entrypoint.sh postgres -c resolveai.disposable=on
 """
 PSQL = """
@@ -49,11 +49,14 @@ class DisposablePostgres(unittest.TestCase):
         cls.secret = docker("volume", "create", "--driver", "local", "--opt", "type=tmpfs",
                             "--opt", "device=tmpfs", "--opt", "o=size=1m").stdout.strip()
         cls.addClassCleanup(docker, "volume", "rm", cls.secret)
+        cls.app_secret = docker("volume", "create", "--driver", "local", "--opt", "type=tmpfs",
+                                "--opt", "device=tmpfs", "--opt", "o=size=1m").stdout.strip()
+        cls.addClassCleanup(docker, "volume", "rm", cls.app_secret)
         server = docker(
             "run", "--rm", "-d", "--network", cls.network, "--network-alias", "db",
             "--label", "resolveai.permission-test=true",
             "--tmpfs", "/var/lib/postgresql/data", "--tmpfs", "/admin",
-            "--tmpfs", "/developer", "-v", f"{cls.secret}:/migrator", "--tmpfs", "/app",
+            "--tmpfs", "/developer", "-v", f"{cls.secret}:/migrator", "-v", f"{cls.app_secret}:/app",
             "-v", f"{ROOT / 'init-role.sql'}:/docker-entrypoint-initdb.d/10-role.sql:ro",
             "-v", f"{ROOT / 'permissions.sql'}:/docker-entrypoint-initdb.d/20-permissions.sql:ro",
             "-e", "POSTGRES_DB=resolveai_dev", "-e", "POSTGRES_PASSWORD_FILE=/admin/password",
@@ -330,7 +333,19 @@ class TablePermissions(DisposablePostgres):
         """)
 
     def test_model_alignment(self):
-        self.client("alembic", "check")
+        # Alembic's CLI check requires head. This suite deliberately targets revision one.
+        self.client("python", "-c", """
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
+from connection import development_engine
+from models import Base
+with development_engine('migrator', for_alembic=True).connect() as db:
+    ctx = MigrationContext.configure(db, opts=dict(include_schemas=True, version_table_schema='portal',
+        include_name=lambda name, kind, parents: kind != 'schema' or name == 'portal'))
+    changes = compare_metadata(ctx, Base.metadata)
+    if changes:
+        raise RuntimeError(str(changes))
+""")
 
     def test_repeat_upgrade(self):
         snapshot = """

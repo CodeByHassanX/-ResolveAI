@@ -73,6 +73,9 @@ export default function Home() {
                 <ShieldCheck size={17} className="shrink-0" />
                 Fictional reports only. Nothing is sent to an authority.
               </p>
+              <a className="back-link mt-4" href="/register">
+                Register as a resident
+              </a>
             </div>
             <div className="city-scene" aria-hidden="true" />
           </div>

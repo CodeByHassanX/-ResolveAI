@@ -2,6 +2,17 @@
 // Only interface copy is translated. Never pass resident or agency text to this dictionary.
 const UI = (() => {
  const ur = {
+  "Register as a resident":"بطور شہری رجسٹر ہوں",
+  "Use a fictional email and a unique test password. Email verification and sign-in are not available yet.":"فرضی ای میل اور منفرد آزمائشی پاس ورڈ استعمال کریں۔ ای میل کی تصدیق اور سائن ان ابھی دستیاب نہیں ہیں۔",
+  "Email address":"ای میل پتہ",
+  "Password":"پاس ورڈ",
+  "Use 15 to 128 characters.":"۱۵ سے ۱۲۸ حروف استعمال کریں۔",
+  "Request registration":"رجسٹریشن کی درخواست دیں",
+  "Continue as guest":"بطور مہمان جاری رکھیں",
+  "Request received. You can still submit complaints as a guest.":"درخواست موصول ہو گئی۔ آپ بطور مہمان شکایات درج کر سکتے ہیں۔",
+  "Check the email and password.":"ای میل اور پاس ورڈ چیک کریں۔",
+  "Please try again later.":"کچھ دیر بعد دوبارہ کوشش کریں۔",
+  "Registration is unavailable. You can continue as a guest.":"رجسٹریشن دستیاب نہیں ہے۔ آپ بطور مہمان جاری رکھ سکتے ہیں۔",
   "Find your report":"اپنی شکایت تلاش کریں",
   "Complaint details":"شکایت کی تفصیل",
   "Home":"مرکزی صفحہ",

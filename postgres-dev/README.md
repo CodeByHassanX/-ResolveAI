@@ -1,6 +1,8 @@
 # PostgreSQL development environment
 
-This optional environment is separate from the [SQLite application](../README.md). Docker runs an empty database for development. FastAPI still uses SQLite. No SQLite files, demo staff keys or NYC data are mounted here.
+This environment is separate from the [SQLite application](../README.md). Development is at `0001_accounts_and_teams`. The [signup preview](../docs/resident-registration.md) uses its own temporary database. No SQLite files, demo staff keys or NYC data are mounted here.
+
+The empty-database instructions below apply only to a fresh cluster. For development at 0001 use the [first revision checker](../docs/first-migration-plan.md#after-an-approved-first-upgrade-only). Skip the historical head comparison and Alembic drift check while 0002 is pending.
 
 ## Start and check
 
@@ -31,7 +33,7 @@ The default checker expects a pending revision. For the separate read-only check
 | resolveai_app | Use the portal schema. Future migrations must explicitly grant access to approved tables and columns. |
 | developer | Run temporary model tests. No access to portal objects. |
 
-None of the three client roles can create schemas or write to the public schema. Among these clients only the developer can create temporary tables. App queries should name the schema explicitly, for example `portal.teams`. Future migrations should grant only required operations and keep membership history, sensitive columns and Alembic metadata protected. Application authorization must still check the individual resident or staff member. The app login is a test client only. FastAPI still uses SQLite.
+None of the three client roles can create schemas or write to the public schema. Among these clients only the developer can create temporary tables. App queries should name the schema explicitly, for example `portal.teams`. Future migrations should grant only required operations and keep membership history, sensitive columns and Alembic metadata protected. Application authorization must still check the individual resident or staff member. The permanent app login has reference reads only. The separate signup preview grants execution of one registration function to its own app login.
 
 Test the boundaries using the database container's local administrator connection. The [permission test](test_permissions.sql) switches roles inside one transaction, verifies new objects are private, grants access to example columns and checks that unauthorized operations fail. It rolls back all objects and grants. The second command verifies the database is still empty.
 
@@ -47,7 +49,7 @@ docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic 
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic heads
 ```
 
-On the untouched development database, expect no current revision. The local head is [0001_accounts_and_teams](alembic/versions/0001_accounts_and_teams.py). Building the image packages the revision without applying it.
+On a fresh database, expect no current revision. The local head is [0002_resident_signup](alembic/versions/0002_resident_signup.py). Building the image packages the revisions without applying them.
 
 ## Test the account and team models
 
@@ -71,7 +73,7 @@ For a transfer, end the current membership and flush that change before adding t
 
 Before changing a staff member's role, end their open membership and flush the change in the same transaction. The ORM checks the stored end date so a session with outdated data cannot replace it. The regression test simulates a separate update within one connection. Suspending an account preserves its membership history. Future access checks must deny suspended accounts even if a membership remains open.
 
-Normal SQLAlchemy ORM writes check account roles, verification, suspension and team availability when granting membership. They also prevent deleting or rewriting past memberships. Bulk writes and direct SQL bypass these ORM checks. Future application code must check the signed-in actor and current access on every request. No login, password hashing workflow or public registration is connected yet. Test hash values are placeholders.
+Normal SQLAlchemy ORM writes check account roles, verification, suspension and team availability when granting membership. They also prevent deleting or rewriting past memberships. Bulk writes and direct SQL bypass these ORM checks. Future application code must check the signed-in actor and current access on every request. The model fixtures use placeholder hashes. The [separate signup preview](../docs/resident-registration.md) hashes test passwords with Argon2id. Sign-in remains pending.
 
 ## Test the four proposed tables
 

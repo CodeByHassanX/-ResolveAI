@@ -1,0 +1,55 @@
+# Standalone local preview. Never merge with the regular Compose projects.
+name: resolveai-signup-preview
+services:
+  credentials:
+    extends:
+      file: postgres-dev/compose.yaml
+      service: credentials
+  db:
+    extends:
+      file: postgres-dev/compose.yaml
+      service: db
+  initialize:
+    build: ./postgres-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - migrator_secret:/migrator:ro
+    command: ["alembic", "upgrade", "0002_resident_signup"]
+    read_only: true
+  resolveai:
+    build: ./backend
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    environment:
+      RESOLVEAI_FRONTEND_PORT: "8092"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/data/state:uid=10001,gid=10001,mode=0700
+    volumes:
+      - app_secret:/run/resolveai-app:ro
+  frontend:
+    build: ./frontend
+    depends_on:
+      resolveai:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8092:3000"
+    networks: [default, web]
+networks:
+  default:
+    internal: true
+  web:
+volumes:
+  pgdata:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=256m
+  admin_secret:
+  dev_secret:
+  migrator_secret:
+  app_secret:

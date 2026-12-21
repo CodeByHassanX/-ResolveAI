@@ -1,8 +1,10 @@
 # First PostgreSQL migration plan
 
+> Historical rehearsal instructions. Development has since reached `0001_accounts_and_teams`. The source tree now includes [resident signup](resident-registration.md) at `0002_resident_signup`. Expect a pending revision on development. Do not use an upgrade to head or expect `alembic check` to pass at 0001 with the newer scripts.
+
 **Disposable rehearsal · 21 December 2026**
 
-Revision [0001_accounts_and_teams](../postgres-dev/alembic/versions/0001_accounts_and_teams.py) has been prepared for review. Only disposable databases have received it. The application continues to use SQLite.
+Revision [0001_accounts_and_teams](../postgres-dev/alembic/versions/0001_accounts_and_teams.py) was rehearsed on disposable databases before the development upgrade. Complaints continue to use SQLite.
 
 ## Scope
 
@@ -40,10 +42,9 @@ Rebuild the tools image with `docker compose -f postgres-dev/compose.yaml build 
 ```powershell
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic current --verbose
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator python check.py migrator --after-first
-docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic check
 ```
 
-Expect the exact revision above, four application tables plus Alembic metadata owned by the migrator, three role codes, empty user, team and membership tables, only the approved schema and column grants, restricted app and developer privileges and the unique open-membership index. Alembic should detect no model changes. The ordinary preflight command expects an empty database and should no longer be used after upgrading.
+Expect the exact revision above, four application tables plus Alembic metadata owned by the migrator, three role codes, empty user, team and membership tables, only the approved schema and column grants, restricted app and developer privileges and the unique open-membership index. The disposable suite checks model alignment at 0001 while 0002 is pending. The ordinary preflight command expects an empty database and should no longer be used after upgrading.
 
 If a check fails, stop before enabling writes. Inspect the revision and schema, keep SQLite serving the demo, and preserve the PostgreSQL state for review. Do not automatically downgrade, remove volumes or restore SQLite over PostgreSQL.
 

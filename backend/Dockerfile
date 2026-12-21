@@ -1,8 +1,9 @@
 FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app/backend
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --create-home appuser && mkdir -p /app/data/state && chown -R appuser:appuser /app
+ARG REQUIREMENTS=requirements.txt
+COPY requirements*.txt ./
+RUN pip install --no-cache-dir -r "$REQUIREMENTS" && useradd --uid 10001 --create-home appuser && mkdir -p /app/data/state && chown -R appuser:appuser /app
 COPY resolveai ./resolveai
 USER appuser
 EXPOSE 8000

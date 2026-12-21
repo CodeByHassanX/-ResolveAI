@@ -8,6 +8,8 @@ The Lahore demo uses fictional reports. The NYC research uses public records. Te
 
 ## Product and engineering
 
+- [Resident registration](resident-registration.md) covers the isolated preview, password hashing, account privileges and tests.
+
 | Document | Purpose |
 | --- | --- |
 | [System architecture](architecture.md) | Trace a complaint and a research record through the system. |

@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from resolveai.core import Snapshot, flags, interval_hours
 from resolveai.demo import install_demo
+from resolveai.registration import install_registration
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,6 +36,7 @@ def create_app(data_dir=None, state_path=None, demo_state_path=None, staff_key=N
         snapshot = None
     database = Path(state_path or ROOT / 'data/state/reviews.sqlite3')
     install_demo(app, demo_state_path or database.parent / 'demo-complaints.sqlite3', token, staff_key)
+    install_registration(app, token)
 
     def data():
         if snapshot is None:
