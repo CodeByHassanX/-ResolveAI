@@ -71,6 +71,23 @@ Before changing a staff member's role, end their open membership and flush the c
 
 Normal SQLAlchemy ORM writes check account roles, verification, suspension and team availability when granting membership. They also prevent deleting or rewriting past memberships. Bulk writes and direct SQL bypass these ORM checks. Future application code must check the signed-in actor and current access on every request. No login, password hashing workflow or public registration is connected yet. Test hash values are placeholders.
 
+## Test the four proposed tables
+
+From the repository root, with Docker Desktop and Python 3.11 available, build the tools image and run the standalone suite. The existing development database can stay stopped.
+
+```powershell
+docker compose -f postgres-dev/compose.yaml build tools
+python postgres-dev/test_table_permissions.py -v
+```
+
+The [runner](test_table_permissions.py) uses the tools image to generate table definitions from the current models. A separate PostgreSQL 17 container runs the role setup scripts and loads the [test fixture](table_permissions_fixture.sql). The fixture includes fictional rows, proposed read permissions and a mock version table. Never load it into the development database.
+
+The server has no external network or published port. Its database and random passwords live in memory. The three logins connect over loopback inside that container. Ordinary tables let the separate connections see the same objects. The runner stops the server and checks its removal during cleanup, including after assertion failures.
+
+The fixture checks the disposable server marker, database and login before inserting records. This guards against accidental use and does not replace access controls. Setup runs in one transaction. Denied queries run in separate transactions so an unexpected write cannot affect later tests. The future-object check removes its sample column and function after use.
+
+Expect five passing tests, a removal message and `OK`. A failed setup or cleanup also fails the run. See [results and limitations](../docs/database-permissions.md#disposable-test-results). This suite is separate from the single-table rollback check above and runs no Alembic migration.
+
 ## Test startup safeguards
 
 With Docker Desktop and Python 3.11 installed, run the following from the project root.

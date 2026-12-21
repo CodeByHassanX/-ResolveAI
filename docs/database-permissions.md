@@ -2,7 +2,7 @@
 
 **Status** Reviewed proposal, pending approval · **Scope** Four tables in the PostgreSQL `portal` schema · **Date** 2026-12-20
 
-The [development environment](../postgres-dev/README.md#database-permissions) has separate logins and an empty schema. Its permission checks used a disposable example table. The following grants and scenarios have **not been implemented or tested** against permanent tables. FastAPI still uses SQLite.
+The [development environment](../postgres-dev/README.md#database-permissions) has separate logins and an empty schema. Five automated checks verified the proposed grants in a separate disposable database. No permanent tables or table grants were created in development. FastAPI still uses SQLite.
 
 This proposal follows the [SQLAlchemy models](../postgres-dev/models.py), [database design](database-design.md#accounts-roles-and-teams) and [access requirements](authentication-and-access-requirements.md#proposed-permissions). The pilot policies still need review.
 
@@ -63,7 +63,7 @@ The following are **future operations**. Keep them closed until their authorizat
 
 ## Security test scenarios
 
-**All scenarios below are planned.** Run DB-01 through DB-05 in a disposable database with fictional rows, the four proposed tables and a mock migration metadata table. Use ordinary tables shared across the test connections. Session-local temporary tables would make a missing table look like denied access. Verify each object exists as its owner first. For forbidden queries require an insufficient-privilege error, and check effective grants after attempted delegation. For each denial, verify protected values remain hidden and no unauthorized changes persist. Test database grants using real client connections. Test people’s permissions separately through FastAPI once available.
+**DB-01 through DB-05 passed in isolation. API-01 through API-07 remain planned.** Database tests verify the shared login's permissions. Testing the permissions of individual residents, staff and administrators requires authenticated FastAPI endpoints.
 
 | ID | Test | Expected result |
 | --- | --- | --- |
@@ -81,3 +81,21 @@ The following are **future operations**. Keep them closed until their authorizat
 | API-07 | Suspend a staff member or change their team, then retry with their old session. | Prior access fails immediately. Historical memberships remain available to authorized administrators. |
 
 **Pending decisions** — Confirm whether inactive team names may be visible to the backend, approve the restricted profile fields, and settle the trusted actor design before enabling protected operations. Review the first migration separately. This document authorizes no database change.
+
+## Disposable test results
+
+On 20 December 2026 the [automated suite](../postgres-dev/test_table_permissions.py) ran against PostgreSQL 17.12 with the [fictional records and proposed grants](../postgres-dev/table_permissions_fixture.sql). Each login connected separately to the same disposable database. The four tables came from the SQLAlchemy models. The migration metadata table was a stand-in created solely for this test.
+
+| Scenario | Result | Observed behavior |
+| --- | --- | --- |
+| DB-01 | Pass | The migrator owned all five tables including the stand-in. Only the four approved column grants appeared. The developer could not read any application table. |
+| DB-02 | Pass | Role codes and the three approved team fields were readable. PostgreSQL denied all six restricted queries. |
+| DB-03 | Pass | PostgreSQL blocked six write or structural operations on each of four tables. An attempted grant left the developer without access to role codes. |
+| DB-04 | Pass | The owner could use a new column and function. The app could use neither. |
+| DB-05 | Pass | Four direct changes failed. The staff role, granting administrator and recorded membership end time stayed unchanged. |
+
+For forbidden queries the suite requires PostgreSQL error code `42501` (insufficient privilege). Missing tables and invalid statements fail the test. A grant attempt can produce a warning, so the suite checks the recipient's effective access afterward.
+
+On 21 December 2026 all five tests passed again on PostgreSQL 17.12 with additional checks for schema ownership, exact schema grants and developer access to the mock version table. A separate review check omitted the disposable marker on a second test server. The fixture refused to load and the transaction rolled back, leaving zero portal tables. Both containers were removed.
+
+Follow the [rerun instructions](../postgres-dev/README.md#test-the-four-proposed-tables). These results cover the proposed grants in the fixture. Recheck the actual migration separately using the [first migration plan](first-migration-plan.md).

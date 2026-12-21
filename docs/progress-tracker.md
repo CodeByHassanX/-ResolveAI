@@ -1,6 +1,6 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-20 · **Stage** Local prototype · **Next step** Confirm table access decisions before testing
+**Review date** 2026-12-21 · **Stage** Local prototype · **Next step** Confirm the first migration scope and read permissions
 
 ## Milestones
 
@@ -24,11 +24,16 @@
 | PostgreSQL development | Reviewed the isolated Docker setup. Credential recovery safeguards, isolation, SQLAlchemy, Psycopg and Alembic checks passed after restart. Zero application tables or revisions. Both SQLite reports remained trackable | [Development setup](../postgres-dev/README.md) |
 | Account and team models | Eleven PostgreSQL integration tests passed with temporary tables. No permanent user tables or Alembic revisions. SQLite remains separate | [Model checks](../postgres-dev/README.md#test-the-account-and-team-models) |
 | PostgreSQL permissions | Verified separate migrator, app and developer logins. Denied thirteen unauthorized app operations. Checked credential isolation and startup safeguards. No migration or permanent test tables | [Permission checks](../postgres-dev/README.md#database-permissions) |
-| Table and column permissions | Reviewed proposed grants and protected fields for four tables. Five database and seven API scenarios remain unexecuted. No table grants applied or migration run | [Permission proposal](database-permissions.md) |
+| Table and column permissions | Reviewed proposed grants and protected fields for four tables. Seven API scenarios remain planned | [Permission proposal](database-permissions.md) |
+| Disposable PostgreSQL tests | DB-01 through DB-05 passed on PostgreSQL 17.12. Verified container removal. No migration or persistent table grants | [Results](database-permissions.md#disposable-test-results) and [rerun instructions](../postgres-dev/README.md#test-the-four-proposed-tables) |
+
+## First migration review
+
+The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. No revision has been written or applied. Team seed data and visibility of inactive teams remain open decisions.
 
 ## Open work
 
-- Confirm [proposed grants](database-permissions.md#initial-grants-for-resolveai_app), inactive team visibility and profile fields. After approval, run [DB-01 through DB-05](database-permissions.md#security-test-scenarios) in a disposable database before the first migration. Define how to verify the acting user before enabling protected operations. API scenarios depend on future authentication and endpoints.
+- Confirm [proposed grants](database-permissions.md#initial-grants-for-resolveai_app), inactive team visibility and profile fields. Review the first migration separately and verify its actual grants in isolation when available. Define how to verify the acting user before enabling protected operations. API scenarios depend on future authentication and endpoints.
 - Preserve the [assignment history gaps](sqlite-backup-inventory.md#complaint-inventory) in rehearsal data. Repeat the backup and restore check after writes are paused.
 - Agree on the [migration and continuity plan](database-design.md#sqlite-migration-strategy) for open complaints and pending reviews. Obtain approval before implementation and rehearse migration and rollback with fictional records before cutover.
 - Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Check that users understand guest codes cannot be recovered, set lookup limits and agree on access to older complaints.
