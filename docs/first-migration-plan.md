@@ -27,9 +27,29 @@ Preserve database-generated UUIDs and timezone-aware creation and start times. T
 - The app receives read access only to `roles.code` and `teams.id`, `teams.name`, `teams.active`. The [isolated team pilot](inactive-team-permissions.md) retains backend visibility of inactive teams for administration and history. Verify server-side filtering before live use.
 - Keep all app writes and protected account reads closed. Review [protected operations](database-permissions.md#protected-columns-and-permitted-workflows) before enabling them.
 
+## Development readiness and checks
+
+**21 December 2026** — Verified project `resolveai-pgdev`, service `db`, internal endpoint `db:5432`, database `resolveai_dev`, schema `portal` and owner `resolveai_migrator`. PostgreSQL 17.12 had zero user tables and no applied revision. The only local head was `0001_accounts_and_teams`. Its packaged file matched the workspace. All three login checks passed. The server was returned to its original stopped state.
+
+The [SQLite restore rehearsal](sqlite-backup-inventory.md#recovery-rehearsal-on-21-december-2026) covers the separate demo. This first PostgreSQL change would create empty account and team tables with three reference roles. It does not move complaints. Before any persistent change, reconfirm the empty target and retain a private, restorable copy of the PostgreSQL configuration, role grants and matching credential volumes. Keep these outside Git. Stop and reassess if any application data or unexpected revision appears.
+
+### After an approved first upgrade only
+
+Rebuild the tools image with `docker compose -f postgres-dev/compose.yaml build tools` and run these read-only checks from the repository root against the running development service, before creating any accounts or teams. None of these commands applies a revision.
+
+```powershell
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic current --verbose
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator python check.py migrator --after-first
+docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic check
+```
+
+Expect the exact revision above, four application tables plus Alembic metadata owned by the migrator, three role codes, empty user, team and membership tables, only the approved schema and column grants, restricted app and developer privileges and the unique open-membership index. Alembic should detect no model changes. The ordinary preflight command expects an empty database and should no longer be used after upgrading.
+
+If a check fails, stop before enabling writes. Inspect the revision and schema, keep SQLite serving the demo, and preserve the PostgreSQL state for review. Do not automatically downgrade, remove volumes or restore SQLite over PostgreSQL.
+
 ## Rehearsal and rollback
 
-**21 December 2026** — All 18 checks passed on PostgreSQL 17.12 in 55.714 seconds. Nine checks ran on each path. Both disposable servers were removed. No persistent upgrade was attempted.
+**21 December 2026** — All 19 tests passed on PostgreSQL 17.12 in 113.223 seconds. All three disposable servers were removed. The readiness rehearsal used a separate server from the two upgrade paths. The checker rejected the pending revision, excess schema creation rights, unauthorized email access, a missing staff role, an unexpected team and a missing unique index. It accepted the correct state before and after restoring the grants and records. The checker itself uses a read-only transaction. Only the test harness introduces the faults.
 
 Run the [disposable suite](../postgres-dev/README.md#test-the-four-proposed-tables) after rebuilding the tools image. The runner never targets the Compose database.
 

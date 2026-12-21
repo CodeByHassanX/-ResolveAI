@@ -77,6 +77,7 @@ class DisposablePostgres(unittest.TestCase):
             raise RuntimeError("Expected disposable server")
         # Test the checked-out revision and models even if an older image is cached.
         result = docker("run", "--rm", "--read-only", "--network", cls.network,
+                        "-v", f"{ROOT / 'check.py'}:/work/check.py:ro",
                         "-v", f"{ROOT / 'models.py'}:/work/models.py:ro",
                         "-v", f"{ROOT / 'alembic' / 'versions'}:/work/alembic/versions:ro",
                         "-v", f"{cls.secret}:/migrator:ro", *mounts, "resolveai-pgdev-tools",
@@ -88,6 +89,7 @@ class DisposablePostgres(unittest.TestCase):
     @classmethod
     def prepare_tables(cls):
         cls.client("alembic", "upgrade", REVISION)
+        cls.client("python", "check.py", "migrator", "--after-first")
         state = cls.query(MIGRATOR, """
             SELECT version_num FROM portal.alembic_version;
             SELECT string_agg(code, ',' ORDER BY code) FROM portal.roles;
@@ -124,6 +126,41 @@ class DisposablePostgres(unittest.TestCase):
         elif result.returncode:
             raise AssertionError(f"Query failed for {login}: {result.stderr}")
         return result.stdout.strip()
+
+
+class ReadinessRehearsal(DisposablePostgres):
+    """Exercise failure paths without mutating either permission-test fixture."""
+
+    def test_checker_rejects_incorrect_states(self):
+        def verify():
+            self.client("python", "check.py", "migrator", "--after-first")
+
+        with self.assertRaisesRegex(AssertionError, "First revision not applied"):
+            verify()
+        self.client("alembic", "upgrade", REVISION)
+        verify()
+        cases = (
+            ("GRANT CREATE ON SCHEMA portal TO resolveai_app",
+             "REVOKE CREATE ON SCHEMA portal FROM resolveai_app", "Unexpected portal schema permissions"),
+            ("GRANT SELECT (email) ON portal.users TO resolveai_app",
+             "REVOKE SELECT (email) ON portal.users FROM resolveai_app", "Unexpected column permissions"),
+            ("DELETE FROM portal.roles WHERE code='staff'",
+             "INSERT INTO portal.roles VALUES ('staff')", "Unexpected role seeds"),
+            ("INSERT INTO portal.teams (name) VALUES ('Fixture')",
+             "DELETE FROM portal.teams WHERE name='Fixture'", "Expected no account or team data"),
+        )
+        for change, restore, error in cases:
+            with self.subTest(change=change):
+                self.query(MIGRATOR, change)
+                try:
+                    with self.assertRaisesRegex(AssertionError, error):
+                        verify()
+                finally:
+                    self.query(MIGRATOR, restore)
+        verify()
+        self.query(MIGRATOR, "DROP INDEX portal.one_current_team_per_user")
+        with self.assertRaisesRegex(AssertionError, "Expected the unique open-membership index"):
+            verify()
 
 
 class TablePermissions(DisposablePostgres):

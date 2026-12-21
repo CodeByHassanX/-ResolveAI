@@ -22,6 +22,8 @@ The last three commands run [check.py](check.py) separately with each login. Eac
 
 ## Database permissions
 
+The default checker expects a pending revision. For the separate read-only checks immediately after a future approved upgrade, see the [development verification procedure](../docs/first-migration-plan.md#after-an-approved-first-upgrade-only).
+
 | Login | Allowed work in resolveai_dev |
 | --- | --- |
 | postgres | Administer this cluster through the database container. Never use for application traffic. |
@@ -80,11 +82,11 @@ docker compose -f postgres-dev/compose.yaml build tools
 python postgres-dev/test_table_permissions.py -v
 ```
 
-Build the tools image before running the suite. The runner mounts the current models and revision directory read-only to prevent a cached image from testing older copies. Rebuild for changes to dependencies, connection settings or the Alembic environment. The [runner](test_table_permissions.py) uses two independent PostgreSQL 17 containers. One tests a fresh upgrade. The other upgrades, downgrades to base, checks for an empty version table and no application tables, then upgrades again. Both use the actual revision for all schema objects, roles and grants. The [fixture](table_permissions_fixture.sql) adds fictional users, one team and an ended membership only.
+Build the tools image before running the suite. The runner mounts the current checker, models and revision directory read-only to prevent a cached image from testing older copies. Rebuild for changes to dependencies, connection settings or the Alembic environment. The [runner](test_table_permissions.py) uses three independent PostgreSQL 17 containers. One verifies the checker against known good and bad states. Another tests a fresh upgrade. The final server upgrades, downgrades to base, checks for an empty version table and no application tables, then upgrades again. All three use the actual revision for all schema objects, roles and grants. The [fixture](table_permissions_fixture.sql) adds fictional users, one team and an ended membership only.
 
 Each run uses a unique internal Docker network, no published ports and memory-backed database storage. The Alembic client receives only a disposable migrator password through a read-only mount. The runner and the fixture check for the disposable marker. No Compose database or existing credential volume is used. Cleanup removes the server, temporary volume and network.
 
-The suite checks the five [permission scenarios](../docs/database-permissions.md#security-test-scenarios), account, team and membership constraints, model alignment and repeated upgrades in both environments. Expect 18 passing tests, two server removal messages and `OK`. See the [migration rehearsal](../docs/first-migration-plan.md) for the results and limits. The separate single-table rollback check above still targets the empty development setup.
+The suite checks the five [permission scenarios](../docs/database-permissions.md#security-test-scenarios), account, team and membership constraints, model alignment and repeated upgrades on both upgrade paths. Expect 19 passing tests, three server removal messages and `OK`. See the [migration rehearsal](../docs/first-migration-plan.md) for the results and limits. The separate single-table rollback check above still targets the empty development setup.
 
 ## Test startup safeguards
 

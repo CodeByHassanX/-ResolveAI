@@ -33,7 +33,9 @@ All 12 [workflow scenarios](inactive-team-permissions.md#acceptance-scenarios) p
 
 ## First migration review
 
-The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. Revision `0001_accounts_and_teams` passed all 18 checks across fresh upgrade and rollback rehearsals in disposable PostgreSQL only. It seeds three roles and no teams. The pilot allows backend visibility of inactive team names for administration and history.
+On 21 December 2026 both [private SQLite backups](sqlite-backup-inventory.md#recovery-rehearsal-on-21-december-2026) restored in memory and matched the current sources. The [PostgreSQL preflight](first-migration-plan.md#development-readiness-and-checks) confirmed an empty target and the expected pending revision. The read-only checker accepted the correct first revision and rejected six incorrect states in a disposable rehearsal. Persistent upgrade remains pending.
+
+The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. Revision `0001_accounts_and_teams` passed all 19 tests covering readiness, fresh upgrade and rollback in disposable PostgreSQL only. It seeds three roles and no teams. The pilot allows backend visibility of inactive team names for administration and history.
 
 ## Open work
 

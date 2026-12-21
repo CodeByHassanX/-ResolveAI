@@ -47,6 +47,19 @@ SQLite’s backup API captured a consistent read transaction for each source. Ea
 
 Both saved files matched the original manifest’s SHA-256 values. Each restored in memory and passed integrity and foreign-key checks. The restored schema and data digests, status totals and pending counts matched the manifest. This verifies recovery of the captured data. It does not verify application startup, staff sign-in or changes made after capture.
 
+### Recovery rehearsal on 21 December 2026
+
+Both private files matched their original manifest SHA-256 values. Each was opened read-only and restored to its own in-memory SQLite database. Integrity and foreign-key checks passed. Schema, rows in all five complaint tables and the pending view matched across each backup, restore and current source. The counts above still matched. The Windows access rules on the backup directory, files and manifest granted no other account access.
+
+This verifies the two captured complaint databases at the time of review. It does not test restarting the application with restored files, recovering credentials or surviving device loss. These files do not back up PostgreSQL.
+
+### If SQLite recovery is needed
+
+1. Pause writes and preserve a separate copy of the current state before any replacement. Identify the correct source. The empty native copy must never replace the Docker complaint database.
+2. Locate the matching snapshot under the current user's Local AppData in the ResolveAI private backup folder. Match its filename and SHA-256 against the private manifest. Stop if either differs.
+3. Use the SQLite backup API to restore from the read-only snapshot to a new private file outside Git. Reopen it, run integrity and foreign-key checks, then compare schema, rows, pending reviews and counts with the verified snapshot. Preserve the known history gaps.
+4. Verify tracking and staff access against an isolated application copy with separate configuration before any approved cutover. Keep the original available for rollback. Do not put complaint records or credentials in verification logs.
+
 ## Before migration
 
 1. Confirm Docker is the authoritative source at cutover. Keep the native snapshot separate.
