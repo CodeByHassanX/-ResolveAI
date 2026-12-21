@@ -84,7 +84,7 @@ The following are **future operations**. Keep them closed until their authorizat
 
 ## Disposable test results
 
-On 20 December 2026 the [automated suite](../postgres-dev/test_table_permissions.py) ran against PostgreSQL 17.12 with the [fictional records and proposed grants](../postgres-dev/table_permissions_fixture.sql). Each login connected separately to the same disposable database. The four tables came from the SQLAlchemy models. The migration metadata table was a stand-in created solely for this test.
+On 20 December 2026 the [automated suite](../postgres-dev/test_table_permissions.py) ran against PostgreSQL 17.12 with fictional records and proposed grants. Each login connected separately to the same disposable database. The four tables came from the SQLAlchemy models. The migration metadata table was a stand-in created solely for this test.
 
 | Scenario | Result | Observed behavior |
 | --- | --- | --- |
@@ -98,4 +98,4 @@ For forbidden queries the suite requires PostgreSQL error code `42501` (insuffic
 
 On 21 December 2026 all five tests passed again on PostgreSQL 17.12 with additional checks for schema ownership, exact schema grants and developer access to the mock version table. A separate review check omitted the disposable marker on a second test server. The fixture refused to load and the transaction rolled back, leaving zero portal tables. Both containers were removed.
 
-Follow the [rerun instructions](../postgres-dev/README.md#test-the-four-proposed-tables). These results cover the proposed grants in the fixture. Recheck the actual migration separately using the [first migration plan](first-migration-plan.md).
+Follow the [rerun instructions](../postgres-dev/README.md#test-the-four-proposed-tables). The [first migration rehearsal](first-migration-plan.md) subsequently verified DB-01 through DB-05 after both a fresh upgrade and a downgrade followed by reapplication. The [fixture](../postgres-dev/table_permissions_fixture.sql) now supplies only fictional rows. All grants and the version table come from the migration process.

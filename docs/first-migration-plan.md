@@ -1,14 +1,14 @@
 # First PostgreSQL migration plan
 
-**Draft for approval · 21 December 2026**
+**Disposable rehearsal · 21 December 2026**
 
-No revision has been created or applied. The working application continues to use SQLite.
+Revision [0001_accounts_and_teams](../postgres-dev/alembic/versions/0001_accounts_and_teams.py) has been prepared for review. Only disposable databases have received it. The application continues to use SQLite.
 
 ## Scope
 
-The first revision would create the account and team structure in the existing `portal` schema. It would leave complaints, logins, authentication and traffic on their current paths. It would copy no SQLite data and provision no user accounts.
+The first revision creates the account and team structure in the existing `portal` schema. It leaves complaints, logins, authentication and traffic on their current paths. It copies no SQLite data and provisions no user accounts.
 
-## Proposed upgrade order
+## Upgrade order
 
 Use `resolveai_migrator` in an empty, disposable `resolveai_dev` database first. Confirm it owns `portal`, the role setup has run and there are no existing application tables or applied revisions. Alembic manages its own `portal.alembic_version` table.
 
@@ -21,16 +21,23 @@ Use `resolveai_migrator` in an empty, disposable `resolveai_dev` database first.
 
 Preserve database-generated UUIDs and timezone-aware creation and start times. The resident default is currently supplied by SQLAlchemy. A direct insert must specify a role. ORM checks for administrator eligibility and membership history do not become database constraints automatically.
 
-## Decisions before approval
+## Decisions before persistent use
 
-- Recommend seeding only the three roles. Add the four proposed demo teams separately so fictional setup data stays optional.
-- Grant the app read access only to `roles.code` and `teams.id`, `teams.name`, `teams.active`. Confirm whether the backend may see inactive teams. If it may not, revise the read design before granting access.
+- The revision seeds only the three roles. Add the four proposed demo teams separately so fictional setup data stays optional.
+- The app receives read access only to `roles.code` and `teams.id`, `teams.name`, `teams.active`. Confirm whether the backend may see inactive teams. If it may not, revise the read design before granting access.
 - Keep all app writes and protected account reads closed. Review [protected operations](database-permissions.md#protected-columns-and-permitted-workflows) before enabling them.
 
 ## Rehearsal and rollback
 
-1. After approval, draft a revision and inspect the generated SQL. Check all 18 model columns, four foreign keys, constraints, defaults, partial index, grants and seed rows. Reject unexpected changes outside the approved scope.
-2. Build a separate rehearsal setup that runs the actual revision in a fresh disposable container. The current test runner creates tables and grants itself, so running it unchanged would conceal missing migration steps. Skip its model-generated tables and entire SQL fixture. Verify the revision ID, role seeds and ownership before adding only the fictional test records.
-3. Reuse the assertions in [DB-01 through DB-05](database-permissions.md#security-test-scenarios) against the real grants. As the owner, verify that a self-grant, a second open membership and an end before the start each fail for the expected constraint. Check that a second upgrade to the same revision changes nothing.
-4. In a separate disposable rehearsal, downgrade in reverse table order. Confirm the four application tables are gone, no revision is applied and the schema and logins remain. Upgrade again and repeat the checks.
-5. Stop on any mismatch. Preserve the test report and discard the disposable environment. Obtain separate approval before applying the revision to persistent development storage. A downgrade drops data and must never serve as a recovery plan for populated tables.
+**21 December 2026** — All 18 checks passed on PostgreSQL 17.12 in 55.714 seconds. Nine checks ran on each path. Both disposable servers were removed. No persistent upgrade was attempted.
+
+Run the [disposable suite](../postgres-dev/README.md#test-the-four-proposed-tables) after rebuilding the tools image. The runner never targets the Compose database.
+
+1. Verify the empty starting state. Upgrade using Alembic and confirm the revision ID, three role seeds and zero users, teams and memberships. Only then load fictional rows.
+2. In a second isolated database, upgrade, downgrade to base and verify that only the empty Alembic version table remains in `portal`. Reapply the revision.
+3. On both paths check [DB-01 through DB-05](database-permissions.md#security-test-scenarios), schema alignment and rejection of self-grants, invalid end times and a second open membership. Also reject invalid role codes, unnormalized email addresses, blank password hashes and untrimmed team names. Repeat the upgrade and compare the revision, role seeds, IDs, timestamps and assignment details.
+4. Stop on any failure. Discard the disposable environments and review results before considering a persistent upgrade.
+
+Alembic uses a session-specific search path so it consistently treats `portal` as an explicit schema. Schema comparison is limited to that schema. Permission tests and constraint checks supplement Alembic's model comparison.
+
+**Rollback is destructive.** The downgrade removes memberships, teams, users and roles in dependency order. It preserves the schema and database logins. Reapplying recreates the structure and seed roles. It cannot recover records from dropped tables. A persistent deployment requires separate approval and a verified backup and restore plan.

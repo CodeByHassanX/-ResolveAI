@@ -51,9 +51,9 @@ def check(account):
             WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
               AND left(schemaname, 3) <> 'pg_'
         """))
-        if applied or scripts.get_heads() or tables:
-            raise RuntimeError("Expected a fresh database and an empty revision directory")
-        print("Permission checks passed. No local revisions. User tables: 0.")
+        if applied or scripts.get_heads() != ["0001_accounts_and_teams"] or tables:
+            raise RuntimeError("Expected an empty database with the first revision pending")
+        print("Permission checks passed. First revision pending. User tables: 0.")
 
 
 if __name__ == "__main__":

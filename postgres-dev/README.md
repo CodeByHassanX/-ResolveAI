@@ -18,7 +18,7 @@ docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools
 
 Build the shared client image first. A new cluster runs [permissions.sql](permissions.sql) automatically. The explicit administrator command upgrades an existing development cluster and can be repeated without rotating passwords. It creates missing logins and the empty portal schema, restricts privileges on the database and public schema, and sets each login's search path. Run it only in this dedicated project.
 
-The last three commands run [check.py](check.py) separately with each login. Each client verifies its expected credential mount, connected role, default schema and portal ownership. Expect restricted permissions, successful Urdu text checks and zero application tables. The migrator also checks for applied revisions in `portal`. Update these expectations before introducing migrations.
+The last three commands run [check.py](check.py) separately with each login. Each client verifies its expected credential mount, connected role, default schema and portal ownership. Expect restricted permissions, successful Urdu text checks and zero application tables. The migrator also checks for applied revisions in `portal`. These checks expect the first revision to be available locally and unapplied. Review them before any persistent upgrade.
 
 ## Database permissions
 
@@ -45,7 +45,7 @@ docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic 
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps migrator alembic heads
 ```
 
-An empty revision list is expected. The tools image includes the models, Alembic’s template and an empty versions directory. Alembic can read the model metadata. No revision or permanent application table has been created.
+On the untouched development database, expect no current revision. The local head is [0001_accounts_and_teams](alembic/versions/0001_accounts_and_teams.py). Building the image packages the revision without applying it.
 
 ## Test the account and team models
 
@@ -56,7 +56,7 @@ docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools python -m u
 docker compose -f postgres-dev/compose.yaml run --rm --no-deps tools
 ```
 
-The [eleven integration tests](test_models.py) map the proposed `portal` schema to PostgreSQL’s connection-local `pg_temp` schema. They check that all four tables are temporary, use fictional accounts and roll back the transaction before closing the connection. The second command independently checks for zero user tables and no revisions. Neither command uses SQLite.
+The [eleven integration tests](test_models.py) map the proposed `portal` schema to PostgreSQL’s connection-local `pg_temp` schema. They check that all four tables are temporary, use fictional accounts and roll back the transaction before closing the connection. The second command independently checks for zero user tables and no applied revisions. Neither command uses SQLite.
 
 | [Model](models.py) | Purpose |
 | --- | --- |
@@ -80,13 +80,11 @@ docker compose -f postgres-dev/compose.yaml build tools
 python postgres-dev/test_table_permissions.py -v
 ```
 
-The [runner](test_table_permissions.py) uses the tools image to generate table definitions from the current models. A separate PostgreSQL 17 container runs the role setup scripts and loads the [test fixture](table_permissions_fixture.sql). The fixture includes fictional rows, proposed read permissions and a mock version table. Never load it into the development database.
+Build the tools image before running the suite. The runner mounts the current models and revision directory read-only to prevent a cached image from testing older copies. Rebuild for changes to dependencies, connection settings or the Alembic environment. The [runner](test_table_permissions.py) uses two independent PostgreSQL 17 containers. One tests a fresh upgrade. The other upgrades, downgrades to base, checks for an empty version table and no application tables, then upgrades again. Both use the actual revision for all schema objects, roles and grants. The [fixture](table_permissions_fixture.sql) adds fictional users, one team and an ended membership only.
 
-The server has no external network or published port. Its database and random passwords live in memory. The three logins connect over loopback inside that container. Ordinary tables let the separate connections see the same objects. The runner stops the server and checks its removal during cleanup, including after assertion failures.
+Each run uses a unique internal Docker network, no published ports and memory-backed database storage. The Alembic client receives only a disposable migrator password through a read-only mount. The runner and the fixture check for the disposable marker. No Compose database or existing credential volume is used. Cleanup removes the server, temporary volume and network.
 
-The fixture checks the disposable server marker, database and login before inserting records. This guards against accidental use and does not replace access controls. Setup runs in one transaction. Denied queries run in separate transactions so an unexpected write cannot affect later tests. The future-object check removes its sample column and function after use.
-
-Expect five passing tests, a removal message and `OK`. A failed setup or cleanup also fails the run. See [results and limitations](../docs/database-permissions.md#disposable-test-results). This suite is separate from the single-table rollback check above and runs no Alembic migration.
+The suite checks the five [permission scenarios](../docs/database-permissions.md#security-test-scenarios), account, team and membership constraints, model alignment and repeated upgrades in both environments. Expect 18 passing tests, two server removal messages and `OK`. See the [migration rehearsal](../docs/first-migration-plan.md) for the results and limits. The separate single-table rollback check above still targets the empty development setup.
 
 ## Test startup safeguards
 

@@ -1,6 +1,6 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-21 · **Stage** Local prototype · **Next step** Confirm the first migration scope and read permissions
+**Review date** 2026-12-21 · **Stage** Local prototype · **Next step** Confirm inactive team visibility before persistent use
 
 ## Milestones
 
@@ -29,11 +29,11 @@
 
 ## First migration review
 
-The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. No revision has been written or applied. Team seed data and visibility of inactive teams remain open decisions.
+The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. Revision `0001_accounts_and_teams` passed all 18 checks across fresh upgrade and rollback rehearsals in disposable PostgreSQL only. It seeds three roles and no teams. Review inactive team visibility before approving persistent use.
 
 ## Open work
 
-- Confirm [proposed grants](database-permissions.md#initial-grants-for-resolveai_app), inactive team visibility and profile fields. Review the first migration separately and verify its actual grants in isolation when available. Define how to verify the acting user before enabling protected operations. API scenarios depend on future authentication and endpoints.
+- Confirm [proposed grants](database-permissions.md#initial-grants-for-resolveai_app), inactive team visibility and profile fields. Obtain approval before any persistent application. Define how to verify the acting user before enabling protected operations. API scenarios depend on future authentication and endpoints.
 - Preserve the [assignment history gaps](sqlite-backup-inventory.md#complaint-inventory) in rehearsal data. Repeat the backup and restore check after writes are paused.
 - Agree on the [migration and continuity plan](database-design.md#sqlite-migration-strategy) for open complaints and pending reviews. Obtain approval before implementation and rehearse migration and rollback with fictional records before cutover.
 - Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Check that users understand guest codes cannot be recovered, set lookup limits and agree on access to older complaints.

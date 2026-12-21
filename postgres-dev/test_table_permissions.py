@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import time
 import unittest
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parent
@@ -12,29 +13,22 @@ APP = "resolveai_app"
 DEVELOPER = "developer"
 LOGINS = {MIGRATOR: "migrator", APP: "app", DEVELOPER: "developer"}
 
-# Credentials never leave the disposable server. The container has no external
-# network, published ports, existing data volumes or configurable database URL.
+# Share only the throwaway migrator credential with the isolated Alembic client.
 START = """
 umask 077
 for dir in /admin /developer /migrator /app; do
     head -c 48 /dev/urandom | base64 > "$dir/password"
     chown postgres:postgres "$dir/password"
 done
+chown postgres:10001 /migrator/password
+chmod 0440 /migrator/password
 exec docker-entrypoint.sh postgres -c resolveai.disposable=on
 """
 PSQL = """
 export PGPASSWORD="$(cat /$1/password)"
 exec psql -X -qAt -v ON_ERROR_STOP=1 -v VERBOSITY=verbose -h 127.0.0.1 -U "$2" -d resolveai_dev
 """
-DDL = """
-from sqlalchemy.dialects.postgresql import dialect
-from sqlalchemy.schema import CreateIndex, CreateTable
-from models import Base
-
-for table in Base.metadata.sorted_tables:
-    for statement in [CreateTable(table), *(CreateIndex(i) for i in table.indexes)]:
-        print(str(statement.compile(dialect=dialect())).strip() + ";")
-"""
+REVISION = "0001_accounts_and_teams"
 
 
 def docker(*args, sql=None, check=True):
@@ -50,13 +44,17 @@ class TablePermissions(unittest.TestCase):
         if docker("image", "inspect", "resolveai-pgdev-tools", "--format", "{{.Id}}",
                   check=False).returncode:
             raise RuntimeError("Build the tools image with docker compose -f postgres-dev/compose.yaml build tools")
-        ddl = docker("run", "--rm", "-i", "--network", "none",
-                     "-v", f"{ROOT / 'models.py'}:/work/models.py:ro",
-                     "resolveai-pgdev-tools", "python", "-", sql=DDL).stdout
+        cls.network = "resolveai-test-" + uuid4().hex
+        docker("network", "create", "--internal", cls.network)
+        cls.addClassCleanup(docker, "network", "rm", cls.network)
+        cls.secret = docker("volume", "create", "--driver", "local", "--opt", "type=tmpfs",
+                            "--opt", "device=tmpfs", "--opt", "o=size=1m").stdout.strip()
+        cls.addClassCleanup(docker, "volume", "rm", cls.secret)
         server = docker(
-            "run", "--rm", "-d", "--network", "none", "--label", "resolveai.permission-test=true",
+            "run", "--rm", "-d", "--network", cls.network, "--network-alias", "db",
+            "--label", "resolveai.permission-test=true",
             "--tmpfs", "/var/lib/postgresql/data", "--tmpfs", "/admin",
-            "--tmpfs", "/developer", "--tmpfs", "/migrator", "--tmpfs", "/app",
+            "--tmpfs", "/developer", "-v", f"{cls.secret}:/migrator", "--tmpfs", "/app",
             "-v", f"{ROOT / 'init-role.sql'}:/docker-entrypoint-initdb.d/10-role.sql:ro",
             "-v", f"{ROOT / 'permissions.sql'}:/docker-entrypoint-initdb.d/20-permissions.sql:ro",
             "-e", "POSTGRES_DB=resolveai_dev", "-e", "POSTGRES_PASSWORD_FILE=/admin/password",
@@ -71,14 +69,46 @@ class TablePermissions(unittest.TestCase):
             time.sleep(0.5)
         else:
             raise RuntimeError("Disposable PostgreSQL did not start")
-        fixture = (ROOT / "table_permissions_fixture.sql").read_text(encoding="utf-8")
-        cls.query(MIGRATOR, "BEGIN;\n" + ddl + "\n" + fixture + "\nCOMMIT;")
+        cls.client("python", "check.py", "migrator")
+        cls.prepare_tables()
         print("Disposable PostgreSQL", cls.query(MIGRATOR, "SHOW server_version"), flush=True)
+
+    @classmethod
+    def client(cls, *command):
+        if cls.query(MIGRATOR, "SHOW resolveai.disposable") != "on":
+            raise RuntimeError("Expected disposable server")
+        # Test the checked-out revision and models even if an older image is cached.
+        result = docker("run", "--rm", "--read-only", "--network", cls.network,
+                        "-v", f"{ROOT / 'models.py'}:/work/models.py:ro",
+                        "-v", f"{ROOT / 'alembic' / 'versions'}:/work/alembic/versions:ro",
+                        "-v", f"{cls.secret}:/migrator:ro", "resolveai-pgdev-tools",
+                        *command, check=False)
+        if result.returncode:
+            raise AssertionError(result.stdout + result.stderr)
+
+    @classmethod
+    def prepare_tables(cls):
+        cls.client("alembic", "upgrade", REVISION)
+        state = cls.query(MIGRATOR, """
+            SELECT version_num FROM portal.alembic_version;
+            SELECT string_agg(code, ',' ORDER BY code) FROM portal.roles;
+            SELECT (SELECT count(*) FROM portal.users) + (SELECT count(*) FROM portal.teams)
+                   + (SELECT count(*) FROM portal.team_memberships);
+        """)
+        if state.splitlines() != [REVISION, "administrator,resident,staff", "0"]:
+            raise AssertionError("Unexpected revision or seed data")
+        fixture = (ROOT / "table_permissions_fixture.sql").read_text(encoding="utf-8")
+        cls.query(MIGRATOR, "BEGIN;\n" + fixture + "\nCOMMIT;")
 
     @classmethod
     def stop_server(cls):
         docker("stop", cls.server)
-        if docker("ps", "-aq", "--filter", f"id={cls.server}").stdout.strip():
+        # Docker can return from stop just before --rm finishes.
+        for _ in range(20):
+            if not docker("ps", "-aq", "--filter", f"id={cls.server}").stdout.strip():
+                break
+            time.sleep(0.25)
+        else:
             raise RuntimeError("Disposable PostgreSQL container was not removed")
         print("Disposable server removed", flush=True)
 
@@ -192,6 +222,102 @@ class TablePermissions(unittest.TestCase):
         ):
             self.query(APP, statement, denied=True)
         self.assertEqual(self.query(MIGRATOR, snapshot), original)
+
+    def test_account_and_team_constraints(self):
+        # Check each named constraint rather than accepting any failed statement.
+        cases = (
+            ("valid_role_code", "INSERT INTO portal.roles (code) VALUES ('unknown')"),
+            ("normalized_email", "UPDATE portal.users SET email=upper(email)"),
+            ("nonempty_hash", "UPDATE portal.users SET password_hash='  '"),
+            ("valid_team_name", "UPDATE portal.teams SET name=' Demo '"),
+        )
+        for constraint, statement in cases:
+            with self.subTest(constraint=constraint):
+                self.query(MIGRATOR, f"""
+                    BEGIN;
+                    DO $test$
+                    DECLARE failed_constraint text;
+                    BEGIN
+                        {statement};
+                        RAISE EXCEPTION 'Invalid input accepted';
+                    EXCEPTION WHEN check_violation THEN
+                        GET STACKED DIAGNOSTICS failed_constraint = CONSTRAINT_NAME;
+                        IF failed_constraint IS DISTINCT FROM '{constraint}' THEN RAISE; END IF;
+                    END
+                    $test$;
+                    ROLLBACK;
+                """)
+
+    def test_membership_constraints(self):
+        self.query(MIGRATOR, """
+            BEGIN;
+            DO $check$
+            DECLARE
+                m portal.team_memberships%ROWTYPE;
+                failed_constraint text;
+            BEGIN
+                SELECT * INTO STRICT m FROM portal.team_memberships;
+                BEGIN
+                    UPDATE portal.team_memberships SET granted_by = user_id;
+                    RAISE EXCEPTION 'Self-grant accepted';
+                EXCEPTION WHEN check_violation THEN
+                    GET STACKED DIAGNOSTICS failed_constraint = CONSTRAINT_NAME;
+                    IF failed_constraint <> 'no_self_grant' THEN RAISE; END IF;
+                END;
+                BEGIN
+                    UPDATE portal.team_memberships SET ended_at = started_at - interval '1 second';
+                    RAISE EXCEPTION 'Invalid time accepted';
+                EXCEPTION WHEN check_violation THEN
+                    GET STACKED DIAGNOSTICS failed_constraint = CONSTRAINT_NAME;
+                    IF failed_constraint <> 'valid_membership_dates' THEN RAISE; END IF;
+                END;
+                INSERT INTO portal.team_memberships (user_id,team_id,granted_by)
+                VALUES (m.user_id,m.team_id,m.granted_by);
+                BEGIN
+                    INSERT INTO portal.team_memberships (user_id,team_id,granted_by)
+                    VALUES (m.user_id,m.team_id,m.granted_by);
+                    RAISE EXCEPTION 'Second open membership accepted';
+                EXCEPTION WHEN unique_violation THEN
+                    GET STACKED DIAGNOSTICS failed_constraint = CONSTRAINT_NAME;
+                    IF failed_constraint <> 'one_current_team_per_user' THEN RAISE; END IF;
+                END;
+            END
+            $check$;
+            ROLLBACK;
+        """)
+
+    def test_model_alignment(self):
+        self.client("alembic", "check")
+
+    def test_repeat_upgrade(self):
+        snapshot = """
+            SELECT version_num FROM portal.alembic_version;
+            SELECT code FROM portal.roles ORDER BY code;
+            SELECT id, role_code, verified_at, disabled_at, created_at FROM portal.users ORDER BY id;
+            SELECT id, name, active, created_at FROM portal.teams ORDER BY id;
+            SELECT id, user_id, team_id, granted_by, started_at, ended_at
+            FROM portal.team_memberships ORDER BY id;
+        """
+        before = self.query(MIGRATOR, snapshot)
+        self.client("alembic", "upgrade", REVISION)
+        self.assertEqual(self.query(MIGRATOR, snapshot), before)
+
+
+class RollbackRehearsal(TablePermissions):
+    """Run the same assertions again after a full downgrade and re-upgrade."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.client("alembic", "downgrade", "base")
+        remaining = cls.query(MIGRATOR, """
+            SELECT count(*) FROM portal.alembic_version;
+            SELECT tablename FROM pg_tables WHERE schemaname='portal';
+        """)
+        if remaining.splitlines() != ["0", "alembic_version"]:
+            raise AssertionError("Downgrade left unexpected tables or revisions")
+        print("Rollback verified. Reapplying revision.", flush=True)
+        cls.prepare_tables()
 
 
 if __name__ == "__main__":
