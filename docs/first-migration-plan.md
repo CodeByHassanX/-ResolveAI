@@ -24,7 +24,7 @@ Preserve database-generated UUIDs and timezone-aware creation and start times. T
 ## Decisions before persistent use
 
 - The revision seeds only the three roles. Add the four proposed demo teams separately so fictional setup data stays optional.
-- The app receives read access only to `roles.code` and `teams.id`, `teams.name`, `teams.active`. Confirm whether the backend may see inactive teams. If it may not, revise the read design before granting access.
+- The app receives read access only to `roles.code` and `teams.id`, `teams.name`, `teams.active`. The [isolated team pilot](inactive-team-permissions.md) retains backend visibility of inactive teams for administration and history. Verify server-side filtering before live use.
 - Keep all app writes and protected account reads closed. Review [protected operations](database-permissions.md#protected-columns-and-permitted-workflows) before enabling them.
 
 ## Rehearsal and rollback

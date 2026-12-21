@@ -1,10 +1,9 @@
 """DB-01 through DB-05. Run on the host with Python and Docker, never against Compose."""
-from pathlib import Path
 import subprocess
 import time
 import unittest
+from pathlib import Path
 from uuid import uuid4
-
 
 ROOT = Path(__file__).resolve().parent
 TABLES = ("roles", "users", "teams", "team_memberships")
@@ -36,7 +35,7 @@ def docker(*args, sql=None, check=True):
                           text=True, check=check, timeout=60)
 
 
-class TablePermissions(unittest.TestCase):
+class DisposablePostgres(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if docker("version", "--format", "{{.Server.Version}}", check=False).returncode:
@@ -70,21 +69,21 @@ class TablePermissions(unittest.TestCase):
         else:
             raise RuntimeError("Disposable PostgreSQL did not start")
         cls.client("python", "check.py", "migrator")
-        cls.prepare_tables()
         print("Disposable PostgreSQL", cls.query(MIGRATOR, "SHOW server_version"), flush=True)
 
     @classmethod
-    def client(cls, *command):
+    def client(cls, *command, mounts=()):
         if cls.query(MIGRATOR, "SHOW resolveai.disposable") != "on":
             raise RuntimeError("Expected disposable server")
         # Test the checked-out revision and models even if an older image is cached.
         result = docker("run", "--rm", "--read-only", "--network", cls.network,
                         "-v", f"{ROOT / 'models.py'}:/work/models.py:ro",
                         "-v", f"{ROOT / 'alembic' / 'versions'}:/work/alembic/versions:ro",
-                        "-v", f"{cls.secret}:/migrator:ro", "resolveai-pgdev-tools",
+                        "-v", f"{cls.secret}:/migrator:ro", *mounts, "resolveai-pgdev-tools",
                         *command, check=False)
         if result.returncode:
             raise AssertionError(result.stdout + result.stderr)
+        return result.stdout + result.stderr
 
     @classmethod
     def prepare_tables(cls):
@@ -125,6 +124,13 @@ class TablePermissions(unittest.TestCase):
         elif result.returncode:
             raise AssertionError(f"Query failed for {login}: {result.stderr}")
         return result.stdout.strip()
+
+
+class TablePermissions(DisposablePostgres):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.prepare_tables()
 
     def test_db_01_ownership_and_access(self):
         # A table denial can mask excess schema access. Check each real session.

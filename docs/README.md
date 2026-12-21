@@ -16,6 +16,7 @@ The Lahore demo uses fictional reports. The NYC research uses public records. Te
 | [General walkthrough](prototype-walkthrough.md) | Try the resident and staff roles with a fictional pothole. |
 | [Complaint workflow](demo-complaint-workflow.md) | Review permissions, transitions, assignments and storage. |
 | [Authentication and role-based access](authentication-and-access-requirements.md) | Review proposed permissions, account recovery and ownership decisions before implementation. |
+| [Inactive team permissions](inactive-team-permissions.md) | Review deactivation, access removal, reactivation and 12 isolated workflow tests. |
 | [Interface design](interface-redesign.md) | Check navigation, mobile behavior and browser verification. |
 | [General workflow tests](prototype-test-results.md) | Inspect the original end-to-end checks and tracking fix. |
 

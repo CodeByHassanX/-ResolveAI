@@ -80,7 +80,7 @@ The following are **future operations**. Keep them closed until their authorizat
 | API-06 | Race two transfers from the same membership. Retry the original transfer after it ends. Attempt to overwrite its end time. | One transfer succeeds. At most one membership stays open. The recorded end time cannot change. |
 | API-07 | Suspend a staff member or change their team, then retry with their old session. | Prior access fails immediately. Historical memberships remain available to authorized administrators. |
 
-**Pending decisions** — Confirm whether inactive team names may be visible to the backend, approve the restricted profile fields, and settle the trusted actor design before enabling protected operations. Review the first migration separately. This document authorizes no database change.
+The [isolated team pilot](inactive-team-permissions.md) retains backend visibility of inactive team names. Approve the restricted profile fields and settle the trusted actor design before enabling protected operations. Review the first migration separately. This document authorizes no database change.
 
 ## Disposable test results
 

@@ -1,6 +1,6 @@
 # Delivery and learning tracker
 
-**Review date** 2026-12-21 · **Stage** Local prototype · **Next step** Confirm inactive team visibility before persistent use
+**Review date** 2026-12-21 · **Stage** Local prototype · **Next step** Plan authenticated API integration
 
 ## Milestones
 
@@ -27,13 +27,18 @@
 | Table and column permissions | Reviewed proposed grants and protected fields for four tables. Seven API scenarios remain planned | [Permission proposal](database-permissions.md) |
 | Disposable PostgreSQL tests | DB-01 through DB-05 passed on PostgreSQL 17.12. Verified container removal. No migration or persistent table grants | [Results](database-permissions.md#disposable-test-results) and [rerun instructions](../postgres-dev/README.md#test-the-four-proposed-tables) |
 
+## Inactive team permissions
+
+All 12 [workflow scenarios](inactive-team-permissions.md#acceptance-scenarios) passed on disposable PostgreSQL 17.12, including both orders of a concurrent handoff and deactivation. Review added checks for claim history, invalid requests and outdated complaint versions. These [isolated results](inactive-team-permissions.md#test-results-and-limits) are separate from the earlier migration checks. Authenticated API and browser acceptance remain pending.
+
 ## First migration review
 
-The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. Revision `0001_accounts_and_teams` passed all 18 checks across fresh upgrade and rollback rehearsals in disposable PostgreSQL only. It seeds three roles and no teams. Review inactive team visibility before approving persistent use.
+The [first migration plan](first-migration-plan.md) covers table order, role seeds, grants and a disposable rollback rehearsal. Revision `0001_accounts_and_teams` passed all 18 checks across fresh upgrade and rollback rehearsals in disposable PostgreSQL only. It seeds three roles and no teams. The pilot allows backend visibility of inactive team names for administration and history.
 
 ## Open work
 
-- Confirm [proposed grants](database-permissions.md#initial-grants-for-resolveai_app), inactive team visibility and profile fields. Obtain approval before any persistent application. Define how to verify the acting user before enabling protected operations. API scenarios depend on future authentication and endpoints.
+- Plan session revocation, new membership grants, invitation cancellation and audit reason codes in the authenticated application. Repeat IT-01 through IT-12 through FastAPI and the English and Urdu interface.
+- Confirm [proposed grants](database-permissions.md#initial-grants-for-resolveai_app) and profile fields. Obtain approval before any persistent application. Define how to verify the acting user before enabling protected operations. API scenarios depend on future authentication and endpoints.
 - Preserve the [assignment history gaps](sqlite-backup-inventory.md#complaint-inventory) in rehearsal data. Repeat the backup and restore check after writes are paused.
 - Agree on the [migration and continuity plan](database-design.md#sqlite-migration-strategy) for open complaints and pending reviews. Obtain approval before implementation and rehearse migration and rollback with fictional records before cutover.
 - Resolve the [open access decisions](authentication-and-access-requirements.md#decisions-needed-before-implementation) before implementation. Check that users understand guest codes cannot be recovered, set lookup limits and agree on access to older complaints.
